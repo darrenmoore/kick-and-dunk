@@ -29,3 +29,8 @@ These open in the browser too, while `npm run dev` is running.
 
 The shouts in the game ("GOAL!", "DUNK!") are our family's own voices, so they are not in this repo. Without them those
 moments are silent. Record your own at http://localhost:5280/tools/audio/
+
+## Licence
+
+[MIT](LICENSE). Sounds, music and lettering from other people keep their own licences, listed in
+[assets/CREDITS.md](assets/CREDITS.md).
