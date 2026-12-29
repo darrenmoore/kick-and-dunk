@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "tico",
+  "name": "Tico",
+  "number": 1,
+  "team": "brazil",
+  "role": "keeper",
+  "hair": {
+    "style": "mohawk",
+    "color": "#22b573"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "goggles",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.24,
+    "build": 0.95,
+    "headSize": 1.14
+  }
+}

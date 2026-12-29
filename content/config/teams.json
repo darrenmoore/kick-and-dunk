@@ -1,0 +1,63 @@
+{
+  "blue": {
+    "label": "Blue",
+    "badge": "wolf",
+    "star": "flash",
+    "looksLike": [],
+    "player": { "shirt": "#1f5fe0", "shorts": "#f4f7ff", "socks": "#1f5fe0", "trim": "#ffffff", "number": "#ffffff", "shoes": "#f4f7ff" },
+    "keeper": { "shirt": "#9be22d", "shorts": "#26313f", "socks": "#9be22d", "trim": "#26313f", "number": "#26313f", "shoes": "#26313f" }
+  },
+  "red": {
+    "label": "Red",
+    "badge": "dragon",
+    "star": "ruby",
+    "looksLike": ["usa"],
+    "player": { "shirt": "#e0262f", "shorts": "#2a2430", "socks": "#2a2430", "trim": "#ffffff", "number": "#ffffff", "shoes": "#e0262f" },
+    "keeper": { "shirt": "#f7b718", "shorts": "#34407a", "socks": "#f7b718", "trim": "#34407a", "number": "#34407a", "shoes": "#f58a1f" }
+  },
+  "thailand": {
+    "label": "Thailand",
+    "badge": "elephant",
+    "star": "mali",
+    "looksLike": [],
+    "glow": "#ff9a2a",
+    "player": { "shirt": "#ff7a14", "shorts": "#4a1d52", "socks": "#ff7a14", "trim": "#fff3d6", "number": "#ffffff", "shoes": "#fff3d6" },
+    "keeper": { "shirt": "#6b1f4a", "shorts": "#ff9a3c", "socks": "#6b1f4a", "trim": "#ff9a3c", "number": "#fff3d6", "shoes": "#ff9a3c" }
+  },
+  "japan": {
+    "label": "Japan",
+    "badge": "crane",
+    "star": "haru",
+    "looksLike": [],
+    "glow": "#ff4658",
+    "player": { "shirt": "#fbf7f2", "shorts": "#d92436", "socks": "#fbf7f2", "trim": "#d92436", "number": "#d92436", "shoes": "#d92436" },
+    "keeper": { "shirt": "#ff9cc4", "shorts": "#3a3244", "socks": "#ff9cc4", "trim": "#3a3244", "number": "#3a3244", "shoes": "#fbf7f2" }
+  },
+  "usa": {
+    "label": "USA",
+    "badge": "eagle",
+    "star": "ace",
+    "looksLike": ["red"],
+    "glow": "#ff2b4a",
+    "player": { "shirt": "#a3122f", "shorts": "#a3122f", "socks": "#fbf4e6", "trim": "#ffc93c", "number": "#fbf4e6", "shoes": "#ffc93c" },
+    "keeper": { "shirt": "#58d6a5", "shorts": "#1f4a44", "socks": "#58d6a5", "trim": "#1f4a44", "number": "#1f4a44", "shoes": "#fbf4e6" }
+  },
+  "brazil": {
+    "label": "Brazil",
+    "badge": "toucan",
+    "star": "luna",
+    "looksLike": [],
+    "glow": "#2fe07a",
+    "player": { "shirt": "#0a7a40", "shorts": "#ffd21f", "socks": "#0a7a40", "trim": "#ffd21f", "number": "#ffd21f", "shoes": "#ff8a2b" },
+    "keeper": { "shirt": "#1cc7c0", "shorts": "#173c4a", "socks": "#1cc7c0", "trim": "#ffd21f", "number": "#173c4a", "shoes": "#ff8a2b" }
+  },
+  "sunset": {
+    "label": "Sunset",
+    "badge": "star",
+    "star": "nova",
+    "looksLike": [],
+    "glow": "#ffd23a",
+    "player": { "shirt": "#ffc91f", "shorts": "#4b1a5e", "socks": "#4b1a5e", "trim": "#ff5fa2", "number": "#4b1a5e", "shoes": "#ff5fa2" },
+    "keeper": { "shirt": "#3b1650", "shorts": "#ff5fa2", "socks": "#3b1650", "trim": "#ffc91f", "number": "#ffc91f", "shoes": "#ffc91f" }
+  }
+}

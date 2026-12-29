@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "big-shot",
+  "name": "Big shot",
+  "when": "The kick after the crowd has gone quiet",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Boom",
+      "files": [
+        "big-shot-1",
+        "big-shot-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.9,
+  "pitch": 0,
+  "vary": 0.75,
+  "climb": 0,
+  "loop": false,
+  "duck": 0.4,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

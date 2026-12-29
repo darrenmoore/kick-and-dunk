@@ -1,0 +1,20 @@
+{
+  "volumes": { "everything": 0.9, "music": 0.65, "effects": 0.9, "crowd": 0.7 },
+  "duck": { "level": 0.35, "backSeconds": 0.7 },
+  "hype": { "calmHz": 1400, "fullHz": 18000, "moveSeconds": 0.35 },
+  "hurrySpeed": 1.08,
+  "hurryFromSeconds": 30,
+  "fadeSeconds": 0.5,
+  "groups": ["Ball", "Tricks", "Supers", "Scoring", "Shouts", "Match", "Crowd", "Menus", "Music"],
+  "limits": {
+    "nameLength": 24,
+    "whenLength": 80,
+    "volume": { "min": 0, "max": 1.5, "step": 0.05 },
+    "pitch": { "min": -12, "max": 12, "step": 0.5 },
+    "vary": { "min": 0, "max": 4, "step": 0.25 },
+    "climb": { "min": 0, "max": 4, "step": 1 },
+    "duck": { "min": 0, "max": 5, "step": 0.25 },
+    "gap": { "min": 0, "max": 5, "step": 0.01 },
+    "most": { "min": 1, "max": 8, "step": 1 }
+  }
+}

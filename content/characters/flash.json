@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "flash",
+  "name": "Flash",
+  "number": 7,
+  "team": "blue",
+  "role": "player",
+  "hair": {
+    "style": "ponytail",
+    "color": "#6b2fd0"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "stripe-paint",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.35,
+    "build": 1,
+    "headSize": 1.05
+  }
+}

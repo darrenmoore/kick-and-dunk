@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "final",
+  "name": "The Final",
+  "flag": "final",
+  "map": { "x": 0.424, "y": 0.385 },
+  "arena": "sunset-city",
+  "team": "sunset",
+  "captain": "nova",
+  "match": "four-a-side",
+  "skill": { "reactions": 0.75, "aim": 0.7, "keeper": 0.72, "memory": 0.85 },
+  "cup": true,
+  "gold": { "rule": "five-moves", "words": "Use five moves!" },
+  "shine": 0.7,
+  "shows": { "hello": "armsFolded", "dance": "guitar" },
+  "lines": { "hello": "You made it! Bring your friends!", "won": "You are the champions!", "lost": "Nearly! You can do it!" }
+}

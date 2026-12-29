@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "win-steel-drums",
+  "name": "You win, steel drums",
+  "when": "Some of the winning screens",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Steel drums",
+      "files": [
+        "win-steel-drums"
+      ]
+    },
+    {
+      "name": "Fanfare",
+      "files": [
+        "win-fanfare"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.9,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 3,
+  "gap": 0.04,
+  "most": 1,
+  "also": [
+    "crowd-roar",
+    "shout-win"
+  ]
+}

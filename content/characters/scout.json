@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "scout",
+  "name": "Scout",
+  "number": 5,
+  "team": "usa",
+  "role": "player",
+  "hair": {
+    "style": "plait",
+    "color": "#b5502a"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "cap",
+    "freckles"
+  ],
+  "body": {
+    "height": 1.34,
+    "build": 0.95,
+    "headSize": 1.04
+  }
+}

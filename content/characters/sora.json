@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "sora",
+  "name": "Sora",
+  "number": 11,
+  "team": "japan",
+  "role": "player",
+  "hair": {
+    "style": "ponytail",
+    "color": "#ff77b7"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.36,
+    "build": 0.95,
+    "headSize": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "jump-shot", "name": "Jump Shot",
+  "moment": "in-hands", "does": "jump-shot", "hint": "Jump shot",
+  "points": 50, "countsWhen": "scored",
+  "numbers": { "windUp": 0.18, "recovery": 0.25, "reach": 0, "power": 0.6, "speed": 0 },
+  "clip": "throw", "contact": 0.5, "trail": false, "slow": 1,
+  "scored": "Jump shot!",
+  "cues": {
+    "start": { "sound": "jump", "effect": null, "words": null },
+    "act": { "sound": "pass", "effect": null, "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

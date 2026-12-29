@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "yoink",
+  "name": "Nicked it",
+  "when": "Getting to the ball just before somebody else",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Yoink",
+      "files": [
+        "yoink-1",
+        "yoink-2",
+        "yoink-3"
+      ]
+    },
+    {
+      "name": "Whoosh and poof",
+      "files": [
+        "close-whoosh-1",
+        "close-whoosh-2",
+        "close-whoosh-3",
+        "close-whoosh-4",
+        "close-whoosh-5"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 1.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.25,
+  "most": 2,
+  "also": []
+}

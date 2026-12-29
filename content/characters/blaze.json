@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "blaze",
+  "name": "Blaze",
+  "number": 9,
+  "team": "red",
+  "role": "player",
+  "hair": {
+    "style": "spiky",
+    "color": "#6a3f24"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "headband",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.42,
+    "build": 1.15,
+    "headSize": 1
+  }
+}

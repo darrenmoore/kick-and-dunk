@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "menu-music",
+  "name": "Menu music",
+  "when": "The title screen and menus",
+  "group": "Music",
+  "channel": "music",
+  "takes": [
+    {
+      "name": "Neon Flames",
+      "files": [
+        "music-neon-flames"
+      ]
+    },
+    {
+      "name": "Sporty",
+      "files": [
+        "music-sporty"
+      ]
+    }
+  ],
+  "take": 1,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

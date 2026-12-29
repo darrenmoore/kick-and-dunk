@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "final-whistle",
+  "name": "Final whistle",
+  "when": "The match is over",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Three blasts",
+      "files": [
+        "whistle-three"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.45,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 2.5,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

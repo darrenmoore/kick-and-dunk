@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "dusk",
+  "name": "Dusk",
+  "number": 1,
+  "team": "sunset",
+  "role": "keeper",
+  "hair": {
+    "style": "spiky",
+    "color": "#2b2230"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "snood",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.6,
+    "build": 1.22,
+    "headSize": 1
+  }
+}

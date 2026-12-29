@@ -1,0 +1,74 @@
+{
+  "actions": {
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "pass": "Pass / Tackle",
+    "shoot": "Shoot / Dunk",
+    "special": "Special",
+    "run": "Run faster",
+    "pause": "Pause",
+    "view": "Change view"
+  },
+  "defaultKeyboard": "arrows",
+  "keyboard": {
+    "arrows": {
+      "label": "Arrows + Z X C",
+      "bindings": {
+        "up": ["ArrowUp"],
+        "down": ["ArrowDown"],
+        "left": ["ArrowLeft"],
+        "right": ["ArrowRight"],
+        "pass": ["KeyZ"],
+        "shoot": ["KeyX"],
+        "special": ["KeyC"],
+        "run": ["Space"],
+        "pause": ["Escape"],
+        "view": ["Digit1"]
+      }
+    },
+    "wasd": {
+      "label": "WASD + J K L",
+      "bindings": {
+        "up": ["KeyW"],
+        "down": ["KeyS"],
+        "left": ["KeyA"],
+        "right": ["KeyD"],
+        "pass": ["KeyJ"],
+        "shoot": ["KeyK"],
+        "special": ["KeyL"],
+        "run": ["Space"],
+        "pause": ["Escape"],
+        "view": ["Digit1"]
+      }
+    }
+  },
+  "menuButtons": {
+    "up": [12],
+    "down": [13],
+    "left": [14],
+    "right": [15],
+    "pick": [0],
+    "back": [1]
+  },
+  "defaultGamepad": "standard",
+  "gamepad": {
+    "standard": {
+      "label": "PlayStation / Xbox",
+      "stickDeadZone": 0.25,
+      "bindings": {
+        "up": [12],
+        "down": [13],
+        "left": [14],
+        "right": [15],
+        "pass": [0],
+        "shoot": [1],
+        "special": [2],
+        "run": [5, 7],
+        "pause": [9],
+        "view": [8]
+      }
+    }
+  }
+}

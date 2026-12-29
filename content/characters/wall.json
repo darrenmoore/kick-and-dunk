@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "wall",
+  "name": "Wall",
+  "number": 1,
+  "team": "blue",
+  "role": "keeper",
+  "hair": {
+    "style": "short",
+    "color": "#2b2230"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "cap",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.5,
+    "build": 1.2,
+    "headSize": 1
+  }
+}

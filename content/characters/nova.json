@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "nova",
+  "name": "Nova",
+  "number": 10,
+  "team": "sunset",
+  "role": "player",
+  "hair": {
+    "style": "comet-tail",
+    "color": "#ff77b7"
+  },
+  "skin": "#7d4a2d",
+  "extras": [
+    "star-paint",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.44,
+    "build": 1,
+    "headSize": 1.03
+  }
+}

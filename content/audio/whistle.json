@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "whistle",
+  "name": "Whistle",
+  "when": "Kick-off, and back in play",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Referee",
+      "files": [
+        "whistle-short"
+      ]
+    },
+    {
+      "name": "Long blast",
+      "files": [
+        "whistle-gym"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.45,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

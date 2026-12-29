@@ -1,0 +1,57 @@
+/* On top of .controls in menus.css, which every one of these screens starts from. */
+.how-to { gap: 14px; padding: 14px 32px 20px; }
+.how-to ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.how-to li { display: grid; align-content: start; gap: 10px; padding: 12px; border-radius: 22px; background: rgb(46 50 96 / 45%); }
+.how-to li div { display: grid; gap: 8px; }
+.how-to li svg { height: clamp(96px, 17vh, 170px); }
+.how-to h2 { margin: 0; font: italic 900 25px/1.05 var(--comic); text-transform: uppercase; color: var(--yellow); }
+.how-to p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 19px; }
+.how-to .does { align-items: center; }
+.how-to kbd { min-width: 46px; margin: 0; padding: 8px 10px 11px; font-size: 21px; text-align: center; }
+.how-to .does kbd { padding: 3px 8px 5px; font-size: 17px; }
+.how-to footer { justify-content: center; }
+.how-to .aim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 22px; padding: 6px 12px 6px 20px; border-radius: 22px; background: rgb(46 50 96 / 45%); }
+.how-to .aim h2 { font-size: 28px; }
+.how-to .aim svg { height: 74px; }
+.how-to .run { fill: #7ff0ff; }
+
+.how-to svg { width: 100%; border-radius: 16px; background: linear-gradient(#5b2a9c, #e0559e 72%); }
+.how-to svg path { stroke-linecap: round; stroke-linejoin: round; }
+.how-to .grass { fill: #3f9b3f; }
+.how-to .kid { --shirt: #1f5fe0; --hair: #7a35d6; }
+.how-to .kid.red { --shirt: #e0262f; --hair: #b51f27; }
+.how-to .kid :is(.hair, .shirt, .shorts, circle.skin) { stroke: var(--ink); stroke-width: 3; }
+.how-to .hair { fill: var(--hair); }
+.how-to .shirt { fill: var(--shirt); }
+.how-to .shorts { fill: #f4f7ff; }
+.how-to circle.skin { fill: #ffcfa3; }
+.how-to .limb { fill: none; stroke-width: 9; }
+.how-to .limb.skin { stroke: #ffcfa3; }
+.how-to .limb.sock { stroke: var(--shirt); }
+.how-to .ink { fill: var(--ink); }
+.how-to :is(.smile, .seams) { fill: none; stroke: var(--ink); stroke-width: 2.500; }
+.how-to .ball circle { fill: #fff; stroke: var(--ink); stroke-width: 2.500; }
+.how-to .net { fill: none; stroke: rgb(255 255 255 / 60%); stroke-width: 2; }
+.how-to :is(.posts, .pole) { fill: none; stroke: #fff; stroke-width: 6; }
+.how-to .board { fill: #fff; stroke: #ff3b12; stroke-width: 3; }
+.how-to .ring { stroke: #ff8a1f; stroke-width: 6; }
+.how-to .way { fill: none; stroke: #7ff0ff; stroke-width: 6; stroke-dasharray: 1 13; }
+.how-to .wind { fill: none; stroke: rgb(255 255 255 / 55%); stroke-width: 4; }
+.how-to .pop { fill: none; stroke: var(--yellow); stroke-width: 5; }
+.how-to :is(.plate, .full, .zap, .flame) { stroke: var(--ink); stroke-width: 4; }
+.how-to .plate { fill: #2c2358; stroke: #ff5fe0; }
+.how-to :is(.full, .zap) { fill: #ffd01f; }
+.how-to .flame { fill: #ff7a1f; }
+
+@media (max-width: 900px) {
+  .how-to ol { grid-template-columns: 1fr 1fr; }
+}
+/* All of it fits without scrolling. */
+@media (max-height: 850px) {
+  .how-to { gap: 9px; padding: 8px 28px 12px; }
+  .how-to li { gap: 7px; padding: 9px; }
+  .how-to li svg { height: 96px; }
+  .how-to ol { gap: 10px; }
+  .how-to .aim { padding: 4px 8px 4px 18px; }
+  .how-to .aim svg { height: 50px; }
+}

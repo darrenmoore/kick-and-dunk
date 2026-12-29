@@ -1,0 +1,33 @@
+/* Slanted and very heavy, for shouting. In the project, because nothing may come from the internet. */
+@font-face {
+  font-family: 'Exo 2';
+  src: url('/fonts/exo-2-900-italic.woff2') format('woff2');
+  font-weight: 900;
+  font-style: italic;
+}
+
+/*
+ * Where a graphic goes over the match. Each one's own look is in its own CSS file. Sizes are in cqw, shares of
+ * the layer's width, so a layer needs container-type: size.
+ */
+.graphic { position: absolute; font-family: 'Exo 2', 'Trebuchet MS', system-ui, sans-serif; font-style: italic; font-weight: 900; }
+.graphic.at-top { top: 1%; left: 50%; translate: -50% 0; }
+/* Under the scoreboard and mostly over the scenery, so that it covers as little of the pitch as it can. */
+.graphic.at-banner { top: 12.5%; left: 50%; translate: -50% 0; }
+/* Over the pitch, for the moments when play has stopped. */
+.graphic.at-middle { top: 43%; left: 50%; translate: -50% -50%; }
+/* When play goes on underneath, higher up, off most of the pitch. */
+.graphic.at-middle.small { top: 27%; }
+/* In place of the scoreboard, with nothing going on underneath. */
+.graphic.at-headline { top: 2%; left: 50%; translate: -50% 0; }
+.graphic.at-top-right { top: 2%; right: 1.2%; }
+.graphic.at-bottom-right { right: 1%; bottom: 2%; }
+
+/* The colours a badge in badges/ is drawn with, worked out from --team. */
+.graphic .badge .d { fill: #0b0a2c; }
+.graphic .badge .a { fill: color-mix(in srgb, var(--team) 82%, #fff); }
+.graphic .badge .b { fill: color-mix(in srgb, var(--team) 58%, #fff); }
+.graphic .badge .c { fill: color-mix(in srgb, var(--team) 72%, #000); }
+.graphic .badge :is(.w, .fang) { fill: #f2f7ff; }
+.graphic .badge :is(.eye, .gold) { fill: #ffd23f; }
+.graphic .badge .tongue { fill: #ff5a78; }

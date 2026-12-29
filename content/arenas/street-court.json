@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "street-court",
+  "name": "Street Court",
+  "pitch": { "length": 18, "width": 11, "corner": 0.6 },
+  "walls": { "height": 4, "bounce": 0.75 },
+  "goal": { "width": 3.2, "height": 1.9, "depth": 1 },
+  "hoop": { "height": 2.7, "radius": 0.45, "reach": 0.9, "turn": 40 },
+  "floor": { "style": "street-court", "colors": ["#34416f", "#231f45"], "grip": 1, "bounce": 1.1 },
+  "colors": { "lines": "#ffffff", "left": "#2fd4ff", "right": "#ff3fb0", "sides": "#d64fff" },
+  "camera": { "height": 11.8, "distance": 26.5, "fieldOfView": 24 },
+  "light": {
+    "sky": "#c9c4ff",
+    "ground": "#6a3f8a",
+    "skyStrength": 1.4,
+    "sun": "#ffe6d0",
+    "sunStrength": 1.9,
+    "sunFrom": { "x": 4, "y": 13, "z": 7 }
+  },
+  "scenery": [
+    {
+      "piece": "sky",
+      "settings": {
+        "top": "#120c34",
+        "middle": "#2a1c62",
+        "bottom": "#5a2f8a",
+        "clouds": "#1a1244",
+        "cloudiness": 0.45,
+        "sun": "#d8dcff",
+        "sunSize": 0.6,
+        "sunAcross": 0.38,
+        "sunHeight": 1.55,
+        "stars": true
+      }
+    },
+    { "piece": "city", "settings": { "buildings": "#262058", "haze": "#5a3a9a", "windows": "#ffbf6a", "lit": 0.5, "height": 1.5 } },
+    { "piece": "treeline", "settings": { "leaves": "#1c1742", "lights": "#7a6aff", "lightAmount": 0.8, "depth": 0.75 } },
+    { "piece": "bridge", "places": [{ "z": -2.65 }], "settings": { "height": 2.4 } },
+    { "piece": "train", "places": [{ "y": 2.4, "z": -2.65 }] },
+    {
+      "piece": "crowd",
+      "settings": { "where": "back", "rows": 2, "people": "#120c2c", "edge": "#7a4aa8", "sticks": 0.12, "stickTwo": "#30d5ff" }
+    },
+    {
+      "piece": "crowd",
+      "settings": { "rows": 3, "people": "#0e0a26", "edge": "#5a5ac8", "sticks": 0.8, "stickTwo": "#30d5ff" }
+    },
+    { "piece": "concrete-wall" },
+    { "piece": "fence", "settings": { "raise": 0.8, "height": 1.7, "metal": "#2c2a55", "lightColor": "#b04fff" } },
+    {
+      "piece": "floodlight",
+      "settings": { "height": 3.1, "across": 2, "rows": 1, "metal": "#2c2a55" },
+      "places": [{ "x": -8.2, "z": -0.55 }, { "x": 0.9, "z": -0.55 }, { "x": 8.2, "z": -0.55 }]
+    },
+    {
+      "piece": "banner",
+      "settings": { "picture": "initials", "cloth": "#a03fd0", "stripe": "#ff9a4a", "ink": "#e9d4ff", "height": 1.7 },
+      "places": [{ "x": 6.4, "y": 2.5, "z": 0.15 }]
+    },
+    {
+      "piece": "mural",
+      "settings": { "main": "#4f7fff", "second": "#ff4fb8", "line": "#1a1038" },
+      "places": [{ "x": -3.6, "y": 1.65, "z": 0.07 }]
+    },
+    {
+      "piece": "mural",
+      "settings": { "picture": "crown", "main": "#ffb03a", "height": 1.1 },
+      "places": [{ "x": -7, "y": 1.6, "z": 0.07 }]
+    }
+  ],
+  "elements": []
+}

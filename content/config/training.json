@@ -1,0 +1,14 @@
+{
+  "moves": {
+    "rainbow-flick": { "group": "Tricks", "when": "Ball at your feet, somebody in your way" },
+    "dodge": { "group": "Tricks", "when": "Ball in your hands, somebody in your way" },
+    "wall-run": { "group": "Tricks", "when": "You passed against the wall: run after it!" },
+    "sliding-tackle": { "group": "Tricks", "when": "They have the ball: run at them, then press" },
+    "slam-dunk": { "group": "Scoring", "when": "Ball in your hands, close to the hoop" },
+    "jump-shot": { "group": "Scoring", "when": "Ball in your hands, further from the hoop" },
+    "header": { "group": "Scoring", "when": "The ball is up in the air near you" },
+    "bicycle-kick": { "group": "Scoring", "when": "The ball bounces up near their goal" },
+    "rocket-kick": { "group": "Super", "when": "Hype is full, ball at your feet" },
+    "mega-dunk": { "group": "Super", "when": "Hype is full, you have the ball near the hoop" }
+  }
+}

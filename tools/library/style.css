@@ -1,0 +1,50 @@
+body {
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) / clamp(280px, 26vw, 360px) minmax(0, 1fr);
+}
+
+.panel { overflow-y: auto; gap: 16px; padding-block: 14px 18px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+h1 { position: static; }
+.panel a:not(h1 a) { color: inherit; text-decoration: none; }
+
+#tabs { display: flex; gap: 6px; }
+#tabs a {
+  flex: 1 1 auto;
+  padding: 11px 8px;
+  border-bottom: 4px solid var(--raised);
+  text-align: center;
+  font-size: 15px;
+  color: var(--soft);
+}
+#tabs a:hover { color: var(--text); }
+#tabs a[aria-current] { border-color: var(--yellow); color: var(--yellow); }
+
+#items { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+#items a { display: grid; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--raised); }
+#items a:hover { background: #3b4079; }
+#items a[aria-current] { color: var(--ink); background: var(--yellow); }
+
+#controls { flex: none; overflow: visible; padding-block: 0; }
+
+main {
+  position: relative;
+  min-width: 0;
+  background: radial-gradient(circle at 50% 62%, #ff9a5a 0, #d2559b 28%, #6a3aa8 58%, #2a2160 100%);
+}
+
+/* Graphics lie on top of the picture. Close up they are bigger and in the middle; in Game view, where the match has them. */
+#layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+body:not(.game) #layer:not(.whole) { display: grid; place-content: center; }
+body:not(.game) #layer:not(.whole) .graphic { position: relative; inset: auto; translate: none; zoom: 1.5; }
+.flat:not(.game) #stage { visibility: hidden; }
+
+/* The Hype bar is in the other corner. */
+main:has(.whole) .buttons { justify-content: flex-start; }
+
+/* As big as the match will be. The buttons keep out of the corners the graphics use. */
+.game { grid-template-columns: minmax(0, 1fr); }
+.game .panel { display: none; }
+.game .buttons { justify-content: flex-start; }
+.game .buttons button { min-height: 38px; padding: 6px 12px; font-size: 14px; }

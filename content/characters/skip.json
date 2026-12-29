@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "skip",
+  "name": "Skip",
+  "number": 3,
+  "team": "red",
+  "role": "player",
+  "hair": {
+    "style": "short",
+    "color": "#b5502a"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "cap"
+  ],
+  "body": {
+    "height": 1.38,
+    "build": 1,
+    "headSize": 1
+  }
+}

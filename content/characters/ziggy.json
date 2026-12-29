@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "ziggy",
+  "name": "Ziggy",
+  "number": 10,
+  "team": "blue",
+  "role": "player",
+  "hair": {
+    "style": "dreads",
+    "color": "#2b2230"
+  },
+  "skin": "#7d4a2d",
+  "extras": [],
+  "body": {
+    "height": 1.45,
+    "build": 1.05,
+    "headSize": 1
+  }
+}

@@ -1,0 +1,57 @@
+.result { display: grid; justify-items: center; font-size: 1cqw; }
+.result svg { display: block; overflow: visible; }
+.result svg path { stroke-linejoin: round; }
+
+.result .title { position: relative; display: grid; place-items: center; width: 40em; margin-top: 3.2em; rotate: -3deg; }
+.result .title > * { grid-area: 1 / 1; }
+.result :is(.card, .bolts) { width: 100%; }
+/* A few wide faint lines make a glow that costs much less than a blur. */
+.result .halo { fill: none; stroke: var(--edge); opacity: 0.2; }
+.result .plate { fill: var(--card); stroke: var(--edge); stroke-width: 7; }
+.result .core { fill: none; stroke: #fff; stroke-width: 1.800; }
+.result .bolts path { fill: #ffd23f; stroke: #170b36; stroke-width: 5; paint-order: stroke; }
+
+.result .crown { position: absolute; left: 50%; bottom: 84%; width: 8.4em; margin-left: -4.2em; }
+.result .crown .ink { fill: #170b36; stroke: #170b36; stroke-width: 14; }
+.result .crown .gold { fill: #ffd23f; stroke: #fff6b0; stroke-width: 3; }
+.result .crown .shade { fill: #ff9d14; }
+.result:not([data-ending='won']) .crown, .result[data-ending='lost'] .bolts { display: none; }
+
+.result .panel {
+  display: grid;
+  grid-template-columns: 9em 6.4em 2em 6.4em 9em;
+  align-items: center;
+  justify-items: center;
+  margin-top: 0.4em;
+  padding: 0.35em 0.6em 0.55em;
+  border: 0.22em solid transparent;
+  border-radius: 1.3em;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--left) 32%, #0a0828), #0f0c30 45% 55%, color-mix(in srgb, var(--right) 32%, #0a0828)) padding-box,
+    linear-gradient(90deg, color-mix(in srgb, var(--left) 65%, #fff), color-mix(in srgb, var(--right) 65%, #fff)) border-box;
+  color: #fff;
+  line-height: 1;
+}
+.result .crest { display: grid; justify-items: center; gap: 0.3em; }
+.result .crest svg { width: 4.7em; }
+.result .crest span { font-size: 1.5em; text-transform: uppercase; }
+.result .panel b { font-size: 5em; color: color-mix(in srgb, var(--team) 70%, #fff); }
+.result .panel i { font-size: 4em; }
+
+/* One thing to remember, right under the score. */
+.result .memory {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.1em;
+  padding: 0.22em 0.9em 0.28em 0.6em;
+  border: 0.12em solid #ffd23f;
+  border-radius: 2em;
+  background: #2b1a6e;
+  color: #fff;
+  font-size: 1.62em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.result .memory svg { width: 1.35em; }

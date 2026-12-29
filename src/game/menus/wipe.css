@@ -1,0 +1,16 @@
+.wipe { position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+.wipe i { position: absolute; inset: -1% -30%; transform: skewX(-14deg); will-change: translate; }
+/* The last is the one that is left covering everything, so it goes on top. */
+.wipe i:nth-child(1) { background: #3fe0ff; }
+.wipe i:nth-child(2) { background: #ffd23f; }
+.wipe i:nth-child(3) { background: #ff3fb4; }
+.wipe i:nth-child(4) { background: #7a35f0; }
+.wipe i:nth-child(5) { background: linear-gradient(100deg, #22104f, #3b1c86); }
+/* Only there when it takes longer than a wipe should. */
+.wipe .balls { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 3vmin; animation: balls-in 200ms 650ms both; }
+.wipe .balls.gone { visibility: hidden; }
+.wipe b { width: 13vmin; animation: hop 420ms cubic-bezier(.3, 0, .7, .4) infinite alternate-reverse; }
+.wipe b + b { animation-delay: -420ms; }
+@keyframes balls-in { from { opacity: 0; } }
+@keyframes hop { from { transform: translateY(6vmin) scaleY(.94); } to { transform: translateY(-7vmin); } }
+[data-calm='true'] .wipe b { animation: none; }

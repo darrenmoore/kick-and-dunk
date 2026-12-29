@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "lose",
+  "name": "Try again",
+  "when": "The losing screen",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Sad trombone",
+      "files": [
+        "lose-trombone"
+      ]
+    },
+    {
+      "name": "Plucky",
+      "files": [
+        "lose-plucky"
+      ]
+    }
+  ],
+  "take": 1,
+  "volume": 0.75,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 2.5,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

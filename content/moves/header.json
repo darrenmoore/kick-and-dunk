@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "header", "name": "Header",
+  "moment": "high-ball", "does": "head", "hint": "Header!",
+  "points": 150, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 0.3, "reach": 2.2, "power": 22, "speed": 0 },
+  "clip": "header", "contact": 0.45, "trail": false, "slow": 1,
+  "scored": "Header!",
+  "cues": {
+    "start": { "sound": "jump", "effect": null, "words": null },
+    "act": { "sound": "header", "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

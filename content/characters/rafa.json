@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "rafa",
+  "name": "Rafa",
+  "number": 9,
+  "team": "brazil",
+  "role": "player",
+  "hair": {
+    "style": "curly",
+    "color": "#2b2230"
+  },
+  "skin": "#54301f",
+  "extras": [
+    "stripe-paint"
+  ],
+  "body": {
+    "height": 1.5,
+    "build": 1.05,
+    "headSize": 0.98
+  }
+}

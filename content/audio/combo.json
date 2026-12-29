@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "combo",
+  "name": "Combo",
+  "when": "One more trick in a row: higher every time",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Steel drum",
+      "files": [
+        "combo-steel-drum"
+      ]
+    },
+    {
+      "name": "Bells",
+      "files": [
+        "combo-bell"
+      ]
+    },
+    {
+      "name": "Coins",
+      "files": [
+        "combo-coin"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 2,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

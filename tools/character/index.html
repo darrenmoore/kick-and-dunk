@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/style.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Make a player · Kick &amp; Dunk</title>
+  </head>
+  <body>
+    <nav class="players" aria-label="Players">
+      <button id="new" class="card new" type="button"><i aria-hidden="true">+</i><span>New</span></button>
+      <div id="cards"></div>
+    </nav>
+
+    <main>
+      <div id="stage"></div>
+      <h1><a href="/">Kick &amp; Dunk</a>Make a player</h1>
+      <button id="surprise" class="big" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor" />
+          <g fill="var(--dice-dots)">
+            <circle cx="7.5" cy="7.5" r="2" /><circle cx="16.5" cy="7.5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="7.5" cy="16.5" r="2" /><circle cx="16.5" cy="16.5" r="2" />
+          </g>
+        </svg>
+        Surprise me
+      </button>
+      <button id="game-view" class="big" type="button">Game view</button>
+      <div class="zoom">
+        <button id="closer" type="button" aria-label="Closer">+</button>
+        <button id="further" type="button" aria-label="Further away">−</button>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div id="clips" class="buttons" role="group" aria-label="Moves"></div>
+    </main>
+
+    <section class="panel" aria-label="Change your player">
+      <div id="controls"></div>
+      <footer>
+        <p id="status" role="status"></p>
+        <div class="actions">
+          <button id="copy" class="big" type="button">Copy</button>
+          <button id="undo" class="big" type="button" hidden>Undo</button>
+          <button id="save" class="big" type="button">Save</button>
+        </div>
+      </footer>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

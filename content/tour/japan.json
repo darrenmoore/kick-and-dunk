@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "japan",
+  "name": "Japan",
+  "flag": "japan",
+  "map": { "x": 0.884, "y": 0.297 },
+  "arena": "blossom-hill",
+  "team": "japan",
+  "captain": "haru",
+  "match": "first-to-five",
+  "skill": { "reactions": 0.5, "aim": 0.45, "keeper": 0.48, "memory": 0.52 },
+  "move": "dodge",
+  "gold": { "rule": "three-dodges", "move": "sliding-tackle", "words": "Dodge three players!" },
+  "shine": 0,
+  "shows": { "hello": "ready", "dance": "robot", "party": "balloons" },
+  "lines": { "hello": "Konnichiwa! First to five wins!", "won": "You are faster!", "lost": "What a good match!" }
+}

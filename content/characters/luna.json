@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "luna",
+  "name": "Luna",
+  "number": 10,
+  "team": "brazil",
+  "role": "player",
+  "hair": {
+    "style": "mane",
+    "color": "#6a3f24"
+  },
+  "skin": "#a86a42",
+  "extras": [
+    "freckles",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.36,
+    "build": 1,
+    "headSize": 1.04
+  }
+}

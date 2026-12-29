@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "sunset-city",
+  "name": "Test Park",
+  "pitch": { "length": 18, "width": 11, "corner": 1.4 },
+  "walls": { "height": 4, "bounce": 0.7 },
+  "goal": { "width": 3.2, "height": 1.9, "depth": 1 },
+  "hoop": { "height": 2.7, "radius": 0.45, "reach": 0.9, "turn": 40 },
+  "floor": { "style": "grass-stripes", "colors": ["#5fa53f", "#4f9136"], "grip": 1, "bounce": 1 },
+  "colors": { "lines": "#ffffff", "left": "#2fa8ff", "right": "#ff3f9e", "sides": "#ffc23a" },
+  "camera": { "height": 14, "distance": 24.8, "fieldOfView": 24 },
+  "light": {
+    "sky": "#e6dcff",
+    "ground": "#7a5a80",
+    "skyStrength": 1.5,
+    "sun": "#ffe2c0",
+    "sunStrength": 2.3,
+    "sunFrom": { "x": -6, "y": 12, "z": 9 }
+  },
+  "scenery": [
+    { "piece": "sky" },
+    { "piece": "palm-tree", "settings": { "height": 4 }, "places": [{ "x": -13.2, "z": -2.65 }, { "x": 6.1, "z": -2.25 }] }
+  ],
+  "elements": []
+}

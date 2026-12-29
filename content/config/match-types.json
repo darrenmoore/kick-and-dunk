@@ -1,0 +1,87 @@
+{
+  "default": "quick",
+  "types": {
+    "quick": {
+      "label": "Quick Match",
+      "blurb": "Three minutes. Most points wins!",
+      "halves": 1,
+      "minutesPerHalf": 3,
+      "targetScore": 0,
+      "playersPerSide": 2,
+      "points": { "goal": 1, "hoop": 2, "longHoop": 3 },
+      "draw": "golden-goal",
+      "difficulty": "easy"
+    },
+    "big-match": {
+      "label": "Big Match",
+      "blurb": "Two halves, like on the telly.",
+      "halves": 2,
+      "minutesPerHalf": 3,
+      "targetScore": 0,
+      "playersPerSide": 5,
+      "points": { "goal": 1, "hoop": 2, "longHoop": 3 },
+      "draw": "golden-goal",
+      "difficulty": "medium"
+    },
+    "first-to-five": {
+      "label": "First to Five",
+      "blurb": "No clock. First to five points!",
+      "halves": 1,
+      "minutesPerHalf": 0,
+      "targetScore": 5,
+      "playersPerSide": 3,
+      "points": { "goal": 1, "hoop": 2, "longHoop": 3 },
+      "draw": "none",
+      "difficulty": "easy"
+    },
+    "warm-up": {
+      "label": "Warm-up",
+      "blurb": "Short and friendly.",
+      "halves": 1,
+      "minutesPerHalf": 1.5,
+      "targetScore": 0,
+      "playersPerSide": 2,
+      "points": { "goal": 1, "hoop": 2, "longHoop": 3 },
+      "draw": "golden-goal",
+      "difficulty": "easy"
+    },
+    "hoop-party": {
+      "label": "Hoop Party",
+      "blurb": "Hoops count 3, and long ones 5!",
+      "halves": 1,
+      "minutesPerHalf": 2,
+      "targetScore": 0,
+      "playersPerSide": 2,
+      "points": { "goal": 1, "hoop": 3, "longHoop": 5 },
+      "draw": "golden-goal",
+      "difficulty": "easy"
+    },
+    "goal-party": {
+      "label": "Goal Party",
+      "blurb": "Goals count 3! Get shooting!",
+      "halves": 1,
+      "minutesPerHalf": 2,
+      "targetScore": 0,
+      "playersPerSide": 3,
+      "points": { "goal": 3, "hoop": 2, "longHoop": 3 },
+      "draw": "golden-goal",
+      "difficulty": "easy"
+    },
+    "four-a-side": {
+      "label": "Four a Side",
+      "blurb": "More friends on the pitch!",
+      "halves": 1,
+      "minutesPerHalf": 2,
+      "targetScore": 0,
+      "playersPerSide": 4,
+      "points": { "goal": 1, "hoop": 2, "longHoop": 3 },
+      "draw": "golden-goal",
+      "difficulty": "easy"
+    }
+  },
+  "choices": {
+    "minutesPerHalf": [1, 2, 3, 5],
+    "playersPerSide": [2, 3, 5],
+    "difficulty": ["easy", "medium", "hard"]
+  }
+}

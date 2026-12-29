@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "dodge",
+  "name": "Dodge",
+  "when": "A player dodges round someone",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Whoosh",
+      "files": [
+        "dodge-whoosh-1",
+        "dodge-whoosh-2",
+        "dodge-whoosh-3"
+      ]
+    },
+    {
+      "name": "Quick swish",
+      "files": [
+        "dodge-swish-1",
+        "dodge-swish-2",
+        "dodge-swish-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.75,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

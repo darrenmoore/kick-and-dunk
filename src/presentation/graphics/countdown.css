@@ -1,0 +1,4 @@
+/* Over the fence and no lower, because she stands right under it and wants to see herself. */
+.countdown { display: grid; place-items: center; padding: 0.05em; font-size: 7.4cqw; }
+.countdown > * { grid-area: 1 / 1; }
+.countdown .ring { width: 1.5em; height: 1.5em; border: 0.05em solid #fff; border-radius: 50%; box-shadow: 0 0 0.12em 0.03em var(--edge), inset 0 0 0.12em 0.03em var(--edge); }

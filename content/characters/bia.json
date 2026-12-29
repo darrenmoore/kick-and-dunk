@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bia",
+  "name": "Bia",
+  "number": 7,
+  "team": "brazil",
+  "role": "player",
+  "hair": {
+    "style": "pigtails",
+    "color": "#2b2230"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "plaster"
+  ],
+  "body": {
+    "height": 1.26,
+    "build": 0.92,
+    "headSize": 1.08
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "ton",
+  "name": "Ton",
+  "number": 4,
+  "team": "thailand",
+  "role": "player",
+  "hair": {
+    "style": "short",
+    "color": "#2b2230"
+  },
+  "skin": "#a86a42",
+  "extras": [
+    "glasses"
+  ],
+  "body": {
+    "height": 1.58,
+    "build": 0.88,
+    "headSize": 0.96
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "tackle",
+  "name": "Tackle",
+  "when": "A player slides in for the ball",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Slide and thump",
+      "files": [
+        "tackle-slide-1",
+        "tackle-slide-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "mega-dunk", "name": "Mega Dunk",
+  "moment": "super-dunk", "does": "dunk", "hint": "MEGA DUNK!",
+  "points": 0, "countsWhen": "done",
+  "numbers": { "windUp": 0.6, "recovery": 0.4, "reach": 5.5, "power": 12, "speed": 0 },
+  "clip": "dunk", "contact": 0.56, "trail": true, "slow": 0.5,
+  "scored": "Mega dunk!",
+  "cues": {
+    "start": { "sound": "charge", "effect": "charge-glow", "words": null },
+    "act": { "sound": "mega-dunk", "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

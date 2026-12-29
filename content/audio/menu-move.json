@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "menu-move",
+  "name": "Move",
+  "when": "Moving round a menu",
+  "group": "Menus",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Tick",
+      "files": [
+        "menu-tick"
+      ]
+    },
+    {
+      "name": "Pluck",
+      "files": [
+        "menu-pluck"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.35,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

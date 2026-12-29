@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "crowd-wow-big",
+  "name": "Very pleased ooooh",
+  "when": "The best dodge, or the third in a row",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "All together",
+      "files": [
+        "crowd-wow-big-1",
+        "crowd-wow-big-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.95,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

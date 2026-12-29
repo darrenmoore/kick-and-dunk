@@ -1,0 +1,129 @@
+{
+  "levels": {
+    "easy": { "reactions": 0.26, "aim": 0.3, "keeper": 0.12, "memory": 0.42, "chasing": 0.4, "passing": 0.15, "hoops": 0.26, "tricks": 0.15, "running": 0.15 },
+    "medium": { "reactions": 0.5, "aim": 0.48, "keeper": 0.53, "memory": 0.85, "chasing": 0.4, "passing": 0.3, "hoops": 0.26, "tricks": 0.25, "running": 0.45 },
+    "hard": { "reactions": 0.8, "aim": 0.8, "keeper": 0.8, "memory": 1, "chasing": 0.5, "passing": 0.4, "hoops": 0.26, "tricks": 0.25, "running": 0.75 }
+  },
+  "styles": {
+    "thailand": { "chasing": 0.12, "passing": 0.35, "hoops": 0.66, "tricks": 0.4, "running": 0.2 },
+    "japan": { "chasing": 0.7, "passing": 1, "hoops": 0.2, "tricks": 0.1, "running": 0.8 },
+    "usa": { "chasing": 0.35, "passing": 0.1, "hoops": 0.75, "tricks": 0.2, "running": 0.3 },
+    "brazil": { "chasing": 0.75, "passing": 0.1, "hoops": 0.1, "tricks": 1, "running": 0.7 },
+    "final": { "chasing": 0.7, "passing": 0.6, "hoops": 0.5, "tricks": 0.6, "running": 0.7 }
+  },
+  "says": {
+    "thailand": "They wait, then go for hoops!",
+    "japan": "They pass and pass!",
+    "usa": "They love hoops!",
+    "brazil": "They run and do tricks!",
+    "final": "They can do everything!"
+  },
+  "quick": ["thailand", "japan", "usa", "brazil"],
+  "means": {
+    "reactions": {
+      "reactionSeconds": { "none": 0.52, "full": 0.18 },
+      "hesitateSeconds": { "none": 1.13, "full": 0.47 },
+      "kickOffSeconds": { "none": 5.6, "full": 0.5 },
+      "keeperSeconds": { "none": 0.38, "full": 0.11 },
+      "tellSeconds": { "none": 0.65, "full": 0.1 },
+      "trickAgainSeconds": { "none": 20, "full": 5 },
+      "superAfterSeconds": { "none": 45, "full": 25 },
+      "heads": { "none": 0, "full": 0.65 },
+      "readsRuns": { "none": -0.4, "full": 1 }
+    },
+    "aim": {
+      "error": { "none": 0.6, "full": 0.24 },
+      "misjudges": { "none": 0.9, "full": 0 },
+      "holdsOn": { "none": 0.6, "full": 0 },
+      "hurries": { "none": 1, "full": 0 },
+      "barError": { "none": 0.48, "full": 0.21 },
+      "mistakes": { "none": 0.32, "full": 0.2 },
+      "lineUpSeconds": { "none": 0.75, "full": 0.15 }
+    },
+    "keeper": {
+      "dives": { "none": 0.39, "full": 0.97 },
+      "guardsHoop": { "none": 0.32, "full": 0.82 },
+      "blocksDunk": { "none": 0.17, "full": 0.46 },
+      "strays": { "none": 1.2, "full": 0.2 },
+      "watches": { "none": 0.17, "full": 0.58 },
+      "reads": { "none": 0, "full": 0.85 },
+      "comesOut": { "none": 0.3, "full": 1.3 },
+      "early": { "none": 0.72, "full": 0.12 },
+      "panics": { "none": 0.44, "full": 0.02 },
+      "wrongWay": { "none": 0.37, "full": 0.03 },
+      "legs": { "none": 0.7, "full": 0.05 },
+      "spreads": { "none": 0.2, "full": 0.45 }
+    },
+    "memory": {
+      "remembers": { "none": 0, "full": 1 }
+    },
+    "chasing": {
+      "eagerness": { "none": 0, "full": 1 },
+      "tackleEverySeconds": { "none": 5.5, "full": 1 },
+      "standsOff": { "none": 3.6, "full": 0.9 },
+      "goesPast": { "none": -1, "full": 20 },
+      "slides": { "none": 0, "full": 0.25 }
+    },
+    "passing": {
+      "wallPass": { "none": -0.1, "full": 1 },
+      "toKeeper": { "none": -0.1, "full": 0.6 },
+      "early": { "none": -0.1, "full": 1 }
+    },
+    "hoops": {
+      "share": { "none": 0, "full": 1 },
+      "near": { "none": 1, "full": 5 },
+      "far": { "none": 3.8, "full": 8.6 }
+    },
+    "tricks": {
+      "swerves": { "none": -0.3, "full": 2 },
+      "showsOff": { "none": -0.1, "full": 0.6 },
+      "chance": { "none": 0.15, "full": 0.9 },
+      "dunks": { "none": 0.1, "full": 0.5 }
+    },
+    "running": {
+      "chance": { "none": 0, "full": 0.85 },
+      "seconds": { "none": 0.4, "full": 1.2 }
+    }
+  },
+  "assist": {
+    "strength": 1,
+    "most": 0.75,
+    "step": { "up": 0.08, "down": 0.03, "sharper": 0.1 },
+    "behind": { "from": 2, "full": 6, "help": 0.25 },
+    "ahead": { "from": 5, "full": 8, "help": 0.25, "sharper": 0.5 },
+    "after": { "lost": 0.15, "gaveUpBehindBy": 3, "won": 0.05, "easilyBy": 5, "easyWins": 2, "sharper": 0.35, "duller": 0.05, "dullerLost": 0.25 },
+    "gives": { "aim": 0.7, "corner": 0.08, "reach": 0.3, "energy": 0.6, "stripe": 0.08, "keeper": 0.2 },
+    "takes": { "reactions": 0.35, "passing": 0.3, "keeper": 0.25 },
+    "sharpens": { "howGood": 0.4, "chasing": 0.4, "running": 0.3 }
+  },
+  "tuning": [
+    {
+      "title": "The other team, in this match",
+      "sliders": [
+        { "setting": "{level}.reactions", "label": "Reactions", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{level}.aim", "label": "Aim", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{level}.keeper", "label": "Their keeper", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{level}.memory", "label": "Their keeper remembers", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{style}.chasing", "label": "After the ball", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{style}.passing", "label": "Passes", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{style}.hoops", "label": "Goes for hoops", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{style}.tricks", "label": "Tricks", "min": 0, "max": 1, "step": 0.01 },
+        { "setting": "{style}.running", "label": "Runs faster", "min": 0, "max": 1, "step": 0.01 }
+      ]
+    },
+    {
+      "title": "Quiet help",
+      "sliders": [
+        { "setting": "assist.strength", "label": "How much it does, 0 is off", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "assist.after.lost", "label": "More after a lost match", "min": 0, "max": 0.5, "step": 0.01 },
+        { "setting": "assist.after.won", "label": "Less after a won match", "min": 0, "max": 0.5, "step": 0.01 },
+        { "setting": "assist.behind.help", "label": "More when well behind", "min": 0, "max": 0.5, "step": 0.05 },
+        { "setting": "assist.ahead.sharper", "label": "Others sharper when far ahead", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "assist.gives.aim", "label": "Straighter shots", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "assist.gives.reach", "label": "Reach to get the ball", "min": 0, "max": 0.6, "step": 0.05 },
+        { "setting": "assist.gives.stripe", "label": "Wider green stripe", "min": 0, "max": 0.2, "step": 0.01 },
+        { "setting": "assist.takes.reactions", "label": "The others notice later", "min": 0, "max": 0.6, "step": 0.05 }
+      ]
+    }
+  ]
+}

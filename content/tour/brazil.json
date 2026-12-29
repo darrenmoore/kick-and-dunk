@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "brazil",
+  "name": "Brazil",
+  "flag": "brazil",
+  "map": { "x": 0.381, "y": 0.622 },
+  "arena": "carnival-bay",
+  "team": "brazil",
+  "captain": "luna",
+  "match": "goal-party",
+  "skill": { "reactions": 0.45, "aim": 0.45, "keeper": 0.5, "chasing": 0.68 },
+  "move": "rainbow-flick",
+  "gold": { "rule": "two-flicks-over", "move": "rocket-kick", "words": "Flick over two players!" },
+  "shine": 0,
+  "shows": { "hello": "footOnBall", "dance": "disco", "party": "disco" },
+  "lines": { "hello": "Olá! Goals count 3 here!", "won": "You rock! Dance with us!", "lost": "I like how you play!" }
+}

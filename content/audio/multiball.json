@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "multiball",
+  "name": "Multiball",
+  "when": "More balls drop in",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Popping",
+      "files": [
+        "multiball-pop"
+      ]
+    },
+    {
+      "name": "Warp",
+      "files": [
+        "multiball-warp"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0.5,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

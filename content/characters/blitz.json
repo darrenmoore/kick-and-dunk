@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "blitz",
+  "name": "Blitz",
+  "number": 8,
+  "team": "sunset",
+  "role": "player",
+  "hair": {
+    "style": "swoop",
+    "color": "#b5502a"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "sleeve",
+    "plaster"
+  ],
+  "body": {
+    "height": 1.52,
+    "build": 1.1,
+    "headSize": 0.98
+  }
+}

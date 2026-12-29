@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "dash",
+  "name": "Dash",
+  "number": 22,
+  "team": "usa",
+  "role": "player",
+  "hair": {
+    "style": "spiky",
+    "color": "#f2c53d"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "headphones",
+    "plaster"
+  ],
+  "body": {
+    "height": 1.24,
+    "build": 0.95,
+    "headSize": 1.08
+  }
+}

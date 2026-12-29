@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "wall-run", "name": "Wall Run",
+  "moment": "just-passed", "does": "run-onto", "hint": "Wall run!",
+  "points": 100, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 2.2, "reach": 0, "power": 0, "speed": 8 },
+  "clip": "run", "contact": 0, "trail": true, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": "dodge", "effect": null, "words": null },
+    "act": { "sound": null, "effect": null, "words": null },
+    "worked": { "sound": null, "effect": null, "words": "Wall pass!" }
+  }
+}

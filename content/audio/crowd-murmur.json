@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "crowd-murmur",
+  "name": "Crowd chatter",
+  "when": "All through a match",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "crowd-murmur"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.3,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

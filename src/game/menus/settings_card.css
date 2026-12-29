@@ -1,0 +1,31 @@
+/* On top of .controls in menus.css, which every one of these screens starts from. */
+.settings .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.settings .group { display: grid; align-content: start; gap: 16px; padding: 18px 22px 24px; border-radius: 22px; background: rgb(46 50 96 / 45%); }
+.settings h2 { display: flex; align-items: center; gap: 12px; margin: 0; font: italic 900 28px/1.1 var(--comic); text-transform: uppercase; }
+.settings h2 svg { width: 38px; fill: none; stroke: var(--cyan); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.settings .slide { display: grid; grid-template-columns: 136px 1fr; align-items: center; gap: 16px; min-height: 46px; font-size: 20px; }
+#menu .settings .group button { min-height: 58px; font-size: 20px; }
+.settings .either { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.settings .views { display: flex; align-items: center; gap: 12px; font-size: 20px; }
+.settings .views span { flex: 1 1 0; }
+.settings .views kbd { min-width: 0; margin: 0; padding: 5px 9px 7px; border-radius: 8px; box-shadow: inset 0 -3px 0 #c4c8e6; font-size: 17px; }
+#menu .settings .views button { padding: 8px 12px; font-size: 18px; }
+.settings footer { justify-content: center; }
+
+.settings input {
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ff8a1f, var(--yellow)) 0 / var(--full) 100% no-repeat, #0d0f22;
+  cursor: pointer;
+}
+.settings input::-webkit-slider-thumb { appearance: none; width: 42px; height: 42px; border: 4px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 0 4px 0 #0d0f22; }
+.settings input::-moz-range-thumb { width: 34px; height: 34px; border: 4px solid var(--ink); border-radius: 50%; background: #fff; }
+.settings input:focus { outline: 5px solid var(--cyan); outline-offset: 5px; }
+
+@media (max-width: 760px) {
+  .settings .groups { grid-template-columns: 1fr; }
+}

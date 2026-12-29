@@ -1,0 +1,22 @@
+node_modules/
+dist/
+temp/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env
+.env.*
+.DS_Store
+.claude/settings.local.json
+.private/
+
+# The family's own voices. Never shared
+assets/audio/voice-*
+keepsakes/
+
+# Who plays at home, and how far they got (085)
+content/progress/
+
+# Finished films: too big for GitHub, and made again with npm run video
+marketing/videos/

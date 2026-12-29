@@ -1,0 +1,64 @@
+{
+  "order": ["thailand", "japan", "usa", "brazil", "final"],
+  "home": "final",
+  "limits": { "nameLength": 16, "lineLength": 32 },
+  "map": {
+    "radius": 5,
+    "camera": { "height": 2.3, "distance": 18.6, "fieldOfView": 34 },
+    "stand": 47,
+    "turnSeconds": 0.85,
+    "flySeconds": 1.7,
+    "flyHeight": 1.7,
+    "landmarkSize": 1.18,
+    "circle": { "radius": 2.5, "height": 1.5, "seconds": 6.5 },
+    "peekSeconds": 1.1
+  },
+  "skyFrom": { "height": 2.7, "distance": 10, "fieldOfView": 40 },
+  "pressAgainAfterSeconds": 0.3,
+  "guests": {
+    "groupsAt": [-8.4, -4.3, 4.2, 8.4],
+    "apart": 1,
+    "each": 3,
+    "y": 0.98,
+    "z": -0.55
+  },
+  "hello": {
+    "position": { "x": 0.5, "y": 1.05, "z": 9.7 },
+    "target": { "x": 0.42, "y": 1.06, "z": 0 },
+    "fieldOfView": 32,
+    "from": { "x": 2.4, "y": 1.9, "z": 10.6 },
+    "seconds": 0.9,
+    "bubbleAfterSeconds": 0.45,
+    "goesOnAfterSeconds": 5
+  },
+  "after": {
+    "won": {
+      "position": { "x": 1.5, "y": 1.1, "z": 10.4 },
+      "target": { "x": 1.5, "y": 0.86, "z": 0 },
+      "fieldOfView": 36,
+      "from": { "x": 0.2, "y": 2.6, "z": 11.6 },
+      "seconds": 1
+    },
+    "cup": {
+      "position": { "x": 0, "y": 1.5, "z": 12.6 },
+      "target": { "x": 0, "y": 1.22, "z": 0 },
+      "fieldOfView": 36,
+      "from": { "x": 0, "y": 1.7, "z": 9 },
+      "seconds": 2.6
+    },
+    "cupBubbleSeconds": 4,
+    "captainsDanceEverySeconds": 1.1,
+    "passportAfterSeconds": 0.75,
+    "stampAfterSeconds": 1.35,
+    "bubbleAfterSeconds": 1.75,
+    "listenAfterSeconds": 2.1,
+    "lostBubbleAfterSeconds": 2.2,
+    "lostListenAfterSeconds": 1.4,
+    "shake": 1
+  },
+  "crowned": {
+    "stampAfterSeconds": 0.6,
+    "medalAfterSeconds": 1.5,
+    "listenAfterSeconds": 2.6
+  }
+}

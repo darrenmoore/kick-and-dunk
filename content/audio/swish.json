@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "swish",
+  "name": "Swish",
+  "when": "The ball drops through the hoop",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Clean",
+      "files": [
+        "swish-1",
+        "swish-2",
+        "swish-3"
+      ]
+    },
+    {
+      "name": "Close up",
+      "files": [
+        "swish-close"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

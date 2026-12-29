@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "close-call",
+  "name": "Close call",
+  "when": "Running close past somebody. Higher for each one in a row",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Whoosh and poof",
+      "files": [
+        "close-whoosh-1",
+        "close-whoosh-2",
+        "close-whoosh-3",
+        "close-whoosh-4",
+        "close-whoosh-5"
+      ]
+    },
+    {
+      "name": "Quick swish",
+      "files": [
+        "dodge-swish-1",
+        "dodge-swish-2",
+        "dodge-swish-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.85,
+  "pitch": 0,
+  "vary": 0.8,
+  "climb": 3,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.25,
+  "most": 2,
+  "also": []
+}

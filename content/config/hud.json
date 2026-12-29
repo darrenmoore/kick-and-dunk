@@ -1,0 +1,23 @@
+{
+  "hints": { "moveSeconds": 0.07, "otherSeconds": 0.25, "staysSeconds": 0.4 },
+  "sounds": { "moveOfOthers": 0.35, "netAfterSeconds": 0.3 },
+  "crowd": { "oohFrom": 2, "wildFrom": 4 },
+  "words": {
+    "often": { "ways": 2, "of": ["goal", "save", "slam-dunk", "jump-shot"] },
+    "goal": ["Goal!", "What a goal!", "Goooal!", "Super goal!", "Yes! Goal!"],
+    "hoop": ["Hoop!", "Swish!", "Basket!", "In it goes!"],
+    "longHoop": ["Long hoop!", "So far away!", "Sky high!"],
+    "save": ["Save!", "Not today!", "Nice try!"],
+    "ready": ["Super ready!"],
+    "moves": {
+      "slam-dunk": ["Slam dunk!", "Slam jam!", "Boom! Dunk!", "Dunk time!"],
+      "jump-shot": ["Jump shot!", "Swish!", "Splash!", "Sweet shot!"],
+      "header": ["Header!", "Boing!", "Use your head!", "Big brain!"],
+      "bicycle-kick": ["Bicycle kick!", "Upside down!", "Wow! Bicycle!"],
+      "rocket-kick": ["Rocket goal!", "Blast off!"],
+      "mega-dunk": ["Mega dunk!", "Mega slam!"],
+      "rainbow-flick": ["Rainbow flick!", "Up and over!", "Over you go!"],
+      "wall-run": ["Wall pass!", "Thanks, wall!", "Bounce back!"]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "crowd-ohh",
+  "name": "Breathing out",
+  "when": "It held its breath, and then there was no shot",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Soft",
+      "files": [
+        "crowd-ohh-1",
+        "crowd-ohh-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.6,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

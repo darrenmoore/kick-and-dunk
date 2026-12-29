@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "ren",
+  "name": "Ren",
+  "number": 6,
+  "team": "japan",
+  "role": "player",
+  "hair": {
+    "style": "spiky",
+    "color": "#2b2230"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "goggles-up"
+  ],
+  "body": {
+    "height": 1.44,
+    "build": 1.05,
+    "headSize": 1
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "goal",
+  "name": "Goal!",
+  "when": "A goal, with the crowd going wild",
+  "group": "Scoring",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Party horn",
+      "files": [
+        "goal-party-horn"
+      ]
+    },
+    {
+      "name": "Stadium horn",
+      "files": [
+        "goal-horn"
+      ]
+    },
+    {
+      "name": "Real air horn",
+      "files": [
+        "goal-air-horn"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 2.5,
+  "gap": 1,
+  "most": 1,
+  "also": [
+    "crowd-roar",
+    "shout-goal"
+  ]
+}

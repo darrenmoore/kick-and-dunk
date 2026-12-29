@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "duda",
+  "name": "Duda",
+  "number": 11,
+  "team": "brazil",
+  "role": "player",
+  "hair": {
+    "style": "dreads",
+    "color": "#e8b23a"
+  },
+  "skin": "#7d4a2d",
+  "extras": [
+    "headband"
+  ],
+  "body": {
+    "height": 1.42,
+    "build": 1.12,
+    "headSize": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "fah",
+  "name": "Fah",
+  "number": 14,
+  "team": "thailand",
+  "role": "player",
+  "hair": {
+    "style": "plait",
+    "color": "#2b2230"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "headband"
+  ],
+  "body": {
+    "height": 1.38,
+    "build": 0.92,
+    "headSize": 1
+  }
+}

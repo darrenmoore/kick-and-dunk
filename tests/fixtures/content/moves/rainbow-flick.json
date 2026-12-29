@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "rainbow-flick", "name": "Rainbow Flick",
+  "moment": "over-them", "does": "over", "hint": "Flick over!",
+  "points": 150, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 1.4, "reach": 2.4, "power": 7.6, "speed": 6.5 },
+  "clip": "flick", "contact": 0.4, "trail": false, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": "flick", "effect": null, "words": null },
+    "act": { "sound": null, "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": "Rainbow flick!" }
+  }
+}

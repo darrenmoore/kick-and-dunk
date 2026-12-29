@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "shoe-squeak",
+  "name": "Shoe squeak",
+  "when": "A hard turn with somebody close behind",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Squeak",
+      "files": [
+        "shoe-squeak-1",
+        "shoe-squeak-2",
+        "shoe-squeak-3",
+        "shoe-squeak-4"
+      ]
+    },
+    {
+      "name": "Whoosh and poof",
+      "files": [
+        "close-whoosh-1",
+        "close-whoosh-2",
+        "close-whoosh-3",
+        "close-whoosh-4",
+        "close-whoosh-5"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.55,
+  "pitch": 0,
+  "vary": 1.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.25,
+  "most": 2,
+  "also": []
+}

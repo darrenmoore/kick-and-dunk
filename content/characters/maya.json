@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "maya",
+  "name": "Maya",
+  "number": 12,
+  "team": "usa",
+  "role": "player",
+  "hair": {
+    "style": "bun",
+    "color": "#6a3f24"
+  },
+  "skin": "#a86a42",
+  "extras": [
+    "goggles",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.46,
+    "build": 1,
+    "headSize": 1
+  }
+}

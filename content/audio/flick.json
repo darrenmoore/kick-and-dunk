@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "flick",
+  "name": "Rainbow flick",
+  "when": "The ball is flicked over someone",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Zip up",
+      "files": [
+        "flick-up-1",
+        "flick-up-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.75,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

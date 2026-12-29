@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "blossom-hill",
+  "name": "Blossom Hill",
+  "pitch": { "length": 18, "width": 11, "corner": 1.4 },
+  "walls": { "height": 4, "bounce": 0.7 },
+  "goal": { "width": 3.2, "height": 1.9, "depth": 1 },
+  "hoop": { "height": 2.7, "radius": 0.45, "reach": 0.9, "turn": 40 },
+  "floor": { "style": "mown-squares", "colors": ["#7cbb50", "#67a743", "#5f9a4c", "#ffc4dc"], "grip": 1, "bounce": 1 },
+  "colors": { "lines": "#ffffff", "left": "#2f8fff", "right": "#ff3f9e", "sides": "#ffd65a" },
+  "camera": { "height": 14, "distance": 24.8, "fieldOfView": 24 },
+  "light": {
+    "sky": "#eef6ff",
+    "ground": "#a48a9a",
+    "skyStrength": 1.6,
+    "sun": "#fff3dc",
+    "sunStrength": 2.5,
+    "sunFrom": { "x": -5, "y": 13, "z": 6 }
+  },
+  "scenery": [
+    {
+      "piece": "sky",
+      "settings": {
+        "top": "#3f9cee",
+        "middle": "#8fd2fb",
+        "bottom": "#e6f6ff",
+        "clouds": "#ffffff",
+        "cloudiness": 0.45,
+        "sunSize": 0
+      }
+    },
+    { "piece": "snowy-mountain" },
+    { "piece": "bullet-train", "settings": { "height": 0.14 } },
+    { "piece": "blossom-hills" },
+    { "piece": "pagoda", "places": [{ "x": 7.9, "y": 0.42, "z": -3.95 }] },
+    { "piece": "garden-stream" },
+    { "piece": "wooden-gate", "settings": { "height": 1.4 }, "places": [{ "z": -1.25 }] },
+    { "piece": "red-bridge", "places": [{ "x": -5, "z": -2.95 }, { "x": 5, "z": -2.95 }] },
+    {
+      "piece": "cherry-tree",
+      "places": [
+        { "x": -13.1, "z": -2.2, "size": 1.2 },
+        { "x": -2.9, "z": -3.3, "size": 0.72 },
+        { "x": 2.9, "z": -3.3, "size": 0.72 },
+        { "x": 13.1, "z": -2.2, "size": 1.2 },
+        { "x": -16.5, "z": 0.4, "size": 1.3 },
+        { "x": 16.5, "z": 0.4, "size": 1.3 },
+        { "x": -14.4, "z": 6.2, "size": 0.95 },
+        { "x": 14.6, "z": 5.4, "size": 1 },
+        { "x": 10.7, "z": -2.75, "size": 0.85 },
+        { "x": -9.9, "z": -2.75, "size": 0.7 },
+        { "x": 7.1, "y": 0.25, "z": -3.9, "size": 0.36 },
+        { "x": 8.75, "y": 0.25, "z": -3.9, "size": 0.38 }
+      ]
+    },
+    {
+      "piece": "flowering-bush",
+      "places": [
+        { "x": -12.4, "z": 3.2 },
+        { "x": -13.4, "z": 3.7, "size": 0.7 },
+        { "x": -12.9, "z": 9.4, "size": 0.9 },
+        { "x": 12.3, "z": 2.6, "size": 0.8 },
+        { "x": 12.5, "z": 8.3 },
+        { "x": 13.7, "z": 8.8, "size": 0.7 }
+      ]
+    },
+    { "piece": "lantern-fence" },
+    { "piece": "carp-streamers", "settings": { "height": 3.6 }, "places": [{ "x": -11.4, "z": -1.2 }, { "x": 9.4, "z": -1.2 }] },
+    { "piece": "festival-crowd" },
+    { "piece": "petals" }
+  ],
+  "elements": []
+}

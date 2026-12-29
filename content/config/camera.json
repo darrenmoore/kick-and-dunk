@@ -1,0 +1,85 @@
+{
+  "default": "follow",
+  "views": {
+    "follow": { "label": "Follow", "still": false, "near": 0.74, "wider": 1.1, "onBall": 0.6, "ahead": 0.35, "deep": 0.6, "behind": 0.5, "goalward": 3, "slideSeconds": 0.5, "outSeconds": 0.45, "inSeconds": 1.6 },
+    "close": { "label": "Close", "still": false, "near": 0.6, "wider": 1.35, "onBall": 0.4, "ahead": 0.3, "deep": 0.5, "behind": 1.8, "goalward": 4, "slideSeconds": 0.42, "outSeconds": 0.35, "inSeconds": 1.6 },
+    "whole": { "label": "Whole pitch", "still": true, "near": 1, "wider": 1, "onBall": 0, "ahead": 0, "deep": 0, "behind": 0, "goalward": 0, "slideSeconds": 0.7, "outSeconds": 0.6, "inSeconds": 0.9 }
+  },
+  "stoppedSeconds": 1,
+  "leanSeconds": 0.5,
+  "cutSeconds": 0.45,
+  "passesOn": { "from": 1.35, "seconds": 0.45 },
+  "labelSeconds": 1.6,
+  "soundSpread": 0.6,
+  "keepIn": {
+    "aim": { "side": 0.84, "top": 0.68, "bottom": 0.66 },
+    "must": { "side": 0.95, "top": 0.76, "bottom": 0.74 },
+    "beyondGoal": 2,
+    "aboveCrowd": 0.3,
+    "ball": 0.25,
+    "feet": 0.4,
+    "head": 0.5,
+    "headHeight": 1.9,
+    "lookAhead": 0.6,
+    "easeSeconds": 0.6
+  },
+  "lookAround": { "across": 3, "deep": 1.5 },
+  "moments": {
+    "score": {
+      "after": 0.2, "in": 0.75, "hold": 0.9, "out": 0.9, "waits": false, "push": 1,
+      "angles": [
+        { "from": { "turn": 0, "down": 4, "tall": 0.38, "across": 0, "low": 0.42, "wider": 1.5 }, "to": { "turn": 0, "down": 3, "tall": 0.46, "across": 0, "low": 0.42, "wider": 1.5 } },
+        { "from": { "turn": -24, "down": 7, "tall": 0.36, "across": -0.2, "low": 0.42, "wider": 1.2 }, "to": { "turn": -10, "down": 5, "tall": 0.42, "across": -0.1, "low": 0.42, "wider": 1.2 } },
+        { "from": { "turn": 24, "down": 12, "tall": 0.36, "across": 0.1, "low": 0.42, "wider": 1.7 }, "to": { "turn": 8, "down": 4, "tall": 0.46, "across": 0, "low": 0.42, "wider": 1.7 } }
+      ]
+    },
+    "fooled": {
+      "after": 0.1, "in": 0.6, "hold": 1.25, "out": 0.8, "waits": false, "push": 1,
+      "angles": [
+        { "from": { "turn": 0, "down": 4, "tall": 0.38, "across": 0, "low": 0.42, "wider": 1.5 }, "to": { "turn": 0, "down": 3, "tall": 0.46, "across": 0, "low": 0.42, "wider": 1.5 } },
+        { "from": { "turn": -24, "down": 7, "tall": 0.36, "across": -0.2, "low": 0.42, "wider": 1.2 }, "to": { "turn": -10, "down": 5, "tall": 0.42, "across": -0.1, "low": 0.42, "wider": 1.2 } },
+        { "from": { "turn": 24, "down": 12, "tall": 0.36, "across": 0.1, "low": 0.42, "wider": 1.7 }, "to": { "turn": 8, "down": 4, "tall": 0.46, "across": 0, "low": 0.42, "wider": 1.7 } }
+      ]
+    },
+    "kick-off": {
+      "after": 0, "in": 0, "hold": 2.1, "out": 1.1, "waits": true, "push": 1,
+      "angles": [
+        { "from": { "turn": 27, "down": 0, "tall": 0.2, "across": -0.5, "low": 0.85, "wider": 1.5 }, "to": { "turn": -4, "down": 12, "tall": 0.26, "across": 0, "low": 0.2, "wider": 1.4 } },
+        { "from": { "turn": -27, "down": 0, "tall": 0.2, "across": 0.5, "low": 0.85, "wider": 1.5 }, "to": { "turn": 4, "down": 12, "tall": 0.26, "across": 0, "low": 0.2, "wider": 1.4 } }
+      ]
+    },
+    "super": { "after": 0, "in": 0.25, "hold": 0.9, "out": 0.6, "waits": false, "push": 0.8, "angles": [] }
+  },
+  "tuning": [
+    {
+      "title": "Camera: Follow",
+      "sliders": [
+        { "setting": "views.follow.near", "label": "How near", "min": 0.4, "max": 1, "step": 0.02 },
+        { "setting": "views.follow.wider", "label": "How wide", "min": 1, "max": 1.6, "step": 0.05 },
+        { "setting": "views.follow.onBall", "label": "On her, or on the ball", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.follow.ahead", "label": "Looks ahead of the ball", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.follow.deep", "label": "Goes along up and down the picture", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.follow.behind", "label": "Shows more sky", "min": -2, "max": 4, "step": 0.1 },
+        { "setting": "views.follow.goalward", "label": "Towards the goal when she has the ball", "min": 0, "max": 8, "step": 0.5 },
+        { "setting": "views.follow.slideSeconds", "label": "Seconds behind, sliding", "min": 0.2, "max": 2, "step": 0.05 },
+        { "setting": "views.follow.outSeconds", "label": "Seconds behind, going out", "min": 0.2, "max": 2, "step": 0.05 },
+        { "setting": "views.follow.inSeconds", "label": "Seconds behind, coming in", "min": 0.2, "max": 3, "step": 0.1 }
+      ]
+    },
+    {
+      "title": "Camera: Close",
+      "sliders": [
+        { "setting": "views.close.near", "label": "How near", "min": 0.4, "max": 1, "step": 0.02 },
+        { "setting": "views.close.wider", "label": "How wide", "min": 1, "max": 1.6, "step": 0.05 },
+        { "setting": "views.close.onBall", "label": "On her, or on the ball", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.close.ahead", "label": "Looks ahead of the ball", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.close.deep", "label": "Goes along up and down the picture", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "views.close.behind", "label": "Shows more sky", "min": -2, "max": 4, "step": 0.1 },
+        { "setting": "views.close.goalward", "label": "Towards the goal when she has the ball", "min": 0, "max": 8, "step": 0.5 },
+        { "setting": "views.close.slideSeconds", "label": "Seconds behind, sliding", "min": 0.2, "max": 2, "step": 0.05 },
+        { "setting": "views.close.outSeconds", "label": "Seconds behind, going out", "min": 0.2, "max": 2, "step": 0.05 },
+        { "setting": "views.close.inSeconds", "label": "Seconds behind, coming in", "min": 0.2, "max": 3, "step": 0.1 }
+      ]
+    }
+  ]
+}

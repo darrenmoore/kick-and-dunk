@@ -1,0 +1,4 @@
+/* Every part is a picture painted by lettering.ts, which also gives it its size and place in em. */
+.lettering { position: relative; }
+.lettering canvas { position: absolute; }
+.lettering .shine { opacity: 0; }

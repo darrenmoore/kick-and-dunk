@@ -1,0 +1,31 @@
+{
+  "herKeeper": "hard",
+  "herKeeperSilly": 0.5,
+  "play": {
+    "quickShots": 0.4,
+    "goalFrom": { "near": 4, "far": 6.8 },
+    "flickEarlier": 2,
+    "jugglesSeconds": 0.7,
+    "swerveSeconds": 0.55,
+    "pressedAt": 1.7,
+    "lungeAt": 1.5,
+    "keeperComesOutAt": 1.3,
+    "keeperThrow": { "waitsSeconds": 1.6, "freeAt": 1.8, "ahead": 4.5 },
+    "keeperDrift": 0.6,
+    "keeper": {
+      "lean": 1, "misreadTo": 0.85, "closeWithin": 4, "closeWatches": 2, "closeMost": 1,
+      "out": { "far": 0.6, "near": 1.6, "most": 1.1 }, "comesOutMost": 0.8,
+      "spreadsWithin": 4, "hurriedWithin": 7, "early": { "near": 0.2, "far": 0.6 }, "panicsWithin": { "near": 2.6, "far": 4.2 }, "hiddenSeconds": 0.2, "hiddenBy": 0.45,
+      "fooledSeconds": 0.9, "fooledMore": 1.7
+    },
+    "memory": { "near": 3.5, "surer": 0.6, "fade": 0.85, "forgetsSeconds": 150, "jumpsMore": 0.8, "comesOutMore": 0.4, "spreadsMore": 0.3 },
+    "tricks": {
+      "likesBest": 0.5, "sameAgainSeconds": 50, "tellPace": 0.35, "goesUpTo": 6, "superFrom": { "near": 4.5, "far": 9 },
+      "dunkInside": 0.6, "throwOutside": 0.3, "readsWithin": 9
+    },
+    "rushFrom": 2.5,
+    "rushEverySeconds": 3,
+    "patienceSeconds": 2.5,
+    "standingSeconds": 3
+  }
+}

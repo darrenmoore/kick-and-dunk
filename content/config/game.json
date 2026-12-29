@@ -1,0 +1,233 @@
+{
+  "simulation": { "stepsPerSecond": 60 },
+  "player": {
+    "runSpeed": 6,
+    "chaseBoost": 1.08,
+    "sprintSpeed": 8,
+    "acceleration": 40,
+    "stopping": 50,
+    "turnDegreesPerSecond": 900,
+    "jumpHeight": 1.2,
+    "gravity": 22,
+    "radius": 0.35,
+    "height": 1.35,
+    "handHeight": 0.85,
+    "handsAhead": 0.35,
+    "gatherReach": 0.8,
+    "gatherHeight": 1,
+    "earlyReach": 0.5,
+    "earlyPressSeconds": 0.15,
+    "catchReach": 1,
+    "kickAgainSeconds": 0.35,
+    "carrySeconds": 4,
+    "pushSlowdown": 7,
+    "actionSeconds": { "kick": 0.4, "pass": 0.3, "flick": 0.3, "throw": 0.4, "celebrate": 1.6, "tackle": 0.35, "stumble": 0.55, "dive": 0.6, "touch": 0.3, "spread": 0.45, "fooled": 1.9 }
+  },
+  "sprint": { "seconds": 2, "refillSeconds": 4, "withBall": 0.5, "easeSeconds": 0.2 },
+  "wallPass": { "near": 4, "within": 0.6, "lean": 30, "up": 2, "lead": 0.5, "catchUp": 1.5 },
+  "tackle": {
+    "speed": 4,
+    "reach": 0.95,
+    "helpDistance": 2.4,
+    "helpCone": 110,
+    "keepShare": 0.6,
+    "looseSpeed": 5,
+    "looseUp": 2,
+    "againSeconds": 0.9,
+    "safeSeconds": 2.5,
+    "stumbleSpeed": 0.35
+  },
+  "keeper": {
+    "areaLength": 3.2,
+    "areaBeside": 1.2,
+    "reach": 0.65,
+    "diveReach": 1.05,
+    "diveSpeed": 3,
+    "diveBefore": 9, "comesWithin": 6, "comesFast": 3,
+    "diveBlind": 1.2,
+    "spreadReach": 0.95,
+    "legs": { "wide": 0.32, "high": 0.62, "standing": 0.18, "low": 0.42, "chance": 0.25, "within": 6 },
+    "mistakeSeconds": 1.2,
+    "catchSpeed": 18,
+    "parrySpeed": 7,
+    "parryUp": 3,
+    "punchUp": 8,
+    "holdSeconds": 4,
+    "clearSeconds": 0.25,
+    "throwSpeed": 9,
+    "throwBack": 0.8, "throwLead": 0.5,
+    "longSpeed": 12,
+    "longUp": 8
+  },
+  "match": { "firstKickOffSeconds": 3.6, "kickOffSeconds": 1.2, "scoredSeconds": 2.6, "lastShotSeconds": 2 },
+  "ball": {
+    "radius": 0.18,
+    "gravity": 18,
+    "bounce": 0.65,
+    "hardBounce": 0.55,
+    "netBounce": 0.1,
+    "netKeeps": 0.25,
+    "mostBounce": 0.95,
+    "restSpeed": 0.9,
+    "rollSlowdown": 1.5,
+    "topSpeed": 32,
+    "passSpeed": 12,
+    "shotSpeedMin": 14,
+    "shotSpeedMax": 24,
+    "shotChargeSeconds": 0.9,
+    "tossSpeed": 6,
+    "tossUp": 4.5,
+    "dribble": { "ahead": 0.5, "touch": 0.16, "touchEvery": 1.3, "tap": 0.28, "follow": 20, "lostDistance": 0.9, "lostSeconds": 0.25 },
+    "nearMiss": { "seconds": 0.5, "overBar": 1 },
+    "backSeconds": 1.8,
+    "backHeight": 1.8,
+    "stuckSeconds": 3
+  },
+  "shot": {
+    "best": { "at": 0.75, "width": 0.2, "inside": 0.68, "help": 1, "reach": 0.9 },
+    "off": { "usual": 0.22, "best": 0.1, "wild": 0.38, "sharp": 0.6, "sharpFrom": 45, "swung": 0.9 },
+    "swing": { "degrees": 45, "seconds": 0.3 },
+    "windUp": { "after": 0.15, "speed": 0.4 },
+    "bowlsOver": { "from": 13, "back": 0.2, "up": 8, "reachableAfter": 0.25 },
+    "tap": { "upTo": 0.2, "within": 10 },
+    "wildHigher": 0.34,
+    "wildLift": 0.5,
+    "besideLess": 0.06,
+    "offTheBar": { "from": 10, "back": 3.5, "up": 7 }
+  },
+  "aim": {
+    "goalCone": 110,
+    "goalHelp": 0.95,
+    "goalInside": 0.6,
+    "goalLow": 0.12,
+    "goalHigh": 0.6,
+    "mostLift": 0.3,
+    "passCone": 40,
+    "keeperCone": 15,
+    "keeperNear": 7,
+    "keeperRoom": 1.5,
+    "hoopCone": 130,
+    "hoopHelp": 1,
+    "closeBy": 4,
+    "sureDistance": 5,
+    "wobble": 0.25,
+    "crowded": { "within": 1.8, "metres": 0.9 },
+    "arcHeight": 1,
+    "arcPerMetre": 0.2,
+    "longHoopDistance": 6.5
+  },
+  "elements": { "boostPad": { "player": 5, "ball": 8 } },
+  "cues": {
+    "ring": { "color": "#3fe6ff", "radius": 0.75 },
+    "secondRing": { "color": "#ff7af0" },
+    "square": 0.72,
+    "energy": { "color": "#ffd23f", "filling": "#ffffff", "inner": 0.78, "outer": 0.94, "fadeSeconds": 0.25 },
+    "nameTag": { "width": 1.5, "faintest": 0.12 },
+    "runBackSeconds": 0.8,
+    "chargeBar": { "width": 1.3, "height": 0.2, "aboveHead": 0.22, "color": "#ffd23f", "full": "#ff3b2f", "stripe": "#2fe04f", "grows": 1.3, "shakes": 0.09 },
+    "shotWord": {
+      "width": 1.7, "seconds": 0.8, "rises": 0.35, "color": "#ffffff",
+      "words": { "perfect": ["PERFECT!"], "perfectEdge": "#1fae3d", "wild": ["WHOOPS!", "TOO MUCH!", "WOBBLY!"], "wildEdge": "#e8402c" }
+    },
+    "hintSeconds": 0.1,
+    "ballThroughOthers": 0.6,
+    "playerThroughOthers": 0.6,
+    "landingSpot": { "from": 0.12, "solid": 0.5, "size": 1.4, "widerPerMetre": 0.08, "faintest": 0.5, "faintestAt": 5 },
+    "way": { "color": "#3fe6ff", "spacing": 1.3, "size": 0.95, "speed": 2.2, "afterSeconds": 1.5, "fadeSeconds": 0.3 },
+    "nudge": { "metres": 0.14, "seconds": 0.3, "kickStrength": 0.6 }
+  },
+  "tuning": [
+    {
+      "title": "Running",
+      "sliders": [
+        { "setting": "player.runSpeed", "label": "Top speed", "min": 3, "max": 10, "step": 0.25 },
+        { "setting": "player.chaseBoost", "label": "Faster when they have the ball", "min": 1, "max": 1.4, "step": 0.01 },
+        { "setting": "player.sprintSpeed", "label": "Running faster: top speed", "min": 6, "max": 12, "step": 0.25 },
+        { "setting": "sprint.withBall", "label": "Running faster: share of it with the ball", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "sprint.seconds", "label": "Running faster: seconds it lasts", "min": 0.5, "max": 6, "step": 0.25 },
+        { "setting": "sprint.refillSeconds", "label": "Running faster: seconds to fill up", "min": 1, "max": 12, "step": 0.5 },
+        { "setting": "sprint.easeSeconds", "label": "Running faster: seconds to get there", "min": 0.05, "max": 1, "step": 0.05 },
+        { "setting": "player.acceleration", "label": "Getting going", "min": 10, "max": 90, "step": 1 },
+        { "setting": "player.stopping", "label": "Stopping", "min": 10, "max": 120, "step": 1 },
+        { "setting": "player.turnDegreesPerSecond", "label": "Turning", "min": 300, "max": 1800, "step": 50 },
+        { "setting": "player.jumpHeight", "label": "Jump height", "min": 0.4, "max": 2.5, "step": 0.05 }
+      ]
+    },
+    {
+      "title": "The ball",
+      "sliders": [
+        { "setting": "ball.bounce", "label": "Bounce", "min": 0, "max": 0.95, "step": 0.05 },
+        { "setting": "ball.rollSlowdown", "label": "Slows down rolling", "min": 0, "max": 8, "step": 0.1 },
+        { "setting": "ball.gravity", "label": "Falls", "min": 8, "max": 32, "step": 0.5 },
+        { "setting": "ball.dribble.ahead", "label": "Ahead of her feet", "min": 0.35, "max": 0.9, "step": 0.05 },
+        { "setting": "player.gatherReach", "label": "Reach to get it", "min": 0.4, "max": 2, "step": 0.05 },
+        { "setting": "player.carrySeconds", "label": "Seconds in her hands", "min": 1, "max": 10, "step": 0.5 }
+      ]
+    },
+    {
+      "title": "Kicking",
+      "sliders": [
+        { "setting": "ball.passSpeed", "label": "Pass speed", "min": 5, "max": 20, "step": 0.5 },
+        { "setting": "wallPass.near", "label": "Wall pass: metres to the wall", "min": 0, "max": 6, "step": 0.25 },
+        { "setting": "wallPass.lean", "label": "Wall pass: degrees it may turn to come back", "min": 0, "max": 40, "step": 10 },
+        { "setting": "wallPass.within", "label": "Wall pass: metres it may miss her by", "min": 0.2, "max": 2, "step": 0.1 },
+        { "setting": "aim.passCone", "label": "Pass: degrees off to a teammate", "min": 10, "max": 90, "step": 5 },
+        { "setting": "aim.keeperCone", "label": "Pass: degrees off to her keeper", "min": 0, "max": 60, "step": 5 },
+        { "setting": "aim.keeperNear", "label": "Pass: metres to her keeper", "min": 0, "max": 18, "step": 0.5 },
+        { "setting": "ball.shotSpeedMin", "label": "Quick shot", "min": 8, "max": 24, "step": 0.5 },
+        { "setting": "ball.shotSpeedMax", "label": "Full power shot", "min": 14, "max": 32, "step": 0.5 },
+        { "setting": "ball.shotChargeSeconds", "label": "Seconds to full power", "min": 0.3, "max": 2, "step": 0.05 },
+        { "setting": "shot.best.at", "label": "Green stripe: where on the bar", "min": 0.4, "max": 0.9, "step": 0.05 },
+        { "setting": "shot.best.width", "label": "Green stripe: how wide", "min": 0.04, "max": 0.4, "step": 0.02 },
+        { "setting": "shot.off.usual", "label": "Metres a shot may be off", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "shot.off.wild", "label": "Metres off when held too long", "min": 0, "max": 2, "step": 0.02 },
+        { "setting": "shot.off.sharp", "label": "Metres more off right to the side", "min": 0, "max": 2, "step": 0.05 },
+        { "setting": "shot.off.swung", "label": "Metres more off when she turns at the last moment", "min": 0, "max": 2, "step": 0.05 },
+        { "setting": "shot.windUp.speed", "label": "Share of her speed while holding shoot", "min": 0.1, "max": 1, "step": 0.05 },
+        { "setting": "shot.bowlsOver.from", "label": "Bowls somebody over from this speed", "min": 8, "max": 40, "step": 0.5 },
+        { "setting": "shot.tap.within", "label": "A tap further away than this keeps the ball", "min": 3, "max": 30, "step": 0.5 }
+      ]
+    },
+    {
+      "title": "Helping her aim",
+      "sliders": [
+        { "setting": "aim.goalHelp", "label": "At the goal", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "aim.hoopHelp", "label": "At the hoop", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "aim.wobble", "label": "Long throws go astray", "min": 0, "max": 0.6, "step": 0.02 },
+        { "setting": "aim.crowded.metres", "label": "Throws go astray with somebody close by", "min": 0, "max": 2, "step": 0.05 }
+      ]
+    }
+  ],
+  "settings": { "quality": "high", "shake": 1, "effects": 1 },
+  "pixelRatio": { "low": 0.75, "high": 2 },
+  "light": {
+    "sky": "#dfe6ff",
+    "ground": "#6a5a80",
+    "skyStrength": 1.5,
+    "sun": "#fff0d8",
+    "sunStrength": 2.3,
+    "sunFrom": { "x": -6, "y": 12, "z": 9 }
+  },
+  "formations": {
+    "1": [{ "role": "player", "x": -0.35, "z": 0 }],
+    "2": [{ "role": "keeper", "x": -0.93, "z": 0 }, { "role": "player", "x": -0.3, "z": 0 }],
+    "3": [
+      { "role": "keeper", "x": -0.93, "z": 0 },
+      { "role": "player", "x": -0.42, "z": -0.45 },
+      { "role": "player", "x": -0.3, "z": 0.4 }
+    ],
+    "4": [
+      { "role": "keeper", "x": -0.93, "z": 0 },
+      { "role": "player", "x": -0.55, "z": 0 },
+      { "role": "player", "x": -0.32, "z": -0.5 },
+      { "role": "player", "x": -0.2, "z": 0.4 }
+    ],
+    "5": [
+      { "role": "keeper", "x": -0.93, "z": 0 },
+      { "role": "player", "x": -0.52, "z": -0.55 },
+      { "role": "player", "x": -0.5, "z": 0.5 },
+      { "role": "player", "x": -0.22, "z": -0.32 },
+      { "role": "player", "x": -0.14, "z": 0.38 }
+    ]
+  }
+}

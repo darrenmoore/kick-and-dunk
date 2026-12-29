@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "sky",
+  "name": "Sky",
+  "number": 8,
+  "team": "blue",
+  "role": "player",
+  "hair": {
+    "style": "ponytail",
+    "color": "#e9ecf5"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "headphones"
+  ],
+  "body": {
+    "height": 1.32,
+    "build": 0.95,
+    "headSize": 1
+  }
+}

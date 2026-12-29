@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "kick",
+  "name": "Kick",
+  "when": "A player shoots",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Chunky",
+      "files": [
+        "kick-real-1",
+        "kick-real-2",
+        "kick-real-3"
+      ]
+    },
+    {
+      "name": "Arcade",
+      "files": [
+        "kick-arcade-1",
+        "kick-arcade-2",
+        "kick-arcade-3"
+      ]
+    },
+    {
+      "name": "Real ball",
+      "files": [
+        "kick-plain-1",
+        "kick-plain-2",
+        "kick-plain-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 4,
+  "also": []
+}

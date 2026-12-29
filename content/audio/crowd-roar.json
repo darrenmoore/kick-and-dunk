@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "crowd-roar",
+  "name": "Roar",
+  "when": "A goal or a win",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "crowd-roar-stadium-1",
+        "crowd-roar-stadium-2"
+      ]
+    },
+    {
+      "name": "Fans",
+      "files": [
+        "crowd-roar-fans"
+      ]
+    },
+    {
+      "name": "Huge",
+      "files": [
+        "crowd-roar-huge"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1.4,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

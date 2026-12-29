@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "wall",
+  "name": "Wall",
+  "when": "The ball hits the fence",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Rattly fence",
+      "files": [
+        "wall-fence-1",
+        "wall-fence-2",
+        "wall-fence-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.6,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.08,
+  "most": 3,
+  "also": []
+}

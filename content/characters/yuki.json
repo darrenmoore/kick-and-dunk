@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "yuki",
+  "name": "Yuki",
+  "number": 17,
+  "team": "japan",
+  "role": "player",
+  "hair": {
+    "style": "long",
+    "color": "#2b2230"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "beanie"
+  ],
+  "body": {
+    "height": 1.26,
+    "build": 0.95,
+    "headSize": 1.08
+  }
+}

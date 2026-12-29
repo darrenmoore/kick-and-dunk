@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "crowd-rumble",
+  "name": "Roar held back",
+  "when": "The match is as exciting as it gets",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Behind a wall",
+      "files": [
+        "crowd-rumble"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.5,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "carnival-bay",
+  "name": "Carnival Bay",
+  "pitch": { "length": 18, "width": 11, "corner": 1.4 },
+  "walls": { "height": 4, "bounce": 0.7 },
+  "goal": { "width": 3.2, "height": 1.9, "depth": 1 },
+  "hoop": { "height": 2.7, "radius": 0.45, "reach": 0.9, "turn": 40 },
+  "floor": { "style": "raked-sand", "colors": ["#e2b257", "#d3a045", "#f0dcbc", "#5f536c", "#ffe9a0", "#22b0a8", "#a98f6c"], "grip": 1, "bounce": 1 },
+  "colors": { "lines": "#ffffff", "left": "#2f8fff", "right": "#ff3f9e", "sides": "#ffe45a" },
+  "camera": { "height": 14, "distance": 24.8, "fieldOfView": 24 },
+  "light": {
+    "sky": "#f2f4ff",
+    "ground": "#b88468",
+    "skyStrength": 1.55,
+    "sun": "#ffe9b8",
+    "sunStrength": 2.6,
+    "sunFrom": { "x": -6, "y": 12, "z": 6 }
+  },
+  "scenery": [
+    {
+      "piece": "sky",
+      "settings": {
+        "top": "#1f9fe6", "middle": "#9be4e2", "bottom": "#ffd47a", "clouds": "#fffaf0", "cloudiness": 0.35,
+        "sun": "#fff0a0", "sunSize": 1.1, "sunAcross": -0.44, "sunHeight": 1.35
+      }
+    },
+    { "piece": "round-mountains" },
+    { "piece": "cable-car" },
+    { "piece": "beach-sea" },
+    { "piece": "sailing-boats" },
+    { "piece": "beach-parasols", "settings": { "clearAt": 3, "cartAt": -1.6 } },
+    { "piece": "foot-volley", "places": [{ "x": 3, "z": -2.35, "turn": 28 }] },
+    {
+      "piece": "coconut-palm",
+      "places": [
+        { "x": -14.2, "z": -1.9, "size": 1.3 },
+        { "x": 14.2, "z": -1.9, "turn": 180, "size": 1.3 },
+        { "x": -13.4, "z": 1.6, "turn": 30, "size": 1.2 },
+        { "x": 13.4, "z": 1.6, "turn": 150, "size": 1.2 },
+        { "x": -4.2, "z": -2.1, "size": 0.78 },
+        { "x": 0.7, "z": -2.15, "turn": 190, "size": 0.68 },
+        { "x": 5.6, "z": -2.1, "turn": 170, "size": 0.8 },
+        { "x": 9.3, "z": -2.6, "turn": 20, "size": 0.8 }
+      ]
+    },
+    {
+      "piece": "kites",
+      "places": [
+        { "x": -8.7, "y": 3.1, "z": -2 },
+        { "x": -6.3, "y": 2.0, "z": -2.2, "size": 0.75 },
+        { "x": 6.2, "y": 2.05, "z": -2.2, "size": 0.75 },
+        { "x": 9.5, "y": 3.2, "z": -1.8 },
+        { "x": 12, "y": 2.9, "z": -2.8, "size": 0.8 },
+        { "x": -1.5, "y": 5.2, "z": -2.5 },
+        { "x": 3.5, "y": 5.6, "z": -2.2 }
+      ]
+    },
+    { "piece": "macaws" },
+    { "piece": "carnival-boards" },
+    { "piece": "toucan", "places": [{ "x": -3.4, "y": 0.56 }, { "x": 0.9, "y": 0.56, "turn": 180, "size": 0.9 }, { "x": 3.4, "y": 0.56, "turn": 180 }] },
+    { "piece": "carnival-feathers" },
+    { "piece": "drum-float" },
+    { "piece": "beach-crowd" }
+  ],
+  "elements": []
+}

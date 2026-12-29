@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "goal-net",
+  "name": "Goal net",
+  "when": "The ball hits the back of the net",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Net",
+      "files": [
+        "goal-net-1",
+        "goal-net-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "crowd-gasp",
+  "name": "Holding its breath",
+  "when": "She winds up a big shot and it goes quiet",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Breathing in",
+      "files": [
+        "crowd-gasp-1",
+        "crowd-gasp-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.45,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 3,
+  "most": 1,
+  "also": []
+}

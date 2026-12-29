@@ -1,0 +1,211 @@
+/*
+ * The screens of the tour: the map, hello, the page after a match and the passport. They lie over .title in title.css, so 1em is a
+ * hundredth of a 16:9 picture's width here too, and .start is the big yellow button.
+ */
+
+/* Space, as bright as the title. */
+.space { background: radial-gradient(ellipse 70% 80% at 50% 58%, #a24be0, #5a2ab8 45%, #2c1475 78%, #1c0c55); }
+.space::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 31% 9%, #bfeaff 0 1.5px, transparent 2.5px), radial-gradient(circle at 67% 14%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 27%, #ffd9f4 0 2.5px, transparent 3.5px), radial-gradient(circle at 8% 52%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 93% 61%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 21% 74%, #bfeaff 0 2px, transparent 3px), radial-gradient(circle at 79% 80%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 52% 5%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 3% 88%, #ffd9f4 0 2px, transparent 3px), radial-gradient(circle at 97% 92%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 41% 21%, #ffd9f4 0 1px, transparent 2px);
+}
+.scene.space::after { background: radial-gradient(ellipse 85% 90% at 50% 48%, transparent 62%, rgb(14 4 46 / 45%)); }
+
+/* The map. */
+.tour { display: block; }
+.tour > *, .hello > *, .passport-screen > * { position: absolute; }
+.tour .where { top: 0.32em; left: 50%; display: flex; align-items: center; gap: 0.32em; margin: 0; font-size: 6em; translate: -50% 0; }
+.tour .where .flag { width: 1.08em; rotate: -5deg; }
+.flag { flex: none; border: 0.05em solid #fff; border-radius: 0.09em; background: #fff; box-shadow: 0 0.06em 0 0.03em #2a1259; overflow: hidden; }
+.tour .gold-words { top: 5.2em; left: 50%; margin: 0; padding: 0.2em 0.9em 0.3em; border: 0.1em solid #ffd23f; border-radius: 1em; background: rgb(43 18 110 / 92%); font-size: 1.7em; translate: -50% 0; }
+.tour .gold-words:empty { display: none; }
+#menu :is(.tour, .hello, .passport-screen) > button { position: absolute; }
+#menu .tour .start { bottom: 0.42em; left: 50%; margin-left: -2.5em; font-size: 4.6em; }
+#menu .title .start.pressed { scale: 0.94; filter: brightness(1.15); }
+#menu .title .corner {
+  top: 1em;
+  height: 2.5em;
+  padding: 0 0.9em;
+  border: 0.12em solid #c99bff;
+  border-radius: 0.7em;
+  background: linear-gradient(#7b45e6, #4c1fae);
+  box-shadow: 0 0.22em 0 #250a63;
+  font-size: max(1.6em, 15px);
+}
+#menu .title .corner.left { left: 1em; }
+#menu .title .corner.right { right: 1em; }
+#menu .title .corner:focus { outline-width: 0.13em; }
+
+.tour.over-place { cursor: pointer; }
+
+/* What kind of match it is, beside the button on the map and under the name in hello. */
+.kind { margin: 0; padding: 0.24em 0.9em 0.34em; border-left: 0.22em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 2em; white-space: nowrap; }
+.tour .kind { bottom: 2em; left: calc(50% + 6.4em); }
+.tour .kind.changes { animation: slide-out 300ms cubic-bezier(.2, 1, .4, 1) both; }
+.tour .kind.won { background: linear-gradient(90deg, #ff3fa4, rgb(160 40 220 / 85%) 80%, transparent); }
+.hello .kind { top: 3.45em; left: 1.1em; font-size: 2.4em; animation: slide-in 380ms 320ms cubic-bezier(.2, 1, .4, 1) both; }
+@keyframes slide-out { from { transform: translateX(-1.5em); opacity: 0; } }
+
+/* Every stop of the tour, in order, along one line. */
+.tour .route { bottom: 10.3em; left: 50%; display: flex; align-items: center; gap: 2.4em; margin: 0; padding: 0; list-style: none; translate: -50% 0; }
+.tour .route::before {
+  content: '';
+  position: absolute;
+  inset: 50% 2em auto;
+  height: 0.62em;
+  margin-top: -0.31em;
+  border-radius: 1em;
+  background: repeating-linear-gradient(90deg, #ffe9a0 0 0.9em, transparent 0.9em 1.7em), rgb(28 10 90 / 75%);
+  box-shadow: 0 0 0 0.2em rgb(28 10 90 / 75%);
+}
+.tour .route li {
+  position: relative;
+  width: 6em;
+  height: 6em;
+  border: 0.42em solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #fff, color-mix(in srgb, var(--own) 48%, #fff));
+  box-shadow: 0 0.35em 0 #250a63, 0 0.5em 1em rgb(10 0 50 / 60%);
+  cursor: pointer;
+  transition: scale 220ms cubic-bezier(.2, 1.7, .4, 1), border-color 160ms;
+}
+.tour .route li svg { position: absolute; inset: 0.25em; width: calc(100% - 0.5em); height: calc(100% - 0.5em); overflow: visible; }
+.tour .route li.chosen { z-index: 1; border-color: #ffd23f; box-shadow: 0 0.35em 0 #a63c00, 0 0 0 0.25em #ff7a00, 0 0 1.8em 0.3em rgb(255 200 60 / 75%); scale: 1.28; }
+.tour .route li:not(.chosen):hover { scale: 1.08; }
+/* Won: a gold star on it. */
+.tour .route li[data-state='won']::after {
+  content: '';
+  position: absolute;
+  top: -0.75em;
+  right: -0.75em;
+  width: 2.5em;
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd23f' stroke='%232a1259' stroke-width='1.800' stroke-linejoin='round' d='m12 1.500 3.300 6.800 7.400 1-5.400 5.200 1.300 7.400L12 18.300l-6.600 3.600 1.300-7.400L1.300 9.300l7.400-1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Not yet: only the shape of it, dark and shining, so that she wonders what it is. */
+.tour .route li[data-state='locked'] { border-color: #b77dff; background: radial-gradient(circle at 50% 30%, #7a45f2, #2d1080); overflow: hidden; }
+.tour .route li[data-state='locked'] svg { filter: brightness(0) drop-shadow(0 0 0.09em #63e6ff) drop-shadow(0 0 0.16em #63e6ff); opacity: 0.72; }
+.tour .route li[data-state='locked']::before {
+  content: '';
+  position: absolute;
+  inset: -20% 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 55%) 50%, transparent 60%);
+  transform: translateX(-110%);
+  animation: sheen 4.5s linear infinite;
+}
+.tour .route li:nth-child(even)[data-state='locked']::before { animation-delay: 0.5s; }
+.tour .route li.peeked { animation: wiggle 480ms ease-in-out; }
+.tour .route li.opens { animation: opens 620ms cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes sheen { 25%, to { transform: translateX(110%); } }
+@keyframes wiggle { 20% { rotate: -11deg; } 45% { rotate: 9deg; } 70% { rotate: -5deg; } }
+@keyframes opens { from { transform: scale(0.4) rotate(-200deg); filter: brightness(3); } 55% { transform: scale(1.35); } }
+
+/* What somebody says. */
+.bubble { position: absolute; z-index: 2; max-width: 40em; padding: 2.4em 2.6em 1.7em; border: 0.5em solid #2a1259; border-radius: 2.6em; background: #fff; color: #2a1259; box-shadow: 0 0.7em 0 rgb(20 4 60 / 45%); animation: say 380ms cubic-bezier(.2, 1.7, .4, 1) both; }
+.bubble::before, .bubble::after { content: ''; position: absolute; border: solid transparent; }
+.bubble::before { bottom: 1em; right: calc(100% - 0.4em); border-width: 0.4em 4.4em 2.6em 0; border-right-color: #2a1259; rotate: -24deg; }
+.bubble::after { bottom: 1.62em; right: calc(100% - 0.9em); border-width: 0.2em 3.2em 1.5em 0; border-right-color: #fff; rotate: -24deg; }
+.bubble p { margin: 0; font-size: 3.5em; line-height: 1.06; text-wrap: balance; }
+.bubble p span { display: inline-block; }
+.bubble strong { position: absolute; top: -1.05em; left: 1em; display: flex; align-items: center; gap: 0.35em; padding: 0.22em 0.9em 0.3em 0.4em; border: 0.2em solid #2a1259; border-radius: 1.2em; background: color-mix(in srgb, var(--team) 78%, #2a1259); color: #fff; font-size: 2em; text-transform: uppercase; }
+.bubble strong svg { width: 1.7em; margin: -0.5em 0; }
+@keyframes say { from { transform: scale(0.2) rotate(-6deg); opacity: 0; } }
+
+/* A team's animal outside a graphic: the same colours as in graphics.css. */
+:is(.bubble, .passport) .badge { .d { fill: #0b0a2c; } .a { fill: color-mix(in srgb, var(--team) 82%, #fff); } .b { fill: color-mix(in srgb, var(--team) 58%, #fff); } .c { fill: color-mix(in srgb, var(--team) 72%, #000); } :is(.w, .fang) { fill: #f2f7ff; } :is(.eye, .gold) { fill: #ffd23f; } .tongue { fill: #ff5a78; } }
+
+/* Hello. */
+.hello { display: block; }
+.hello .visiting { top: 0.5em; left: 0.55em; display: flex; align-items: center; gap: 0.4em; margin: 0; padding: 0.12em 0.7em 0.18em 0.35em; border-left: 0.14em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 4em; text-transform: uppercase; animation: slide-in 380ms 200ms cubic-bezier(.2, 1, .4, 1) both; }
+.hello .visiting .flag { width: 1.3em; }
+.hello .bubble { top: 11.5%; left: 41em; max-width: 37em; }
+#menu .hello .start { right: 0.8em; bottom: 0.6em; width: 4em; font-size: 4.6em; }
+@keyframes slide-in { from { transform: translateX(-110%); } }
+
+/* After a match. The words, the score and the buttons are the ending's. */
+/* Under the captain's face, and its tail points up at it. */
+.after .bubble { top: 57%; left: var(--at, 43em); padding: 2em 2.2em 1.3em; white-space: nowrap; translate: -50% 0; }
+.after:not([data-ending='won']) .bubble { top: 61%; --at: 59em; }
+.after .bubble { max-width: none; }
+.after .bubble p { font-size: 2.9em; text-wrap: nowrap; }
+.after .bubble::before { inset: auto auto calc(100% + 0.4em) calc(50% - 0.6em); border-width: 0 2.1em 3.6em 1.2em; border-color: transparent transparent #2a1259; rotate: none; }
+.after .bubble::after { inset: auto auto calc(100% - 0.1em) calc(50% + 0.05em); border-width: 0 1.5em 2.7em 0.85em; border-color: transparent transparent #fff; rotate: none; }
+.after .bubble strong { left: 0.8em; }
+/* With the cup there are more people to see, and the camera is further away. */
+.after.cup .bubble { --at: 78em; top: 69%; font-size: 0.86em; transition: opacity 400ms; }
+.after .bubble.said { opacity: 0; }
+.after.shaken { animation: shaken 420ms ease-out; }
+@keyframes shaken {
+  15% { transform: translate(calc(var(--shake) * -0.9em), calc(var(--shake) * 1.5em)); }
+  35% { transform: translate(calc(var(--shake) * 0.7em), calc(var(--shake) * -0.8em)); }
+  55% { transform: translate(calc(var(--shake) * -0.4em), calc(var(--shake) * 0.5em)); }
+  75% { transform: translate(calc(var(--shake) * 0.2em), 0); }
+}
+
+/* The passport: a cover the colour of night, pages the colour of paper. */
+.passport { position: absolute; display: flex; padding: 1.1em; border-radius: 1.8em; background: linear-gradient(#5a2ad0, #34128f); box-shadow: 0 0 0 0.35em #ffd23f, 0 1.6em 3em rgb(10 0 50 / 60%); }
+.passport .page { position: relative; width: 32em; height: 45em; border-radius: 0.9em; background: radial-gradient(circle at 50% 40%, #fffdf2, #ffeec6); color: #4a2a8a; }
+.passport .page + .page { border-left: 0.25em solid #d9b878; }
+.passport ol { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 0; width: 100%; height: 100%; margin: 0; padding: 1.4em 1em; list-style: none; }
+/* With more than six, smaller ones. */
+.passport ol.many { grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); font-size: 0.72em; }
+.passport .slot { position: relative; display: grid; place-items: center; }
+.passport .slot::before { content: ''; grid-area: 1 / 1; width: 11.4em; aspect-ratio: 1; border: 0.25em dashed #d3b27c; border-radius: 50%; }
+.passport .slot i { grid-area: 1 / 1; width: 8em; opacity: 0.3; }
+.passport .slot i svg { display: block; }
+.passport .stamp { grid-area: 1 / 1; width: 14.4em; rotate: var(--lean); filter: drop-shadow(0 0.25em 0 rgb(90 40 20 / 30%)); }
+.passport .stamp svg { display: block; width: 100%; }
+.passport .slot.gold::after { content: ''; position: absolute; inset: 8% 0; z-index: -1; border-radius: 50%; background: #ffd23f; }
+.passport .stamp.lands { z-index: 2; animation: thump 340ms cubic-bezier(.6, 0, 1, .7) backwards; }
+@keyframes thump { from { transform: scale(4.2) rotate(26deg); opacity: 0; } 30% { opacity: 1; } 72% { transform: scale(0.9); } 88% { transform: scale(1.07); } }
+.passport .stamp.medal { width: 15.6em; margin-top: -1.2em; rotate: 6deg; }
+/* First in the middle of the whole passport, as large as it. This place is the last of six, on the right. */
+.passport .stamp.medal.lands { animation: crown 1300ms cubic-bezier(.5, 0, .3, 1) backwards; }
+@keyframes crown {
+  from { transform: translate(-23em, -15em) scale(0.2) rotate(-190deg); opacity: 0; }
+  28% { transform: translate(-23em, -15em) scale(2.7) rotate(4deg); opacity: 1; }
+  66% { transform: translate(-23em, -15em) scale(2.5) rotate(-6deg); }
+  90% { transform: scale(0.92); }
+}
+.passport .page.thumped { animation: feel 300ms 240ms ease-out; }
+@keyframes feel { 30% { transform: translateY(1.1em) rotate(1.4deg); } 65% { transform: translateY(-0.4em) rotate(-0.5deg); } }
+
+.passport.one-page { top: 6.5em; right: 2em; rotate: 3deg; font-size: 0.86em; animation: come-down 420ms cubic-bezier(.2, 1.25, .4, 1) both; }
+.passport .new-move { position: absolute; bottom: -1.2em; left: 50%; margin: 0; padding: 0.3em 1em 0.4em; border-radius: 1em; background: #ff4fb4; color: #fff; font-size: 2.2em; white-space: nowrap; translate: -50% 0; }
+@keyframes come-down { from { transform: translate(20em, -34em) rotate(24deg); } }
+
+.passport-screen { z-index: 5; background: rgb(22 8 62 / 78%); }
+.passport-screen .passport { position: relative; margin-top: -5em; animation: opens-up 340ms cubic-bezier(.2, 1.3, .4, 1) both; }
+#menu .passport-screen .start { bottom: 0.42em; left: 50%; width: 4.4em; margin-left: -2.2em; font-size: 3.8em; animation-delay: 80ms; }
+@keyframes opens-up { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
+.passport .who { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 1.8em 2em 2.4em; }
+.passport .who h1 { margin: 0; color: #5a2ad0; font-size: 4em; text-transform: uppercase; }
+.passport .crest { align-self: center; padding: 1.2em 2.2em; border: 0.4em solid #fff; border-radius: 1em; background: linear-gradient(#cfeaff, #8fc8ff); box-shadow: 0 0.3em 0 #d9b878; rotate: -3deg; }
+.passport .crest svg { display: block; width: 14em; }
+.passport .crest.with-face { position: relative; padding: 0; }
+.passport .crest img { display: block; width: 19em; aspect-ratio: 1; }
+.passport .crest.with-face svg { position: absolute; right: -1.6em; bottom: -1.4em; width: 7em; filter: drop-shadow(0 0.2em 0 rgb(60 30 120 / 45%)); }
+
+/* The moment the medal lands. */
+.crowning .start { visibility: hidden; }
+.crowning .start:enabled { visibility: visible; }
+.crowning .rays { inset: 50% auto auto 50%; width: 190em; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgb(178 84 255 / 62%) 0 9deg, transparent 9deg 24deg); mask: radial-gradient(closest-side, #000 30%, transparent); mix-blend-mode: plus-lighter; translate: -50% -50%; animation: turn-round 40s linear infinite, fade-in 500ms both; }
+.crowning .gold-rain { inset: 0; overflow: hidden; }
+.gold-rain i { position: absolute; top: -4em; width: 1em; height: 1.7em; border-radius: 0.2em; animation: rain-down 4s linear infinite; }
+@keyframes turn-round { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rain-down { to { transform: translate(5em, 110vh) rotate3d(1, 0.6, 0.3, 900deg); } }
+.passport dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15em 0.8em; width: 100%; margin: 0; font-size: 2.1em; }
+.passport dt { color: #a98a5a; }
+.passport dd { margin: 0; }
+.passport .moves { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.8em 0 0; font-size: 1.6em; }
+.passport .moves span { padding: 0.15em 0.7em 0.2em; border-radius: 1em; background: #ff4fb4; color: #fff; }
+
+[data-calm='true'] :is(.bubble, .kind), [data-calm='true'] :is(.passport, .passport *) { animation: none !important; }

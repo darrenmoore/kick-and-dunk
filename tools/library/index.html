@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/style.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Library · Kick &amp; Dunk</title>
+  </head>
+  <body>
+    <section class="panel" aria-label="What to look at">
+      <h1><a href="/">Kick &amp; Dunk</a>Library</h1>
+      <nav id="tabs" aria-label="Kinds"></nav>
+      <nav id="items" aria-label="Things to look at"></nav>
+      <div id="controls"></div>
+    </section>
+
+    <main>
+      <div id="stage"></div>
+      <div id="layer"></div>
+      <div class="buttons" role="group" aria-label="Playing">
+        <button id="again" type="button">Play again</button>
+        <button id="loop" type="button" aria-pressed="false">Loop</button>
+        <button id="slow" type="button" aria-pressed="false">Slow</button>
+        <button id="game-view" type="button" aria-pressed="false">Game view</button>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

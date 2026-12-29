@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "crowd-wow",
+  "name": "Pleased oooh",
+  "when": "She ran round somebody",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "All sorts",
+      "files": [
+        "crowd-wow-1",
+        "crowd-wow-2",
+        "crowd-wow-3",
+        "crowd-wow-4"
+      ]
+    },
+    {
+      "name": "Silly",
+      "files": [
+        "crowd-oooh-silly"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.75,
+  "pitch": 0,
+  "vary": 0.75,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.4,
+  "most": 2,
+  "also": []
+}

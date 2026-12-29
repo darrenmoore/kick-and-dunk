@@ -1,0 +1,37 @@
+.big-words {
+  isolation: isolate;
+  font-size: calc(7.2cqw * var(--fit, 1));
+}
+.big-words .tilt { position: relative; display: grid; justify-items: center; padding: 0.42em 0.7em 0.5em; rotate: -8deg; }
+
+.big-words .bolts { position: absolute; inset: -8% -9%; z-index: -1; width: 118%; height: 116%; overflow: visible; }
+.big-words .bolts path { stroke-linejoin: miter; stroke-miterlimit: 12; vector-effect: non-scaling-stroke; }
+.big-words .bolts .haze { fill: var(--edge); stroke: var(--edge); stroke-width: 0.26em; opacity: 0.28; }
+.big-words .bolts .bolt { fill: #6a1be0; stroke: var(--edge); stroke-width: 0.07em; }
+.big-words .bolts .core { fill: none; stroke: #fff; stroke-width: 0.02em; }
+
+/* Neon light spilling onto whatever is behind. A gradient, because a blur this big is slow. */
+.big-words .aura { position: absolute; z-index: -3; inset: -45% -32%; background: radial-gradient(closest-side, color-mix(in srgb, var(--edge) 80%, transparent), color-mix(in srgb, var(--edge) 38%, transparent) 55%, transparent); }
+.big-words .flash, .big-words .ring { position: absolute; z-index: -2; left: 50%; top: 50%; width: 5em; height: 5em; margin: -2.5em; border-radius: 50%; }
+.big-words .flash { background: radial-gradient(#fff 0, color-mix(in srgb, var(--edge) 75%, #fff) 22%, var(--edge) 38%, transparent 70%); }
+.big-words .ring { border: 0.14em solid #fff; box-shadow: 0 0 0.3em 0.06em var(--edge), inset 0 0 0.3em 0.06em var(--edge); }
+
+.big-words .points {
+  justify-self: end;
+  z-index: 1;
+  margin: 0.3em 0.2em -0.75em 0;
+  padding: 0.14em 0.55em 0.18em;
+  border: 0.08em solid #fff;
+  border-radius: 0.18em;
+  background: linear-gradient(#2c1166, #170b36);
+  box-shadow: 0 0 0.1em 0.07em var(--edge), 0 0 0.55em 0.1em var(--edge), inset 0 0 0.3em var(--edge);
+  color: #fff;
+  font-size: 0.43em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+}
+.big-words .points b { font-size: 1.25em; }
+
+.big-words .spark { position: absolute; z-index: -1; left: 50%; top: 50%; width: 0.42em; height: 0.42em; margin: -0.21em; }
+.big-words .spark.shard { width: 0.7em; height: 0.7em; margin: -0.35em; }

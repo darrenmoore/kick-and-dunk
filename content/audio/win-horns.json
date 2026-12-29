@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "win-horns",
+  "name": "You win, stadium horn",
+  "when": "Some of the winning screens",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium horn",
+      "files": [
+        "goal-horn"
+      ]
+    },
+    {
+      "name": "Party horn",
+      "files": [
+        "goal-party-horn"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 3,
+  "gap": 0.04,
+  "most": 1,
+  "also": [
+    "crowd-roar",
+    "shout-win"
+  ]
+}

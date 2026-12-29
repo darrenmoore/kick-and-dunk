@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "win",
+  "name": "You win",
+  "when": "The winning screen",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Fanfare",
+      "files": [
+        "win-fanfare"
+      ]
+    },
+    {
+      "name": "Steel drums",
+      "files": [
+        "win-steel-drums"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.9,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 3,
+  "gap": 0.04,
+  "most": 1,
+  "also": [
+    "crowd-roar",
+    "shout-win"
+  ]
+}

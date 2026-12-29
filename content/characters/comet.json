@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "comet",
+  "name": "Comet",
+  "number": 11,
+  "team": "blue",
+  "role": "player",
+  "hair": {
+    "style": "spiky",
+    "color": "#2f7bff"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "goggles-up",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.4,
+    "build": 1,
+    "headSize": 1
+  }
+}

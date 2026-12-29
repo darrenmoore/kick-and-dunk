@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "mali",
+  "name": "Mali",
+  "number": 9,
+  "team": "thailand",
+  "role": "player",
+  "hair": {
+    "style": "two-buns",
+    "color": "#2b2230"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "plaster",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.29,
+    "build": 0.92,
+    "headSize": 1.12
+  }
+}

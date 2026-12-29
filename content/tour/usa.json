@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "usa",
+  "name": "USA",
+  "flag": "usa",
+  "map": { "x": 0.278, "y": 0.276 },
+  "arena": "skyline-court",
+  "team": "usa",
+  "captain": "ace",
+  "match": "hoop-party",
+  "skill": { "reactions": 0.28, "aim": 0.2, "keeper": 0.28, "memory": 0.54, "hoops": 0.5 },
+  "move": "slam-dunk",
+  "gold": { "rule": "two-dunks", "move": "mega-dunk", "words": "Do two dunks!" },
+  "shine": 0.6,
+  "shows": { "hello": "bounce", "dance": "floss", "party": "ball-shower" },
+  "lines": { "hello": "Hey! Hoops count for more here!", "won": "What a game! High five!", "lost": "Great shots!" }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "countdown",
+  "name": "3, 2, 1",
+  "when": "Each number before kick-off",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Beep",
+      "files": [
+        "count-beep"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.6,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

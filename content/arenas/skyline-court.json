@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "id": "skyline-court",
+  "name": "Skyline Court",
+  "pitch": {
+    "length": 18,
+    "width": 11,
+    "corner": 1.4
+  },
+  "walls": {
+    "height": 4,
+    "bounce": 0.7
+  },
+  "goal": {
+    "width": 3.2,
+    "height": 1.9,
+    "depth": 1
+  },
+  "hoop": {
+    "height": 2.7,
+    "radius": 0.45,
+    "reach": 0.9,
+    "turn": 40
+  },
+  "floor": {
+    "style": "wooden-court",
+    "colors": [
+      "#d6995c"
+    ],
+    "grip": 1,
+    "bounce": 1
+  },
+  "colors": {
+    "lines": "#ffffff",
+    "left": "#2fa8ff",
+    "right": "#ff3f9e",
+    "sides": "#ffc23a"
+  },
+  "camera": {
+    "height": 14,
+    "distance": 24.8,
+    "fieldOfView": 24
+  },
+  "light": {
+    "sky": "#dfeaff",
+    "ground": "#8a6a5c",
+    "skyStrength": 1.6,
+    "sun": "#ffe6c4",
+    "sunStrength": 2.3,
+    "sunFrom": {
+      "x": -5,
+      "y": 13,
+      "z": 6
+    }
+  },
+  "scenery": [
+    {
+      "piece": "sky",
+      "settings": {
+        "top": "#1c3fae",
+        "middle": "#74cfe0",
+        "bottom": "#ff8a3e",
+        "clouds": "#5f7fcc",
+        "cloudiness": 0.35,
+        "sun": "#ff9a3c",
+        "sunSize": 0.8,
+        "stars": true,
+        "sunAcross": -0.6,
+        "sunHeight": 0.25,
+        "raise": 0.45
+      }
+    },
+    {
+      "piece": "skyscrapers"
+    },
+    {
+      "piece": "city-traffic"
+    },
+    {
+      "piece": "big-screen",
+      "settings": {
+        "across": 7.4,
+        "up": 0.67,
+        "wide": 2.7,
+        "tall": 1.2
+      }
+    },
+    {
+      "piece": "blimp"
+    },
+    {
+      "piece": "parade-puppy"
+    },
+    {
+      "piece": "roof-steam"
+    },
+    {
+      "piece": "brick-house",
+      "places": [
+        {
+          "x": -10.9,
+          "z": -0.75
+        }
+      ]
+    },
+    {
+      "piece": "brick-house",
+      "settings": {
+        "brick": "#c98a5e",
+        "height": 1.5,
+        "stairs": false,
+        "tower": true
+      },
+      "places": [
+        {
+          "x": 11,
+          "z": -0.75
+        }
+      ]
+    },
+    {
+      "piece": "roof-edge"
+    },
+    {
+      "piece": "court-side"
+    },
+    {
+      "piece": "pigeons"
+    },
+    {
+      "piece": "rooftop-crowd"
+    }
+  ],
+  "elements": []
+}

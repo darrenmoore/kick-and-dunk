@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "shout-dunk",
+  "name": "DUNK!",
+  "when": "Someone shouts at a slam dunk",
+  "group": "Shouts",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Our own",
+      "files": [
+        "voice-shout-dunk-1.wav",
+        "voice-shout-dunk-2.wav",
+        "voice-shout-dunk-3.wav",
+        "voice-shout-dunk-4.wav",
+        "voice-shout-dunk-5.wav",
+        "voice-shout-dunk-6.wav"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1.3,
+  "pitch": 2.5,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.5,
+  "most": 1,
+  "also": []
+}

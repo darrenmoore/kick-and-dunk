@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "bicycle-kick", "name": "Bicycle Kick",
+  "moment": "low-ball", "does": "volley", "hint": "Bicycle kick!",
+  "points": 200, "countsWhen": "done",
+  "numbers": { "windUp": 0.16, "recovery": 0.35, "reach": 1.8, "power": 21, "speed": 0 },
+  "clip": "bicycle", "contact": 0.4, "trail": false, "slow": 1,
+  "scored": "Bicycle kick!",
+  "cues": {
+    "start": { "sound": "jump", "effect": null, "words": null },
+    "act": { "sound": "kick", "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

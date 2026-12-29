@@ -1,0 +1,51 @@
+/* The end of a match. The buttons and 1em are the title's: see title.css, which comes first. */
+.ending { align-content: stretch; }
+/* As wide as a 16:9 picture, because a graphic measures itself in shares of its layer. */
+.ending .layer { grid-area: 1 / 1; position: relative; width: 100em; height: 100vh; container-type: size; pointer-events: none; }
+/*
+ * The words at the top, and everything else in one row at the bottom: the score, then the buttons. All in between is hers, from
+ * head to foot, or nobody would see her dance. tests/unit/ending-parties.test.ts knows these places, so change them there too.
+ */
+.ending .result { width: 100%; height: 100%; box-sizing: border-box; padding-bottom: 1.8cqw; grid-template: auto 1fr auto auto / 13cqw 22.5cqw 1fr; font-size: 0.86cqw; }
+.ending .result .title { grid-column: 1 / -1; scale: 0.76; transform-origin: 50% 0; animation: settle 600ms 2300ms cubic-bezier(.5, 0, .2, 1) backwards; }
+/* Big while they are read, and then out of the way. */
+@keyframes settle { from { scale: 1; } }
+.ending .result .panel { grid-area: 3 / 2; margin: 0; font-size: 0.75em; }
+/* Two short lines when there is more to say than fits beside the buttons. */
+.ending .result .memory { grid-area: 4 / 2; justify-content: center; margin-top: 0.3em; font-size: 1.45em; line-height: 1.05; white-space: normal; }
+.ending .result .memory svg { flex: none; }
+.ending .result .memory span { text-wrap: balance; }
+/* No crown on these, so they need no room for one. */
+.ending .result:not([data-ending='won']) .title { margin-top: 0.8em; }
+
+/* Right of the score. A margin on one side moves what is in the middle by half of it. */
+.ending .choices { grid-area: 1 / 1; align-self: end; display: flex; align-items: center; gap: 1.6em; margin: 0 0 1.8em 24em; visibility: hidden; }
+.ending.listening .choices { visibility: visible; }
+#menu .ending .start { width: 7em; font-size: 4em; animation-delay: 0ms; }
+#menu .ending .start svg { width: 0.9em; }
+#menu .ending .home {
+  width: 9.6em;
+  height: 2.5em;
+  border: 0.12em solid #c99bff;
+  border-radius: 0.6em;
+  background: linear-gradient(#7b45e6, #4c1fae);
+  box-shadow: 0 0.25em 0 #250a63, 0 0 0.8em rgb(150 80 255 / 60%);
+  font-size: 2em;
+  animation: arrive 380ms 120ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+#menu .ending .home:focus { outline-width: 0.13em; }
+/* Three of them still have to leave the score alone. */
+.ending .choices:has(:nth-child(3)) { gap: 1.2em; margin-left: 32em; }
+#menu .ending .choices:has(:nth-child(3)) .start { width: 6.5em; }
+#menu .ending .choices:has(:nth-child(3)) .home { width: auto; padding: 0 0.8em; font-size: 1.8em; }
+
+/* The gloom over a match that was lost, darkest away from her. It lifts when she looks up. */
+.ending-scene.gloomy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 38% 62% at 50% 66%, rgb(16 14 70 / 5%), rgb(12 10 58 / 62%));
+  transition: opacity 1.2s;
+}
+.ending-scene.hope::before { opacity: 0; }

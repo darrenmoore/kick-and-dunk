@@ -1,0 +1,99 @@
+{
+  "limits": {
+    "height": {
+      "min": 1.1,
+      "max": 1.7,
+      "step": 0.01
+    },
+    "build": {
+      "min": 0.8,
+      "max": 1.4,
+      "step": 0.01
+    },
+    "headSize": {
+      "min": 0.85,
+      "max": 1.25,
+      "step": 0.01
+    },
+    "number": {
+      "min": 0,
+      "max": 99,
+      "step": 1
+    },
+    "nameLength": 14
+  },
+  "new": {
+    "version": 1,
+    "id": "new-player",
+    "name": "New Player",
+    "number": 1,
+    "team": "blue",
+    "role": "player",
+    "hair": {
+      "style": "ponytail",
+      "color": "#6b2fd0"
+    },
+    "skin": "#e8b088",
+    "extras": [],
+    "body": {
+      "height": 1.35,
+      "build": 1,
+      "headSize": 1
+    }
+  },
+  "swatches": {
+    "skin": [
+      "#f7d3b5",
+      "#e8b088",
+      "#cf8f62",
+      "#a86a42",
+      "#7d4a2d",
+      "#54301f"
+    ],
+    "hair": [
+      "#2b2230",
+      "#6a3f24",
+      "#b5502a",
+      "#f2c53d",
+      "#e9ecf5",
+      "#e2284f",
+      "#ff77b7",
+      "#6b2fd0",
+      "#2f7bff",
+      "#22b573"
+    ]
+  },
+  "proportions": {
+    "ankle": 0.07,
+    "knee": 0.21,
+    "hip": 0.37,
+    "shoulder": 0.58,
+    "neck": 0.62,
+    "hipWidth": 0.069,
+    "shoulderWidth": 0.132,
+    "upperArm": 0.145,
+    "forearm": 0.138,
+    "headRadius": 0.187
+  },
+  "look": {
+    "outline": { "color": "#1a1230", "tint": 0.07, "width": 0.011, "minScreen": 0.0016, "sink": 0.035 },
+    "shading": { "shadow": 0.38, "middle": 0.7, "middleFrom": -0.45, "lightFrom": 0.02 },
+    "rim": { "left": "#a9c8ff", "right": "#a9c8ff", "strength": 0.35 },
+    "face": {
+      "eyes": {
+        "usual": "#7a4a2c",
+        "withHair": {
+          "#2b2230": "#5f3a24", "#6a3f24": "#8a5a2c", "#b5502a": "#3f8f52", "#f2c53d": "#3a78d0", "#e9ecf5": "#3f9ad8",
+          "#e2284f": "#2f9a68", "#ff77b7": "#8a55cf", "#6b2fd0": "#95482c", "#2f7bff": "#b06a1c", "#22b573": "#7a4a2c"
+        }
+      },
+      "line": "#2a1a33", "blush": "#ff6f7d"
+    },
+    "gloves": "#f7f8ff",
+    "glasses": "#2b2440",
+    "headphones": "#2b2440",
+    "soles": "#f1effa",
+    "lens": "#7fd4ff",
+    "star": "#ffc928"
+  }
+}

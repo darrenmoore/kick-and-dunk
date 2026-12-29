@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "crowd-oooh",
+  "name": "Oooh!",
+  "when": "So close! A near miss",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Excited",
+      "files": [
+        "crowd-oooh-1",
+        "crowd-oooh-2"
+      ]
+    },
+    {
+      "name": "All together",
+      "files": [
+        "crowd-oooh-group"
+      ]
+    },
+    {
+      "name": "Silly",
+      "files": [
+        "crowd-oooh-silly"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.9,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

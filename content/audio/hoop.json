@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "hoop",
+  "name": "Hoop!",
+  "when": "A basket, with a cheer",
+  "group": "Scoring",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Steel drums",
+      "files": [
+        "hoop-score"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1,
+  "gap": 0.5,
+  "most": 1,
+  "also": [
+    "crowd-cheer"
+  ]
+}

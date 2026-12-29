@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "hype-full",
+  "name": "Hype full",
+  "when": "The Hype bar is full",
+  "group": "Supers",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Sparkle",
+      "files": [
+        "hype-full"
+      ]
+    },
+    {
+      "name": "Power up",
+      "files": [
+        "hype-power-up"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.85,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0.75,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

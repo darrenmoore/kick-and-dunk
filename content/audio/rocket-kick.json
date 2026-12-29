@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "rocket-kick",
+  "name": "Rocket Kick",
+  "when": "The super shot is hit",
+  "group": "Supers",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Boom",
+      "files": [
+        "rocket-kick"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1.1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1,
+  "gap": 0.04,
+  "most": 1,
+  "also": [
+    "shout-rocket"
+  ]
+}

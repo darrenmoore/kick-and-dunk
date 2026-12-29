@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "hoot",
+  "name": "Hoot",
+  "number": 1,
+  "team": "red",
+  "role": "keeper",
+  "hair": {
+    "style": "short",
+    "color": "#6a3f24"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "goggles",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.48,
+    "build": 1.1,
+    "headSize": 1.02
+  }
+}

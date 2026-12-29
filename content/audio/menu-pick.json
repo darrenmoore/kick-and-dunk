@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "menu-pick",
+  "name": "Pick",
+  "when": "Choosing something",
+  "group": "Menus",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Yes!",
+      "files": [
+        "menu-yes-1"
+      ]
+    },
+    {
+      "name": "Plop",
+      "files": [
+        "menu-yes-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.5,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

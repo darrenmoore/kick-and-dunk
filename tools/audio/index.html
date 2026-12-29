@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/style.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Pick the sounds · Kick &amp; Dunk</title>
+  </head>
+  <body>
+    <header>
+      <h1><a href="/">Kick &amp; Dunk</a>Pick the sounds</h1>
+      <div id="mixer" role="group" aria-label="How loud, on this computer"></div>
+    </header>
+
+    <main>
+      <div id="sounds"></div>
+      <div id="notice" role="status" hidden></div>
+      <div class="buttons" role="group" aria-label="Hear it all together">
+        <div id="moments"></div>
+        <button id="music" type="button" aria-pressed="false">Music</button>
+        <button id="crowd" type="button" aria-pressed="false">Crowd</button>
+        <button id="hurry" type="button" aria-pressed="false">Last 30 seconds</button>
+        <label class="hype">Hype <input id="hype" type="range" min="0" max="1" step="0.01" value="1" /></label>
+      </div>
+    </main>
+
+    <section class="panel" aria-label="Change the sound">
+      <div id="controls"></div>
+      <footer>
+        <p id="status" role="status"></p>
+        <div class="actions">
+          <button id="undo" class="big" type="button" hidden>Undo</button>
+          <button id="save" class="big" type="button">Save</button>
+        </div>
+      </footer>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

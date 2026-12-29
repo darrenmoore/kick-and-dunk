@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "crowd-claps",
+  "name": "Clapping",
+  "when": "The match gets exciting. It comes and goes by itself",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Clapping",
+      "files": [
+        "crowd-claps"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.4,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

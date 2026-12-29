@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "header",
+  "name": "Header",
+  "when": "The ball is hit with the head",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Bonk",
+      "files": [
+        "header-bonk-1",
+        "header-bonk-2",
+        "header-bonk-3"
+      ]
+    },
+    {
+      "name": "Bonk and boing",
+      "files": [
+        "header-boing-1",
+        "header-boing-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.95,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

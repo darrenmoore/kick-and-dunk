@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "kuma",
+  "name": "Kuma",
+  "number": 1,
+  "team": "japan",
+  "role": "keeper",
+  "hair": {
+    "style": "short",
+    "color": "#6a3f24"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "glasses",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.5,
+    "build": 1.36,
+    "headSize": 1.05
+  }
+}

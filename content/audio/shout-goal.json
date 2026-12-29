@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "shout-goal",
+  "name": "GOAL!",
+  "when": "Someone shouts when a goal goes in",
+  "group": "Shouts",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Our own",
+      "files": [
+        "voice-shout-goal-1.wav",
+        "voice-shout-goal-2.wav",
+        "voice-shout-goal-3.wav",
+        "voice-shout-goal-4.wav"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1.3,
+  "pitch": 5,
+  "vary": 0.75,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.5,
+  "most": 1,
+  "also": []
+}

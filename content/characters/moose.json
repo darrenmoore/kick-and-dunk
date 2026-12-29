@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "moose",
+  "name": "Moose",
+  "number": 0,
+  "team": "usa",
+  "role": "keeper",
+  "hair": {
+    "style": "curly",
+    "color": "#b5502a"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "freckles",
+    "gloves"
+  ],
+  "body": {
+    "height": 1.66,
+    "build": 1.38,
+    "headSize": 0.98
+  }
+}

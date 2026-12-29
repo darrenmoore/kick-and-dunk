@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "crowd-aww",
+  "name": "Awww",
+  "when": "The other team has scored",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Friendly",
+      "files": [
+        "crowd-aww-1",
+        "crowd-aww-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 1,
+  "most": 1,
+  "also": []
+}

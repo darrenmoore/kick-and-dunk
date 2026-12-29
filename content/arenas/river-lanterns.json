@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "river-lanterns",
+  "name": "Lantern River",
+  "pitch": { "length": 18, "width": 11, "corner": 1.4 },
+  "walls": { "height": 4, "bounce": 0.7 },
+  "goal": { "width": 3.2, "height": 1.9, "depth": 1 },
+  "hoop": { "height": 2.7, "radius": 0.45, "reach": 0.9, "turn": 40 },
+  "floor": { "style": "jade-tiles", "colors": ["#26ab98"], "grip": 1, "bounce": 1 },
+  "colors": { "lines": "#ffffff", "left": "#2fa8ff", "right": "#ff3f9e", "sides": "#ffc23a" },
+  "camera": { "height": 14, "distance": 24.8, "fieldOfView": 24 },
+  "light": {
+    "sky": "#dfe0ff",
+    "ground": "#8a6048",
+    "skyStrength": 1.5,
+    "sun": "#ffe0b4",
+    "sunStrength": 2.3,
+    "sunFrom": { "x": 4, "y": 13, "z": 7 }
+  },
+  "scenery": [
+    {
+      "piece": "sky",
+      "settings": {
+        "top": "#142468", "middle": "#6a4a9a", "bottom": "#ff9a4c", "clouds": "#3a3a86", "cloudiness": 0.45,
+        "sun": "#ffe9b4", "sunSize": 0.9, "sunAcross": -0.64, "sunHeight": 1.5, "stars": true
+      }
+    },
+    { "piece": "temple-river" },
+    { "piece": "sky-lanterns" },
+    { "piece": "water-candles" },
+    {
+      "piece": "long-tail-boat",
+      "places": [{ "x": -4, "z": -3 }, { "x": -20.6, "z": -3.65, "turn": 180, "size": 0.85 }]
+    },
+    {
+      "piece": "market-boat",
+      "places": [
+        { "x": -7.6, "z": -1.05, "turn": 8 },
+        { "x": -5.3, "z": -1.15, "turn": 172 },
+        { "x": 5.2, "z": -1.1, "turn": 5 },
+        { "x": 7.5, "z": -1.2, "turn": 184 },
+        { "x": -12.3, "z": 3.2, "turn": 75 },
+        { "x": 12.3, "z": 3, "turn": 100 }
+      ]
+    },
+    { "piece": "bathing-elephant", "places": [{ "x": 1.95, "z": -1.25 }] },
+    { "piece": "banyan-tree", "places": [{ "x": -13.2, "z": -1.6 }, { "x": 13.2, "z": -1.6, "turn": 160 }] },
+    { "piece": "lantern-rail" },
+    { "piece": "lantern-crowd" }
+  ],
+  "elements": []
+}

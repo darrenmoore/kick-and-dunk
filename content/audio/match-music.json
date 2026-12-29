@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "match-music",
+  "name": "Match music",
+  "when": "All through a match",
+  "group": "Music",
+  "channel": "music",
+  "takes": [
+    {
+      "name": "Funky House",
+      "files": [
+        "music-funky-house"
+      ]
+    },
+    {
+      "name": "Techno Hype",
+      "files": [
+        "music-magpie"
+      ]
+    },
+    {
+      "name": "Funked Up",
+      "files": [
+        "music-funked-up"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

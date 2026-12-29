@@ -1,0 +1,220 @@
+import { el } from '../../../tools/shared/dom.ts';
+import { cfg } from '../../content/config.ts';
+import type { Country } from '../../content/country.ts';
+import { team, teamIds } from '../../content/lookup.ts';
+import type { Quality } from '../../presentation/arena/piece.ts';
+import { createLettering, isCalm, takeLettersOut } from '../../presentation/library/lettering.ts';
+import type { Input } from '../input/input.ts';
+import { openMenu } from '../menus/navigate.ts';
+import '../menus/title.css';
+import { gameAudio } from '../sound.ts';
+import { pictureButton, replay } from './buttons.ts';
+import './campaign.css';
+import { createGlobe } from './globe.ts';
+import { goldRule } from './later.ts';
+import { kindOf } from './match_plan.ts';
+import { openPassport } from './passport.ts';
+import { placeCalled } from './place.ts';
+import { isChampion, nextPlace, openPlaces, type Progress } from './progress.ts';
+import { flagPicture, placePicture } from './stamp.ts';
+
+interface MapOptions {
+  stage: HTMLElement;
+  menu: HTMLElement;
+  input: Input;
+  quality: Quality;
+  mute: boolean;
+  countries: readonly Country[];
+  progress: Progress;
+  /** Won just now for the first time: the way on opens while she looks. */
+  fresh?: string;
+  /** `fresh` was the final: the passport opens first, and the medal lands in it. */
+  crowned?: boolean;
+  /** Where the map opens. Left out, it is the next place, or the last she was at. */
+  chosen?: string;
+  onPlay(country: Country): void;
+  onHome(): void;
+  onFlewTo(id: string): void;
+}
+
+/** Letters this long still fit at the full size. */
+const FULL_SIZE_LETTERS = 9;
+
+/** The world with every place of the tour. One button plays, and left and right go somewhere else. */
+export function createMap({ stage, menu, input, quality, mute, countries, progress, fresh, crowned = false, chosen: wanted, onPlay, onHome, onFlewTo }: MapOptions) {
+  const order = countries.map(({ id }) => id);
+  const sound = (id: string, options?: { strength?: number; step?: number }) => mute || gameAudio().play(id, options);
+  const next = nextPlace(order, progress);
+  const open = openPlaces(order, progress);
+  const countryOf = (id: string) => countries.find((each) => each.id === id);
+  let chosen = countryOf(wanted ?? '') ?? countryOf(next ?? '') ?? countryOf(progress.at ?? '') ?? countries[0];
+  if (!chosen) throw new Error('There is no country in content/tour/ to go to');
+  if (!open.includes(chosen.id)) chosen = countryOf(open.at(-1) ?? '') ?? chosen;
+  /** The place that has only just opened, which stays dark until the plane gets there. */
+  let opening = fresh !== undefined && next !== undefined && next !== fresh ? next : undefined;
+
+  const container = el('div', { className: 'scene shown space' });
+  stage.append(container);
+  const [mine = ''] = teamIds();
+  const globe = createGlobe(container, {
+    countries, quality, color: team(mine).player.shirt, champion: isChampion(countries, progress),
+    at: countryOf(progress.at ?? '') ? progress.at ?? '' : cfg('tour.home'),
+    state: (id) => (progress.stamps.includes(id) ? 'won' : id === next && id !== opening ? 'open' : 'locked'),
+  });
+
+  const name = el('h1', { className: 'where' });
+  const words = el('p', { className: 'gold-words' });
+  const kind = el('p', { className: 'kind' });
+  const stops = new Map(countries.map((country) => {
+    const stop = el('li', {});
+    stop.innerHTML = placePicture(country);
+    stop.style.setProperty('--own', placeCalled(country.flag).color);
+    let was: string | undefined;
+    // A mouse chooses first and plays with the second click. She never clicks something and is taken by surprise.
+    stop.addEventListener('pointerdown', () => { was = chosen?.id; go(country.id); });
+    stop.addEventListener('click', () => { if (was === country.id && open.includes(country.id)) start(); });
+    return [country.id, stop] as const;
+  }));
+  const play = pictureButton('Play', 'play', 'start', () => start());
+  let putPassportAway: (() => void) | undefined;
+  function showPassport(focusAfter: HTMLElement, last?: Country) {
+    closeMenu?.();
+    screen.inert = true;
+    putPassportAway = openPassport(menu, { input, countries, progress, last, sound, onClose() {
+      putPassportAway = undefined;
+      screen.inert = false;
+      closeMenu = listen();
+      focusAfter.focus();
+    } });
+  }
+  const passport = pictureButton('Passport', 'passport', 'corner right', () => showPassport(passport));
+  const back = pictureButton('Home', 'home', 'corner left', () => goHome());
+  back.dataset.back = '';
+  const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, words, el('ol', { className: 'route' }, ...stops.values()), play, kind, passport, back);
+  menu.replaceChildren(screen);
+  // What stands on the world does the same as its stop in the row: the first click goes there, and one on where she is plays.
+  screen.addEventListener('click', ({ target, clientX, clientY }) => {
+    const id = target === screen ? globe.at(clientX, clientY) : undefined;
+    if (id === undefined) return;
+    if (id === chosen?.id) start();
+    else go(id);
+  });
+  screen.addEventListener('pointermove', ({ target, clientX, clientY }) => {
+    screen.classList.toggle('over-place', target === screen && globe.at(clientX, clientY) !== undefined);
+  });
+
+  function showStops() {
+    for (const [id, stop] of stops) {
+      const state = progress.stamps.includes(id) ? 'won' : id === next && id !== opening ? 'open' : 'locked';
+      if (stop.dataset.state === 'locked' && state === 'open') replay(stop, 'opens');
+      stop.dataset.state = state;
+      stop.classList.toggle('chosen', id === chosen?.id);
+      stop.ariaLabel = `${state === 'locked' ? 'Not yet' : countryOf(id)?.name ?? ''}${state === 'won' ? ', won' : ''}`;
+      if (id === chosen?.id) stop.setAttribute('aria-current', 'true');
+      else stop.removeAttribute('aria-current');
+    }
+  }
+
+  function showName(land: boolean) {
+    if (!chosen) return;
+    takeLettersOut(name);
+    const lettering = createLettering([{ text: chosen.name, tone: 'gold' }], { edge: placeCalled(chosen.flag).color });
+    lettering.element.style.fontSize = `${Math.min(1, FULL_SIZE_LETTERS / chosen.name.length)}em`;
+    name.innerHTML = flagPicture(chosen);
+    name.append(lettering.element);
+    name.ariaLabel = chosen.name;
+    if (land && !isCalm()) lettering.land(26);
+    const isCup = chosen.cup === true && progress.stamps.includes(chosen.id);
+    kind.textContent = isCup ? 'World Champions!' : kindOf(chosen);
+    kind.classList.toggle('won', isCup);
+    if (land) replay(kind, 'changes');
+    const { gold } = chosen;
+    words.textContent = gold && goldRule(gold.rule) && progress.stamps.includes(chosen.id) && !progress.gold.includes(chosen.id) ? gold.words : '';
+  }
+
+  function go(id: string) {
+    const country = countryOf(id);
+    if (!country || isLeaving) return;
+    if (!open.includes(id) || id === opening) {
+      // Nothing to play there yet, but it is worth a look.
+      const stop = stops.get(id);
+      if (stop) replay(stop, 'peeked');
+      globe.peek(id);
+      sound('combo', { step: 1 });
+      return;
+    }
+    if (country === chosen) return;
+    chosen = country;
+    showStops();
+    showName(true);
+    sound('menu-move');
+    sound('dodge');
+    globe.choose(id);
+    onFlewTo(id);
+  }
+
+  function sideways(way: 'left' | 'right'): boolean {
+    if (document.activeElement !== play || !chosen) return false;
+    const to = order[order.indexOf(chosen.id) + (way === 'left' ? -1 : 1)];
+    if (to !== undefined) go(to);
+    return true;
+  }
+
+  let isLeaving = false;
+  let closeMenu: (() => void) | undefined;
+  const listen = () => openMenu(screen, { input, back: goHome, sideways });
+  function leave(then: () => void) {
+    if (isLeaving) return;
+    isLeaving = true;
+    closeMenu?.();
+    closeMenu = undefined;
+    then();
+  }
+  function start() {
+    const country = chosen;
+    if (!country) return;
+    leave(() => {
+      sound('crowd-cheer');
+      play.classList.add('pressed');
+      onPlay(country);
+    });
+  }
+  function goHome() { leave(onHome); }
+
+  showStops();
+  showName(false);
+  // First in the document is what the menu chooses first.
+  screen.prepend(play);
+  return {
+    ready: globe.ready,
+    /** Call it as it comes into sight. */
+    begin() {
+      showName(true);
+      const last = crowned ? countryOf(fresh ?? '') : undefined;
+      if (last) showPassport(play, last);
+      else closeMenu = listen();
+      if (!chosen) return;
+      const { id } = chosen;
+      const isNew = opening === id;
+      if (isNew) sound('dodge');
+      globe.choose(id, { onArrive() {
+        if (!isNew || isLeaving) return;
+        opening = undefined;
+        globe.refresh();
+        showStops();
+        sound('big-shot');
+        sound('crowd-wow');
+      } });
+      onFlewTo(id);
+    },
+    dispose() {
+      putPassportAway?.();
+      closeMenu?.();
+      globe.dispose();
+      container.remove();
+      takeLettersOut(screen);
+      screen.remove();
+    },
+  };
+}
+export type TourMap = ReturnType<typeof createMap>;

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "dunk",
+  "name": "Slam dunk",
+  "when": "A player dunks",
+  "group": "Supers",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Slam",
+      "files": [
+        "dunk-slam-1",
+        "dunk-slam-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0.5,
+  "climb": 0,
+  "loop": false,
+  "duck": 0.25,
+  "gap": 0.04,
+  "most": 3,
+  "also": [
+    "shout-dunk"
+  ]
+}

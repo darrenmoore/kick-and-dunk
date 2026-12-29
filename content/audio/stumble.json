@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "stumble",
+  "name": "Oops",
+  "when": "A trick goes wrong",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Slide whistle",
+      "files": [
+        "stumble-slide-whistle"
+      ]
+    },
+    {
+      "name": "Boing",
+      "files": [
+        "stumble-boing"
+      ]
+    },
+    {
+      "name": "Honk",
+      "files": [
+        "stumble-honk"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.3,
+  "most": 1,
+  "also": []
+}

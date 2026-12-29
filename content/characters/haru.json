@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "haru",
+  "name": "Haru",
+  "number": 10,
+  "team": "japan",
+  "role": "player",
+  "hair": {
+    "style": "swoop",
+    "color": "#2b2230"
+  },
+  "skin": "#f2c5a2",
+  "extras": [
+    "snood"
+  ],
+  "body": {
+    "height": 1.4,
+    "build": 0.95,
+    "headSize": 1.04
+  }
+}

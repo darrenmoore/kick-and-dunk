@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "shout-win",
+  "name": "WE WIN!",
+  "when": "Someone shouts on the winning screen",
+  "group": "Shouts",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Our own",
+      "files": [
+        "voice-shout-win-2.wav",
+        "voice-shout-win-3.wav",
+        "voice-shout-win-4.wav"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1.3,
+  "pitch": 2,
+  "vary": 0.75,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.5,
+  "most": 1,
+  "also": []
+}

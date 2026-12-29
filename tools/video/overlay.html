@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/game/menus/menus.css" />
+    <title>What goes over the film</title>
+    <style>
+      html, body { background: transparent !important; }
+      #captions { position: fixed; inset: 0; overflow: hidden; }
+      .caption { position: absolute; left: 96px; bottom: 92px; margin: 0; font: italic 900 86px/1 'Exo 2', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; color: #fff; white-space: nowrap; }
+      .caption::before { content: ''; position: absolute; inset: -20px -54px -24px -400px; transform: skewX(-14deg); background: linear-gradient(100deg, #22104f 40%, #7a35f0 85%, #ff3fb4); box-shadow: 14px 0 0 #ffd23f; }
+      .caption span { position: relative; display: inline-block; margin-right: 0.24em; paint-order: stroke; -webkit-text-stroke: 14px #190a3f; }
+      .caption span:last-child { margin-right: 0; }
+      .caption .hot { color: #ffd23f; }
+      .caption.middle { left: 50%; bottom: 80px; translate: -50% 0; font-size: 76px; }
+      .caption.middle::before { inset: -20px -60px -24px; }
+    </style>
+  </head>
+  <body>
+    <div id="captions"></div>
+    <script type="module" src="./overlay.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+.hype-bar { --neon: #e03cff; width: 32cqw; }
+.hype-bar > * { position: absolute; inset: 0; width: 100%; }
+.hype-bar .body { position: relative; display: block; }
+.hype-bar svg { overflow: visible; }
+.hype-bar text { fill: #fff; font-family: inherit; font-style: inherit; font-weight: inherit; paint-order: stroke; stroke: #170b36; stroke-linejoin: round; }
+
+.hype-bar .halo { fill: none; stroke: var(--neon); stroke-linejoin: round; opacity: 0.22; }
+.hype-bar .plate { fill: rgb(22 10 56 / 92%); stroke: var(--neon); stroke-width: 4.500; stroke-linejoin: round; }
+.hype-bar .core { fill: none; stroke: #ffd9ff; stroke-width: 1.300; stroke-linejoin: round; }
+.hype-bar .streaks { fill: var(--neon); stroke: #fff; stroke-width: 0.700; animation: streak 1.1s infinite alternate ease-in-out; }
+.hype-bar .streaks + .streaks { animation-delay: -0.6s; }
+@keyframes streak { from { transform: scaleX(0.985); } to { transform: scaleX(1.02); } }
+
+.hype-bar .slot { fill: #2c2358; stroke: #4a3d86; stroke-width: 1.200; }
+.hype-bar .lit { stroke: #ff6a1f; stroke-width: 2.600; stroke-linejoin: round; paint-order: stroke; transform-box: fill-box; transform-origin: 50% 100%; }
+/* Only over the lit part, which starts at 96 of 532 and is up to 311 long. */
+.hype-bar .sheen { clip-path: polygon(18% 79%, 20.1% 59%, calc(20.1% + var(--amount) * 58.6%) calc(59% - var(--amount) * 15%), calc(18% + var(--amount) * 58.6%) calc(79% - var(--amount) * 4%)); }
+.hype-bar .sheen i { position: absolute; inset: 0 auto 0 12%; width: 6%; background: #fff; opacity: 0.6; animation: sheen 1.9s infinite linear; }
+@keyframes sheen { from { transform: skewX(-24deg); } 70%, to { transform: translateX(1200%) skewX(-24deg); } }
+
+.hype-bar .bolt { transform-origin: 12% 52%; }
+.hype-bar .bolt .out { fill: var(--neon); stroke: var(--neon); stroke-width: 17; stroke-linejoin: round; }
+.hype-bar .bolt .ink { fill: #170b36; stroke: #170b36; stroke-width: 12; stroke-linejoin: round; }
+.hype-bar .bolt .rim { fill: #ff6a1f; stroke: #ff6a1f; stroke-width: 5; stroke-linejoin: miter; }
+
+/* Little sparks that float up off the lit part, more of them as it fills. They are turned, so up is up and left. */
+.hype-bar .embers i { position: absolute; top: 39%; width: 0.42cqw; height: 0.42cqw; rotate: 45deg; background: #ffe14d; animation: ember 1.3s calc(var(--n) * -0.29s) infinite ease-out; }
+@keyframes ember {
+  from { transform: scale(1.2); opacity: 1; }
+  to { transform: translate(-1.96cqw, -1.96cqw) scale(0) rotate(160deg); opacity: 0.6; }
+}
+
+/* Full: gold all round, with electricity running along the edge: three pictures that melt into each other. */
+.hype-bar .arc { display: none; fill: none; stroke: #fff; stroke-width: 2.600; stroke-dasharray: 70 150; opacity: 0; animation: arc 0.9s calc(var(--n) * 0.3s - 0.9s) infinite linear; }
+.hype-bar .arc .wide { stroke: #ffe14d; stroke-width: 8; opacity: 0.45; }
+@keyframes arc { from, 67%, to { opacity: 0; } 33% { opacity: 1; } }
+.hype-bar.full { --neon: #ffc21f; }
+.hype-bar.full .halo { opacity: 0.32; }
+.hype-bar.full .core { stroke: #fffbe0; }
+.hype-bar.full .arc { display: block; }
+.hype-bar.full .percent { fill: #ffe14d; }
+.hype-bar.full .bolt { animation: ready 1.2s infinite ease-in-out; }
+/* It rocks and never blinks, so that it can sit in the corner of the eye for a while. */
+@keyframes ready { 0%, 60%, to { transform: rotate(0) scale(1.1); } 70% { transform: rotate(-9deg) scale(1.2); } 82% { transform: rotate(8deg) scale(1.2); } }
+
+.hype-bar.calm :is(.streaks, .bolt, .arc) { animation: none; }
+.hype-bar.calm .arc:last-of-type { opacity: 1; }
+.hype-bar.calm :is(.sheen, .embers) { display: none; }

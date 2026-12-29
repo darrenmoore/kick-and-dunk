@@ -1,0 +1,25 @@
+.combo { width: 14.8em; font-size: max(12px, 1.25cqw); transform: rotate(-5deg); transform-origin: 100% 0; }
+.combo .combo-title { display: flex; justify-content: flex-end; align-items: center; gap: 0.42em; margin-right: 0.35em; font-size: 1.9em; }
+.combo .combo-title .lettering:last-child { font-size: 1.75em; z-index: 1; }
+/* Its display would win from the browser's own rule. */
+.combo .combo-title[hidden] { display: none; }
+.combo ol { display: grid; gap: 0.16em; margin: 0.55em 0 0; padding: 0; list-style: none; }
+.combo li {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.3em;
+  padding: 0.34em 0.8em 0.4em 1em;
+  border-right: 0.18em solid var(--hot);
+  background: linear-gradient(90deg, transparent, rgb(29 16 72 / 78%) 28%, rgb(23 11 54 / 94%));
+  color: #fff;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0.09em 0 #0d0822;
+}
+.combo li b { min-width: 2.7em; text-align: right; color: #ffe14d; }
+.combo li:only-child { font-size: 1.2em; }
+
+.graphic.combo[data-side='left'] { right: auto; left: 1.2%; transform-origin: 0 0; }
+.combo[data-side='left'] .combo-title { justify-content: flex-start; }
+.combo[data-side='left'] li { justify-content: space-between; border-right: 0; border-left: 0.18em solid var(--hot); background: linear-gradient(270deg, transparent, rgb(29 16 72 / 78%) 28%, rgb(23 11 54 / 94%)); }

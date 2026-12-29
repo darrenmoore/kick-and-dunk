@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "rocket-kick", "name": "Rocket Kick",
+  "moment": "super-kick", "does": "blast", "hint": "ROCKET KICK!",
+  "points": 0, "countsWhen": "done",
+  "numbers": { "windUp": 0.55, "recovery": 0.35, "reach": 0, "power": 30, "speed": 0 },
+  "clip": "rocket", "contact": 0.55, "trail": true, "slow": 0.5,
+  "scored": "Rocket goal!",
+  "cues": {
+    "start": { "sound": "charge", "effect": "charge-glow", "words": null },
+    "act": { "sound": "rocket-kick", "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

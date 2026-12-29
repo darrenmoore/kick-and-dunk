@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "echo",
+  "name": "Echo",
+  "number": 6,
+  "team": "sunset",
+  "role": "player",
+  "hair": {
+    "style": "long",
+    "color": "#e9ecf5"
+  },
+  "skin": "#54301f",
+  "extras": [
+    "headphones"
+  ],
+  "body": {
+    "height": 1.36,
+    "build": 0.92,
+    "headSize": 1.02
+  }
+}

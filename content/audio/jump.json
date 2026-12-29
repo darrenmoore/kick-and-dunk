@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "jump",
+  "name": "Jump",
+  "when": "A player jumps",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Boing",
+      "files": [
+        "jump-boing-1",
+        "jump-boing-2"
+      ]
+    },
+    {
+      "name": "Whoosh",
+      "files": [
+        "dodge-whoosh-1",
+        "dodge-whoosh-2",
+        "dodge-whoosh-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.5,
+  "pitch": 0,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

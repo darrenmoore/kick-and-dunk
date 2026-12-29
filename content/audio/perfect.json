@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "perfect",
+  "name": "Perfect shot",
+  "when": "She lets go of a shot in the green stripe",
+  "group": "Tricks",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Bells",
+      "files": [
+        "combo-bell"
+      ]
+    },
+    {
+      "name": "Coins",
+      "files": [
+        "combo-coin"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.75,
+  "pitch": 5,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

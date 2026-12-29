@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "menu-back",
+  "name": "Back",
+  "when": "Going back",
+  "group": "Menus",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Blip",
+      "files": [
+        "menu-back-1"
+      ]
+    },
+    {
+      "name": "Click",
+      "files": [
+        "menu-back-2"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.45,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "ace",
+  "name": "Ace",
+  "number": 3,
+  "team": "usa",
+  "role": "player",
+  "hair": {
+    "style": "flat-top",
+    "color": "#2b2230"
+  },
+  "skin": "#7d4a2d",
+  "extras": [
+    "sleeve",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.6,
+    "build": 0.98,
+    "headSize": 0.98
+  }
+}

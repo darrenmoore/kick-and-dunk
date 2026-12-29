@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/style.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Tune the moves · Kick &amp; Dunk</title>
+  </head>
+  <body>
+    <header>
+      <h1><a href="/">Kick &amp; Dunk</a>Moves</h1>
+      <nav id="moves" aria-label="Moves"></nav>
+    </header>
+
+    <main>
+      <div class="view">
+        <div id="stage"><p id="line" role="status" hidden></p></div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <div class="phase" aria-hidden="true"><i id="before"></i><i id="after"></i><b id="marker"></b></div>
+      <div class="buttons" role="group" aria-label="Playing">
+        <button id="again" type="button">Again</button>
+        <button id="mine" type="button" aria-pressed="false">My turn</button>
+        <button id="slow" type="button" aria-pressed="false">Slow</button>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="step" type="button">One step</button>
+        <output id="now"></output>
+      </div>
+    </main>
+
+    <section class="panel" aria-label="Change the move">
+      <div id="controls"></div>
+      <div class="often">
+        <button id="often" class="big" type="button">How often does it work?</button>
+        <output id="many" for="often"></output>
+      </div>
+      <footer>
+        <p id="status" role="status"></p>
+        <div class="actions">
+          <button id="undo" class="big" type="button" hidden>Undo</button>
+          <button id="save" class="big" type="button">Save</button>
+        </div>
+      </footer>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

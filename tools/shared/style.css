@@ -1,0 +1,160 @@
+:root {
+  --ink: #14162a;
+  --slate: #1e2140;
+  --raised: #2e3260;
+  --line: #474d8c;
+  --text: #f4f5ff;
+  --soft: #b9bfec;
+  --yellow: #ffd23f;
+  --cyan: #45dcff;
+  --green: #3ddc84;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--ink);
+  font: 700 16px/1.2 'Trebuchet MS', system-ui, sans-serif;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible, .toggle input:focus-visible + span {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Chunky arcade buttons that press down. */
+.big, .buttons button, .zoom button, .stepper button, #notice button {
+  border: 0;
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  min-height: 44px;
+  background: var(--raised);
+  box-shadow: 0 4px 0 var(--line);
+  transition: transform 80ms, box-shadow 80ms, background 120ms;
+}
+.big:hover, .buttons button:hover, .zoom button:hover, .stepper button:hover { background: #3b4079; }
+.big:active, .buttons button:active, .zoom button:active, .stepper button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+/* The picture, and what lies on top of it */
+#stage { position: absolute; inset: 0; }
+#stage canvas { cursor: grab; touch-action: none; outline-offset: -4px; }
+#stage canvas:active { cursor: grabbing; }
+h1 {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 38px);
+  font-style: italic;
+  font-weight: 900;
+  pointer-events: none;
+  text-shadow: 0 3px 0 rgb(20 22 42 / 60%);
+}
+h1 a { display: block; width: max-content; font-size: 0.55em; color: var(--yellow); pointer-events: auto; text-decoration: none; }
+.buttons {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+}
+.buttons button[aria-pressed='true'] { color: var(--ink); background: var(--yellow); box-shadow: 0 4px 0 #b98d00; }
+#notice {
+  position: absolute;
+  inset: auto 16px 84px;
+  margin: auto;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 3px solid var(--yellow);
+  border-radius: var(--radius);
+  background: var(--slate);
+}
+#notice p { margin: 0; flex: 1; line-height: 1.35; }
+
+/* The panel */
+.panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--slate);
+}
+.panel > * { padding-inline: 18px; }
+.actions { display: flex; gap: 12px; }
+#controls {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+legend, .field { padding: 0; font-size: 14px; color: var(--soft); }
+legend { margin-bottom: 5px; }
+.field { display: grid; gap: 5px; }
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 19px;
+  color: var(--text);
+  background: var(--ink);
+}
+.field input::placeholder { color: #8f96cf; }
+.toggle { position: relative; display: block; }
+.toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.toggle span { display: grid; place-content: center; }
+.chip {
+  min-height: var(--chip, 36px);
+  padding: 0 11px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--raised);
+  transition: background 120ms;
+}
+.toggle:hover .chip { background: #3b4079; }
+.toggle input:checked + .chip { color: var(--on-text, var(--ink)); background: var(--on, var(--yellow)); }
+.segments { flex-wrap: nowrap; }
+.segments .toggle { flex: 1; }
+input[type='range'] { width: 100%; height: 26px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
+/* A label, a control and what it is now. From rows.ts. */
+.rows { display: grid; gap: 4px; padding: 2px 12px 12px; }
+.row { display: grid; grid-template-columns: 116px minmax(0, 1fr) 54px; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; color: var(--soft); }
+.row output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+
+footer { padding-block: 10px 16px; border-top: 2px solid var(--raised); }
+#status { margin: 0 0 8px; min-height: 1.2em; font-size: 15px; color: var(--soft); }
+#status.problem { color: #ff9a9a; }
+#save { flex: 1; min-height: 54px; font-size: 22px; color: var(--ink); background: var(--yellow); box-shadow: 0 4px 0 #b98d00; }
+#save:hover { background: #ffe07a; }
+#save[aria-disabled='true'] { cursor: default; color: var(--soft); background: var(--raised); box-shadow: 0 4px 0 var(--line); transform: none; }
+#save.done { color: #06351c; background: var(--green); box-shadow: 0 4px 0 #1d8f50; }
+#save.just-saved { animation: pop 300ms ease-out; }
+
+@keyframes pop {
+  50% { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

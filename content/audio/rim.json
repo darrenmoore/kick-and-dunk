@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "rim",
+  "name": "Rim or post",
+  "when": "The ball clangs off the hoop or goal post",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Big clang",
+      "files": [
+        "rim-clang-1",
+        "rim-clang-2"
+      ]
+    },
+    {
+      "name": "Real hoop",
+      "files": [
+        "rim-real"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.8,
+  "pitch": 0,
+  "vary": 0.75,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.1,
+  "most": 3,
+  "also": []
+}

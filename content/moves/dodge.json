@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "dodge", "name": "Dodge",
+  "moment": "round-them", "does": "round", "hint": "Dodge!",
+  "points": 100, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 0.65, "reach": 2.4, "power": 0, "speed": 8 },
+  "clip": "dodge", "contact": 0, "trail": true, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": "dodge", "effect": null, "words": null },
+    "act": { "sound": null, "effect": null, "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

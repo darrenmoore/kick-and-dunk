@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "firework",
+  "name": "Firework",
+  "when": "Each firework after a score",
+  "group": "Scoring",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Whistle and pop",
+      "files": [
+        "firework-pop-1",
+        "firework-pop-2",
+        "firework-pop-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.42,
+  "pitch": 0,
+  "vary": 2,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.15,
+  "most": 4,
+  "also": []
+}

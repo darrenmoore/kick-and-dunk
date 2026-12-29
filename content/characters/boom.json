@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "boom",
+  "name": "Boom",
+  "number": 8,
+  "team": "thailand",
+  "role": "player",
+  "hair": {
+    "style": "mohawk",
+    "color": "#f3b62e"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "stripe-paint",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.28,
+    "build": 1.28,
+    "headSize": 1.05
+  }
+}

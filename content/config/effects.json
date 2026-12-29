@@ -1,0 +1,217 @@
+{
+  "goalConfetti": {
+    "seconds": 3.4,
+    "pieces": 260,
+    "piecesOnLow": 110,
+    "size": 0.21,
+    "upSpeed": 11,
+    "spread": 5,
+    "fall": 1.5
+  },
+  "kickBurst": {
+    "seconds": 0.38,
+    "size": 1.5,
+    "sparks": 12,
+    "sparkSpeed": 5
+  },
+  "bigWords": {
+    "seconds": 1.55,
+    "smallSeconds": 1.1,
+    "sparks": 26
+  },
+  "scoreBurst": {
+    "seconds": 1.1,
+    "sparks": 110,
+    "sparkSpeed": 17,
+    "sparkSize": 0.28,
+    "glowSize": 14
+  },
+  "firework": {
+    "seconds": 1.9,
+    "riseSeconds": 0.35,
+    "sparks": 110,
+    "size": 4,
+    "sparkSize": 0.24,
+    "fall": 1.6
+  },
+  "lightBeams": {
+    "seconds": 3.2,
+    "beams": 7,
+    "length": 6.5,
+    "width": 2.4,
+    "across": 16,
+    "sweepDegrees": 22,
+    "brightness": 1
+  },
+  "sparkHit": {
+    "seconds": 0.35,
+    "sparks": 16,
+    "sparkSpeed": 9,
+    "sparkSize": 0.3
+  },
+  "trail": {
+    "fromSpeed": 9,
+    "fullSpeed": 17,
+    "seconds": 0.32,
+    "width": 0.42,
+    "brightness": 1
+  },
+  "burning": { "seconds": 0.42, "width": 0.65, "brightness": 1, "color": "#ff5a14", "core": "#ffd23f", "sparkEverySeconds": 0.05 },
+  "wild": { "puffEverySeconds": 0.045, "strength": 0.55, "color": "#cfc8dc", "jelly": { "size": 0.28, "times": 9 } },
+  "sprint": {
+    "trail": { "seconds": 0.36, "width": 0.75, "brightness": 0.85 },
+    "lines": { "seconds": 0.42, "width": 0.13, "brightness": 0.95 },
+    "trailUp": 0.55,
+    "underGhosts": 0.4,
+    "calm": 0.4,
+    "low": 0.6,
+    "dustEverySeconds": 0.2,
+    "dustStrength": 0.1,
+    "loudness": 0.12,
+    "quietSeconds": 1.2
+  },
+  "moves": {
+    "rocket-kick": {
+      "clips": ["rocket"], "floats": 0.5, "act": ["kick-burst", "rocket-blast"], "ground": ["floor-rings"], "mark": "scorch", "ball": "comet", "lines": 3, "stop": 0.09, "shake": 1
+    },
+    "mega-dunk": {
+      "clips": ["megaDunk"], "act": ["hoop-slam"], "land": ["dust-ring", "ground-crack"], "lines": 3, "ghosts": true, "stop": 0.09, "shake": 1
+    },
+    "slam-dunk": { "clips": ["slamOne", "slamTwo", "slamSpin"], "act": ["hoop-slam"], "strength": 0.3, "land": ["dust-puff"], "stop": 0.04, "shake": 0.45 },
+    "jump-shot": { "clips": ["jumpShot", "fadeaway"], "land": ["dust-puff"], "strength": 0.4 },
+    "header": { "clips": ["header", "headerDive"], "act": ["kick-burst", "spark-hit"], "stop": 0.03 },
+    "bicycle-kick": { "clips": ["bicycle"], "act": ["kick-burst", "spark-hit"], "ground": ["star-ring"], "stop": 0.05, "shake": 0.4 },
+    "rainbow-flick": { "clips": ["rainbow"], "ball": "rainbow" },
+    "dodge": { "clips": ["dodge", "dodgeLeap"], "ghosts": true, "mark": "skid" },
+    "wall-run": { "clips": ["dash"], "ring": true, "ghosts": true, "mark": "skid", "lines": 2 },
+    "sliding-tackle": { "clips": ["tackle"], "mark": "skid", "lines": 2 }
+  },
+  "ghosts": { "everySeconds": 0.055, "seconds": 0.34, "brightness": 0.62 },
+  "crescent": { "seconds": 0.2, "width": 0.3, "brightness": 0.95 },
+  "comet": { "seconds": 0.62, "width": 1.15, "brightness": 1, "color": "#ff5208", "hot": "#ffb42e", "core": "#ffc01f", "sparkEverySeconds": 0.025 },
+  "rainbowTrail": { "seconds": 0.75, "width": 0.62, "brightness": 0.95, "colors": ["#ff3b5c", "#ff9a1f", "#ffe23d", "#39e06b", "#2fb4ff", "#a25bff"] },
+  "stopped": { "speed": 0.05, "intoSeconds": 0.07, "backSeconds": 0.22 },
+  "superGold": "#ffc531",
+  "exclaim": { "seconds": 0.95, "size": 0.62, "within": 7, "most": 4, "shocked": 4 },
+  "chargeGlow": { "seconds": 1.2, "size": 2.3, "wisps": 26 },
+  "rocketBlast": { "seconds": 0.55, "size": 1.35, "sparks": 70, "sparkSpeed": 15, "sparkSize": 0.22 },
+  "hoopSlam": { "seconds": 0.6, "size": 3.6, "sparks": 90, "sparkSpeed": 11, "sparkSize": 0.2 },
+  "scorch": { "seconds": 2.6, "length": 5, "width": 0.62, "coolSeconds": 0.8 },
+  "groundCrack": { "seconds": 2.4, "size": 1.9 },
+  "hitsFrom": 0.3,
+  "partyColors": ["#ffd23f", "#ff4fc0", "#4fe3ff", "#7dff6a"],
+  "shake": {
+    "metres": 0.26,
+    "seconds": 0.75,
+    "wobbles": 5
+  },
+  "slowMotion": {
+    "speed": 0.3,
+    "seconds": 0.5,
+    "backSeconds": 0.25
+  },
+  "show": {
+    "streakSeconds": 25,
+    "mostStreak": 4,
+    "morePerStreak": 2,
+    "fireworkEvery": 0.28,
+    "fireworksFrom": 0.4,
+    "fountainEvery": 0.09,
+    "theirStrength": 0.2,
+    "theirMoves": 0.6,
+    "calmConfetti": 0.25,
+    "goal": {
+      "strength": 1,
+      "fireworks": 8,
+      "cannons": 4,
+      "fountains": 9,
+      "beams": true,
+      "rain": true,
+      "gold": false
+    },
+    "hoop": {
+      "strength": 0.6,
+      "fireworks": 4,
+      "cannons": 2,
+      "fountains": 3,
+      "beams": false,
+      "rain": false,
+      "gold": false
+    },
+    "longHoop": {
+      "strength": 1,
+      "fireworks": 11,
+      "cannons": 4,
+      "fountains": 11,
+      "beams": true,
+      "rain": true,
+      "gold": true
+    }
+  },
+  "confettiRain": {
+    "seconds": 4,
+    "pieces": 620,
+    "piecesOnLow": 200,
+    "size": 0.27,
+    "across": 19,
+    "deep": 11,
+    "from": 7,
+    "fall": 3.8
+  },
+  "floorRings": {
+    "seconds": 1.2,
+    "size": 10.5
+  },
+  "hoopRings": {
+    "seconds": 1.4,
+    "size": 1.5,
+    "drop": 2.5,
+    "sparks": 120,
+    "sparkSpeed": 11,
+    "sparkSize": 0.2,
+    "glowSize": 5
+  },
+  "fountain": {
+    "seconds": 1.4,
+    "sparks": 80,
+    "sparkSpeed": 15,
+    "sparkSize": 0.17
+  },
+  "dustPuff": {
+    "seconds": 0.45,
+    "puffs": 9,
+    "speed": 5,
+    "size": 0.6,
+    "cover": 0.55
+  },
+  "rain": {
+    "seconds": 6.8,
+    "drops": 420,
+    "dropsOnLow": 170,
+    "across": 13,
+    "deep": 11,
+    "high": 6.5,
+    "speed": 10,
+    "length": 0.5,
+    "width": 0.011,
+    "cover": 0.4
+  },
+  "rainbow": { "seconds": 60, "size": 7.6, "brightness": 0.5 },
+  "rainCloud": {
+    "seconds": 3,
+    "size": 0.72,
+    "hangs": 1.28,
+    "drops": 80,
+    "speed": 3.6,
+    "length": 0.11,
+    "width": 0.016,
+    "cover": 0.85
+  },
+  "keepUp": {
+    "slowerThanMs": 21,
+    "watchSeconds": 2.5,
+    "step": 0.85,
+    "least": 0.6,
+    "mustHelp": 0.93
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "watch": { "rememberSeconds": 1, "againSeconds": 1.2, "rowSeconds": 20, "proveSeconds": 0.25, "flightSeconds": 0.7, "clear": 1.25 },
+  "moments": {
+    "past": { "near": 1.9, "overSeconds": 0.55, "atLeast": 1.7, "front": 0.35, "behind": 0.25 },
+    "missed": { "near": 2.4, "overSeconds": 0.4 },
+    "weaving": { "withinSeconds": 5, "apartSeconds": 0.8, "atLeast": 0.25 },
+    "turn": { "near": 2.7, "overSeconds": 0.3, "degrees": 65, "fast": 0.75, "behind": 0.1 },
+    "nicked": { "near": 1.8, "coming": 1.5 },
+    "through": { "near": 1.7, "high": 1.5, "fast": 7 }
+  },
+  "often": { "past": 1, "missed": 1.2, "weaving": 1.4, "turn": 0.8, "nicked": 0.7, "through": 1 },
+  "show": {
+    "small": { "from": 0.36, "chance": 0.55, "betterBy": 0.7, "restSeconds": 7 },
+    "good": { "from": 0.58, "chance": 0.7, "restSeconds": 25, "notBeforeSeconds": 0 },
+    "great": { "from": 0.72, "chance": 0.5, "restSeconds": 70, "notBeforeSeconds": 20 },
+    "clearlyBetter": { "by": 0.2, "afterSeconds": 1 },
+    "row": { "greatFrom": 3, "greatRestSeconds": 30, "restSeconds": 12, "apartSeconds": 0.5 },
+    "others": { "from": 0, "chance": 0, "betterBy": 0.3, "restSeconds": 25 },
+    "plainNearGoal": 4.5
+  },
+  "level": {
+    "calm": 0.08,
+    "ball": 0.62,
+    "theirBall": 0.08,
+    "near": { "from": 8, "to": 3.5 },
+    "late": 0.2,
+    "lateFrom": 30,
+    "even": 0.04,
+    "riseSeconds": 0.5,
+    "sinkSeconds": 2,
+    "others": 0.25,
+    "theirScore": 0.05,
+    "up": { "closeCall": 0.2, "row": 0.5, "shot": 0.06, "trick": 0.06, "tackle": 0.06, "save": 0.15, "ownSave": 0.05, "nearMiss": 0.2, "combo": 0.07, "comboMost": 4, "hypeFull": 0.35, "super": 0.6 }
+  },
+  "hush": { "from": 0.45, "charge": 0.4, "chargeTo": 0.5, "near": 8, "room": 1.9, "leastSeconds": 0.22, "restSeconds": 45, "inSeconds": 0.18, "outSeconds": 0.12, "crowdLeft": 0.04, "musicLeft": 0.12, "after": 0.25 },
+  "feel": {
+    "followSeconds": 0.5,
+    "music": 0.5,
+    "crowd": {
+      "murmur": { "calm": 0.7, "wild": 1.5 },
+      "claps": { "loud": 1, "from": 0.45, "full": 0.8 },
+      "rumble": { "loud": 1, "from": 0.6, "full": 1 }
+    }
+  },
+  "sounds": { "turn": "shoe-squeak", "nicked": "yoink" },
+  "moreColors": ["#ffd23f", "#4dff6a", "#ff4fc0"],
+  "words": {
+    "any": ["SMOOTH!", "WOW!", "SLICK!", "WHOOSH!"],
+    "past": ["TOO QUICK!", "SEE YA!", "BYE BYE!", "ZOOM!"],
+    "missed": ["TOO QUICK!", "MISSED ME!", "NOT TODAY!", "SO CLOSE!"],
+    "weaving": ["ZIG ZAG!", "WIGGLE!", "SO SMOOTH!", "DIZZY YET?"],
+    "turn": ["WHAT A TURN!", "SWERVE!", "THIS WAY!"],
+    "nicked": ["YOINK!", "MINE!", "FIRST!"],
+    "through": ["RIGHT THROUGH!", "SNEAKY!", "THREADED!"]
+  },
+  "behind": 1.4,
+  "word": { "seconds": 1.2, "width": 3.6, "up": 0.65, "rises": 0.3, "beside": 0.75, "followSeconds": 0.55, "fence": 2 },
+  "skid": { "drawSeconds": 0.5, "seconds": 2.6, "coolSeconds": 1.1, "step": 0.09, "width": 0.34, "apart": 0.34 },
+  "wind": { "blowSeconds": 0.7, "trail": { "seconds": 0.36, "width": 0.27, "brightness": 0.95 } },
+  "sparkSeconds": 0.8,
+  "sparkEverySeconds": 0.09,
+  "slow": { "speed": 0.45, "seconds": 0.32, "backSeconds": 0.2 },
+  "skyPicture": { "chance": 0.4, "atMostEvery": 2, "pictures": ["star", "heart", "crown", "ball"], "after": 0.7, "x": 0.56, "y": 0.57, "away": 9, "size": 0.33 },
+  "ball": { "trailWider": 0.6, "trailLonger": 0.5 },
+  "effects": {
+    "poof": { "seconds": 0.75, "puffs": 16, "size": 0.3, "speed": 8 },
+    "dustRing": { "seconds": 0.65, "puffs": 16, "size": 0.25, "speed": 9 },
+    "whirl": { "seconds": 0.85, "puffsInArm": 4, "size": 0.36, "speed": 5.5, "spin": 9 },
+    "stars": { "seconds": 0.85, "stars": 10, "size": 0.22, "speed": 5.5 },
+    "swoosh": { "seconds": 0.75, "size": 1.5 },
+    "starRing": { "seconds": 0.7, "size": 2.6 },
+    "shoeSparks": { "seconds": 0.45, "sparks": 14, "size": 0.2, "speed": 7 }
+  },
+  "tuning": [
+    {
+      "title": "Excitement: how often",
+      "sliders": [
+        { "setting": "show.small.chance", "label": "Small ones: how many", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "show.small.restSeconds", "label": "Small ones: seconds between", "min": 2, "max": 30, "step": 1 },
+        { "setting": "show.small.from", "label": "Small ones: how close", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "show.good.chance", "label": "Good ones: how many", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "show.good.restSeconds", "label": "Good ones: seconds between", "min": 5, "max": 90, "step": 1 },
+        { "setting": "show.good.from", "label": "Good ones: how close", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "show.great.chance", "label": "Great ones: how many", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "show.great.restSeconds", "label": "Great ones: seconds between", "min": 10, "max": 200, "step": 5 },
+        { "setting": "show.great.from", "label": "Great ones: how close", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "show.row.greatFrom", "label": "In a row: which one is great", "min": 2, "max": 6, "step": 1 },
+        { "setting": "show.row.greatRestSeconds", "label": "In a row: seconds between great ones", "min": 5, "max": 200, "step": 5 },
+        { "setting": "show.row.restSeconds", "label": "In a row: seconds of rest after it", "min": 0, "max": 60, "step": 1 },
+        { "setting": "show.others.betterBy", "label": "Other team: how many", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "show.plainNearGoal", "label": "Nothing bright this near the goal", "min": 0, "max": 10, "step": 0.5 }
+      ]
+    },
+    {
+      "title": "Excitement: what counts",
+      "sliders": [
+        { "setting": "moments.past.near", "label": "Past somebody: how near", "min": 0.8, "max": 3, "step": 0.1 },
+        { "setting": "moments.missed.near", "label": "Missed me: how near", "min": 0.8, "max": 4, "step": 0.1 },
+        { "setting": "moments.turn.near", "label": "Sharp turn: how near", "min": 0.8, "max": 4, "step": 0.1 },
+        { "setting": "moments.turn.degrees", "label": "Sharp turn: how sharp", "min": 30, "max": 150, "step": 5 },
+        { "setting": "moments.weaving.withinSeconds", "label": "In a row: seconds until the next", "min": 2, "max": 10, "step": 0.5 },
+        { "setting": "watch.proveSeconds", "label": "Seconds until it has worked", "min": 0, "max": 0.6, "step": 0.05 },
+        { "setting": "watch.clear", "label": "Has worked: how far she got away", "min": 0, "max": 2.5, "step": 0.1 },
+        { "setting": "moments.through.near", "label": "Through the middle: how near", "min": 0.8, "max": 3, "step": 0.1 }
+      ]
+    },
+    {
+      "title": "Excitement: how it looks",
+      "sliders": [
+        { "setting": "effects.poof.size", "label": "Poof: size", "min": 0.1, "max": 0.7, "step": 0.02 },
+        { "setting": "effects.dustRing.size", "label": "Dust ring: size", "min": 0.1, "max": 0.7, "step": 0.02 },
+        { "setting": "effects.whirl.size", "label": "Dust whirl: size", "min": 0.1, "max": 0.7, "step": 0.02 },
+        { "setting": "effects.stars.size", "label": "Stars: size", "min": 0.1, "max": 0.6, "step": 0.02 },
+        { "setting": "effects.swoosh.size", "label": "Swoosh: size", "min": 0.5, "max": 3, "step": 0.1 },
+        { "setting": "effects.starRing.size", "label": "Star ring: size", "min": 1, "max": 5, "step": 0.1 },
+        { "setting": "skid.seconds", "label": "Skid marks: seconds", "min": 0, "max": 8, "step": 0.2 },
+        { "setting": "wind.trail.width", "label": "Wind: how wide", "min": 0.05, "max": 0.5, "step": 0.01 },
+        { "setting": "word.width", "label": "Word: size", "min": 1, "max": 5, "step": 0.1 },
+        { "setting": "word.seconds", "label": "Word: seconds", "min": 0.4, "max": 3, "step": 0.1 },
+        { "setting": "slow.speed", "label": "Tiny slow-down: speed", "min": 0.2, "max": 1, "step": 0.05 },
+        { "setting": "slow.seconds", "label": "Tiny slow-down: seconds", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "skyPicture.chance", "label": "Picture in the sky after a goal", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "ball.trailWider", "label": "Wider ball trail", "min": 0, "max": 2, "step": 0.1 }
+      ]
+    },
+    {
+      "title": "Excitement: the crowd and the music",
+      "sliders": [
+        { "setting": "level.up.closeCall", "label": "Goes up with a close call", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "level.up.combo", "label": "Goes up with each move in a combo", "min": 0, "max": 0.3, "step": 0.01 },
+        { "setting": "level.ball", "label": "Goes up with the ball near the goal", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "level.riseSeconds", "label": "Seconds to go up", "min": 0.3, "max": 6, "step": 0.1 },
+        { "setting": "level.sinkSeconds", "label": "Seconds to go down", "min": 0.5, "max": 15, "step": 0.5 },
+        { "setting": "level.late", "label": "More near the end", "min": 0, "max": 0.6, "step": 0.05 },
+        { "setting": "feel.music", "label": "How much the music follows", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "feel.crowd.murmur.wild", "label": "Crowd: talking", "min": 0, "max": 3, "step": 0.1 },
+        { "setting": "feel.crowd.claps.loud", "label": "Crowd: clapping", "min": 0, "max": 2, "step": 0.1 },
+        { "setting": "feel.crowd.claps.from", "label": "Crowd: starts to clap at", "min": 0, "max": 0.75, "step": 0.05 },
+        { "setting": "feel.crowd.rumble.loud", "label": "Crowd: rumbling", "min": 0, "max": 2, "step": 0.1 },
+        { "setting": "hush.from", "label": "Hush: how excited first", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "hush.charge", "label": "Hush: how long she holds", "min": 0.1, "max": 1, "step": 0.05 },
+        { "setting": "hush.restSeconds", "label": "Hush: seconds between", "min": 5, "max": 120, "step": 5 },
+        { "setting": "hush.crowdLeft", "label": "Hush: crowd left", "min": 0, "max": 1, "step": 0.02 },
+        { "setting": "hush.musicLeft", "label": "Hush: music left", "min": 0, "max": 1, "step": 0.02 }
+      ]
+    }
+  ]
+}

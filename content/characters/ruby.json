@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "ruby",
+  "name": "Ruby",
+  "number": 4,
+  "team": "red",
+  "role": "player",
+  "hair": {
+    "style": "pigtails",
+    "color": "#e2284f"
+  },
+  "skin": "#f7d3b5",
+  "extras": [
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.28,
+    "build": 0.95,
+    "headSize": 1.08
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "sliding-tackle", "name": "Sliding Tackle",
+  "moment": "running-after", "does": "slide", "hint": "Slide tackle!",
+  "points": 100, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 0.5, "reach": 3.8, "power": 6.5, "speed": 0 },
+  "clip": "tackle", "contact": 0, "trail": false, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": "dodge", "effect": "dust-puff", "words": null },
+    "act": { "sound": null, "effect": null, "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

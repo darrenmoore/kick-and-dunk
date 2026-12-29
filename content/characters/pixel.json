@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "pixel",
+  "name": "Pixel",
+  "number": 4,
+  "team": "sunset",
+  "role": "player",
+  "hair": {
+    "style": "two-buns",
+    "color": "#22b573"
+  },
+  "skin": "#e8b088",
+  "extras": [
+    "glasses",
+    "wristbands"
+  ],
+  "body": {
+    "height": 1.24,
+    "build": 0.92,
+    "headSize": 1.12
+  }
+}

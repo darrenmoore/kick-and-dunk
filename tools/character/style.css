@@ -1,0 +1,173 @@
+body {
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(384px, 33vw, 480px);
+}
+
+/* Players along the top */
+.players {
+  grid-column: 1 / -1;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--slate);
+}
+#cards {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  margin: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.card {
+  --team: var(--raised);
+  position: relative;
+  flex: 0 0 auto;
+  width: 90px;
+  height: 90px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: linear-gradient(color-mix(in srgb, var(--team) 55%, #fff), var(--team));
+}
+.card:hover { border-color: var(--soft); }
+.card[aria-current='true'] { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card img:not([src]) { visibility: hidden; }
+.card b {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  min-width: 26px;
+  padding: 3px 5px;
+  border-radius: 8px;
+  color: var(--on-team);
+  background: var(--team);
+}
+.card span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  background: rgb(20 22 42 / 82%);
+}
+.card.unsaved::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.card.new { border: 3px dashed var(--cyan); background: transparent; }
+.card.new i { font: 900 44px/1 system-ui; color: var(--cyan); display: block; margin-top: -18px; }
+
+/* The player */
+main {
+  position: relative;
+  min-width: 0;
+  background: radial-gradient(circle at 50% 62%, #ff9a5a 0, #d2559b 28%, #6a3aa8 58%, #2a2160 100%);
+}
+#game-view { position: absolute; top: 16px; right: 16px; width: 122px; color: var(--ink); background: var(--cyan); box-shadow: 0 4px 0 #1591b4; }
+#game-view:hover { background: #7ce7ff; }
+.zoom { position: absolute; right: 16px; top: 50%; display: grid; gap: 12px; }
+.zoom button { width: 48px; height: 48px; padding: 0; font-size: 26px; }
+/* As big as the match will be: the picture fills the window, with the players still on top. */
+.game .panel, .game .zoom, .game #surprise { display: none; }
+.game main { position: static; }
+.game #stage { position: fixed; }
+.game .players { background: none; }
+.game h1 { display: none; }
+.game #game-view { top: 124px; }
+
+#surprise {
+  --dice-dots: #d92f86;
+  position: absolute;
+  top: 16px;
+  right: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  background: #d92f86;
+  box-shadow: 0 4px 0 #8c1853;
+}
+#surprise:hover { background: #ea4a9b; }
+#surprise svg { width: 24px; }
+.pair { display: flex; gap: 14px; }
+.pair > * { flex: 1; min-width: 0; }
+.pair > .number { flex: 0 0 auto; }
+.stepper { display: flex; gap: 6px; }
+.stepper input { width: 54px; padding: 0; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.stepper button { width: 40px; min-height: 40px; height: 40px; padding: 0; font-size: 20px; }
+
+.swatches { flex-wrap: nowrap; padding: 0 4px 4px; }
+.swatches .toggle { flex: 0 1 var(--swatch, 36px); min-width: 0; }
+/* Straight under the hair styles it plainly belongs to them, so its title is only for screen readers. */
+.hair + .swatches legend { position: absolute; clip-path: inset(50%); }
+.swatch {
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 3px solid var(--slate);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--line);
+}
+.toggle:hover .swatch { box-shadow: 0 0 0 2px var(--text); }
+.toggle input:checked + .swatch, .custom.on .swatch { box-shadow: 0 0 0 4px var(--yellow); }
+.custom .swatch {
+  font-size: 20px;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000;
+  background: conic-gradient(#ff4d4d, #ffd23f, #3ddc84, #45dcff, #5b6bff, #ff5fae, #ff4d4d);
+}
+
+.sliders { display: grid; gap: 2px; }
+.slider { display: grid; grid-template-columns: 58px 40px 1fr 46px; align-items: center; gap: 8px; height: 30px; }
+.slider small { font-size: 13px; color: var(--soft); }
+.slider small:nth-of-type(1) { text-align: right; }
+/* Laptops and small tablets. */
+@media (max-height: 799px) {
+  :root { --chip: 32px; --swatch: 32px; }
+  .card { height: 80px; }
+  .field input { height: 40px; }
+  #controls { gap: 6px; padding-block: 8px; }
+  .slider { height: 26px; }
+  footer { padding-block: 6px 12px; }
+  #status { margin-bottom: 5px; }
+  #save { min-height: 48px; }
+}
+/* A small laptop with the browser's own bars showing. */
+@media (max-height: 699px) {
+  :root { --chip: 28px; --swatch: 28px; }
+  .card { height: 64px; }
+  .field input { height: 34px; }
+  #controls { gap: 4px; padding-block: 5px; }
+  .slider { height: 22px; }
+  #save { min-height: 42px; }
+}
+@media (min-height: 1000px) {
+  :root { --chip: 44px; --swatch: 42px; }
+  .chip { padding-inline: 15px; font-size: 17px; }
+  .field input { height: 50px; }
+  .slider { height: 38px; }
+}
+@media (max-width: 1100px) {
+  #clips { gap: 7px; padding-inline: 8px; }
+  #clips button { padding-inline: 10px; font-size: 14px; }
+}
