@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-rocket-kick",
+  "name": "Rocket Kick",
+  "when": "The super shot goes in",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-rocket-kick-1",
+        "say-rocket-kick-2",
+        "say-rocket-kick-3",
+        "say-rocket-kick-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 1.1,
+  "also": []
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-win",
+  "name": "We win",
+  "when": "Our team has won",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-win-1",
+        "say-win-2",
+        "say-win-3",
+        "say-win-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 0.8,
+  "also": []
+}

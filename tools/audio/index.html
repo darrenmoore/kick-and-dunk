@@ -11,11 +11,16 @@
   <body>
     <header>
       <h1><a href="/">Kick &amp; Dunk</a>Pick the sounds</h1>
+      <nav id="tabs" aria-label="What to change">
+        <a href="#sounds">Sounds</a>
+        <a href="#music">Music</a>
+      </nav>
       <div id="mixer" role="group" aria-label="How loud, on this computer"></div>
     </header>
 
     <main>
-      <div id="sounds"></div>
+      <div id="sound-list" class="list"></div>
+      <div id="track-list" class="list" hidden></div>
       <div id="notice" role="status" hidden></div>
       <div class="buttons" role="group" aria-label="Hear it all together">
         <div id="moments"></div>

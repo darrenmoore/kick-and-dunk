@@ -5,7 +5,27 @@
   "hurrySpeed": 1.08,
   "hurryFromSeconds": 30,
   "fadeSeconds": 0.5,
-  "groups": ["Ball", "Tricks", "Supers", "Scoring", "Shouts", "Match", "Crowd", "Menus", "Music"],
+  "stadium": {
+    "goal": "say-goal",
+    "moves": { "slam-dunk": "say-slam-dunk", "mega-dunk": "say-mega-dunk", "rocket-kick": "say-rocket-kick" },
+    "quietSeconds": 3
+  },
+  "groups": ["Ball", "Tricks", "Supers", "Scoring", "Shouts", "Stadium", "Match", "Crowd", "Menus", "Music"],
+  "tracks": [
+    { "file": "music-funky-house", "name": "Funky House" },
+    { "file": "music-magpie", "name": "Techno Hype" },
+    { "file": "music-funked-up", "name": "Funked Up" },
+    { "file": "music-raspberry-jam", "name": "Raspberry Jam" },
+    { "file": "music-rhythm-garden", "name": "Rhythm Garden" },
+    { "file": "music-disco-boogie", "name": "Disco Boogie" },
+    { "file": "music-jetstream-joyride", "name": "Jetstream Joyride" },
+    { "file": "music-fever-stadium", "name": "Fever Stadium" },
+    { "file": "music-empacotatron", "name": "Empacotatron" },
+    { "file": "music-neon-flames", "name": "Neon Flames" },
+    { "file": "music-sporty", "name": "Sporty" },
+    { "file": "music-funky-menu", "name": "Funky Menu" },
+    { "file": "music-wacky-workings", "name": "Wacky Workings" }
+  ],
   "limits": {
     "nameLength": 24,
     "whenLength": 80,
@@ -14,6 +34,7 @@
     "vary": { "min": 0, "max": 4, "step": 0.25 },
     "climb": { "min": 0, "max": 4, "step": 1 },
     "duck": { "min": 0, "max": 5, "step": 0.25 },
+    "wait": { "min": 0, "max": 3, "step": 0.05 },
     "gap": { "min": 0, "max": 5, "step": 0.01 },
     "most": { "min": 1, "max": 8, "step": 1 }
   }

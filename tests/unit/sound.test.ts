@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { cfg } from '../../src/content/config.ts';
 import { parseSound, soundUrl } from '../../src/content/sound.ts';
 import { savedSounds } from '../../src/content/sound_files.ts';
 import { pickFile, playbackRate } from '../../src/presentation/audio/variation.ts';
@@ -20,6 +21,13 @@ describe('sound files', () => {
   it('only use recordings that are in assets/audio, apart from the family\'s voices', () => {
     const files = saved.flatMap(({ takes }) => takes.flatMap((take) => take.files));
     expect(files.filter((file) => !file.startsWith('voice-') && !existsSync(`assets${soundUrl(file)}`))).toEqual([]);
+  });
+
+  it('have every track in the list of tracks, or the tool could not show it', () => {
+    const listed = cfg('audio.tracks').map(({ file }) => file).sort();
+    expect(listed).toEqual(readdirSync('assets/audio').filter((file) => file.startsWith('music-')).map((file) => file.replace('.ogg', '')).sort());
+    const played = saved.filter(({ channel, loop }) => channel === 'music' && loop).flatMap(({ takes }) => takes.flatMap(({ files }) => files));
+    expect(played.filter((file) => !listed.includes(file))).toEqual([]);
   });
 
   it('only bring along sounds that exist', () => {

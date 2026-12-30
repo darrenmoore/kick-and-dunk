@@ -1,0 +1,300 @@
+{
+  "versions": 4,
+  "order": ["title", "kick-off", "goal", "slam-dunk", "mega-dunk", "rocket-kick", "super-ready", "half-time", "golden-goal", "win"],
+  "lines": {
+    "most": 3,
+    "length": 60
+  },
+  "limits": {
+    "nameLength": 24,
+    "whenLength": 80,
+    "pitch": { "min": -14, "max": 14, "step": 0.5 },
+    "speed": { "min": 0.5, "max": 2, "step": 0.05 },
+    "clear": { "min": 0, "max": 1, "step": 0.05 },
+    "grit": { "min": 0, "max": 1, "step": 0.05 },
+    "echo": { "min": 0, "max": 1, "step": 0.05 },
+    "tail": { "min": 0.2, "max": 2.5, "step": 0.1 },
+    "boom": { "min": 0, "max": 1, "step": 0.05 },
+    "rise": { "min": -6, "max": 6, "step": 0.5 },
+    "repeats": { "min": 0, "max": 4, "step": 1 },
+    "stutter": { "min": 0, "max": 5, "step": 1 },
+    "gain": { "min": 0, "max": 1.5, "step": 0.05 },
+    "late": { "min": 0, "max": 0.4, "step": 0.005 },
+    "pan": { "min": -1, "max": 1, "step": 0.1 },
+    "at": { "min": 0, "max": 1, "step": 0.01 },
+    "layers": 12
+  },
+  "voices": [
+    { "id": "am_fenrir", "name": "Fenrir, US man" },
+    { "id": "am_puck", "name": "Puck, US man" },
+    { "id": "am_michael", "name": "Michael, US man" },
+    { "id": "am_adam", "name": "Adam, US man" },
+    { "id": "bm_george", "name": "George, UK man" },
+    { "id": "bm_fable", "name": "Fable, UK man" },
+    { "id": "af_heart", "name": "Heart, US woman" },
+    { "id": "af_bella", "name": "Bella, US woman" },
+    { "id": "bf_emma", "name": "Emma, UK woman" },
+    { "id": "af_nicole", "name": "Nicole, US woman" }
+  ],
+  "fx": [
+    { "id": "none", "name": "Plain" },
+    { "id": "speaker", "name": "Loudspeaker" },
+    { "id": "metal", "name": "Metal" },
+    { "id": "buzz", "name": "Buzz" },
+    { "id": "crunch", "name": "Crunch" },
+    { "id": "growl", "name": "Growl" },
+    { "id": "wobble", "name": "Wobble" }
+  ],
+  "styles": [
+    {
+      "name": "Stadium",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.8,
+      "grit": 0.3,
+      "echo": [0.15, 0.6],
+      "tail": 1.6,
+      "boom": 0.25,
+      "repeats": 1,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": 1, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_michael", "pitch": 0, "gain": 0.45, "speed": 1, "late": 0.008, "pan": 0, "fx": "speaker" },
+        { "voice": "am_fenrir", "pitch": -5, "gain": 0.35, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Announcer",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.7,
+      "grit": 0.35,
+      "echo": [0.12, 0.4],
+      "tail": 0.8,
+      "boom": 0.35,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": 1, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_fenrir", "pitch": -6, "gain": 0.4, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_michael", "pitch": 3, "gain": 0.3, "speed": 1, "late": 0.01, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Crowd",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.7,
+      "grit": 0.1,
+      "echo": [0.15, 0.48],
+      "tail": 1.1,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": 1, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_heart", "pitch": 1, "gain": 0.4, "speed": 1, "late": 0.01, "pan": -0.5, "fx": "none" },
+        { "voice": "am_michael", "pitch": 2, "gain": 0.35, "speed": 1, "late": 0.015, "pan": 0.5, "fx": "none" },
+        { "voice": "bf_emma", "pitch": 0, "gain": 0.3, "speed": 1, "late": 0.025, "pan": 0.9, "fx": "none" },
+        { "voice": "bm_george", "pitch": 1, "gain": 0.3, "speed": 1, "late": 0.02, "pan": -0.9, "fx": "none" },
+        { "voice": "am_puck", "pitch": -1, "gain": 0.3, "speed": 1, "late": 0.03, "pan": 0.2, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Giant",
+      "pitch": 0,
+      "speed": 1.15,
+      "clear": 0.8,
+      "grit": 0.25,
+      "echo": [0.12, 0.4],
+      "tail": 1,
+      "boom": 0.6,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": -4, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_adam", "pitch": -9, "gain": 0.5, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_michael", "pitch": 0, "gain": 0.25, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Monster",
+      "pitch": 0,
+      "speed": 1.05,
+      "clear": 0.7,
+      "grit": 0.7,
+      "echo": [0.1, 0.32],
+      "tail": 0.8,
+      "boom": 0.4,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": -5, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_fenrir", "pitch": -9, "gain": 0.5, "speed": 1, "late": 0, "pan": 0, "fx": "growl" },
+        { "voice": "am_puck", "pitch": 0, "gain": 0.2, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Robot",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.6,
+      "grit": 0.15,
+      "echo": [0.05, 0.16],
+      "tail": 0.4,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_puck", "pitch": 0, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "metal" },
+        { "voice": "am_puck", "pitch": 7, "gain": 0.35, "speed": 1, "late": 0, "pan": 0, "fx": "buzz" },
+        { "voice": "am_puck", "pitch": -12, "gain": 0.35, "speed": 1, "late": 0, "pan": 0, "fx": "crunch" }
+      ]
+    },
+    {
+      "name": "Alien",
+      "pitch": 0,
+      "speed": 1.05,
+      "clear": 0.6,
+      "grit": 0,
+      "echo": [0.12, 0.4],
+      "tail": 0.8,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "af_heart", "pitch": 2, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_heart", "pitch": 5, "gain": 0.5, "speed": 1, "late": 0, "pan": 0, "fx": "wobble" },
+        { "voice": "am_puck", "pitch": -5, "gain": 0.3, "speed": 1, "late": 0, "pan": 0, "fx": "wobble" }
+      ]
+    },
+    {
+      "name": "Squeaky",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.3,
+      "grit": 0,
+      "echo": [0.03, 0.08],
+      "tail": 0.3,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "af_bella", "pitch": 5, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_heart", "pitch": 9, "gain": 0.25, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Chipmunk gang",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.3,
+      "grit": 0,
+      "echo": [0.04, 0.13],
+      "tail": 0.4,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "af_bella", "pitch": 4, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_heart", "pitch": 7, "gain": 0.35, "speed": 1, "late": 0.015, "pan": -0.6, "fx": "none" },
+        { "voice": "bf_emma", "pitch": 6, "gain": 0.35, "speed": 1, "late": 0.02, "pan": 0.6, "fx": "none" },
+        { "voice": "am_puck", "pitch": 10, "gain": 0.25, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Megaphone",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.6,
+      "grit": 0.6,
+      "echo": [0.04, 0.13],
+      "tail": 0.4,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "bm_fable", "pitch": 2, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "speaker" }
+      ]
+    },
+    {
+      "name": "Singers",
+      "pitch": 0,
+      "speed": 0.85,
+      "clear": 0.5,
+      "grit": 0,
+      "echo": [0.15, 0.48],
+      "tail": 1.2,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "af_heart", "pitch": 0, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_heart", "pitch": 4, "gain": 0.6, "speed": 1, "late": 0, "pan": -0.6, "fx": "none" },
+        { "voice": "af_heart", "pitch": 7, "gain": 0.6, "speed": 1, "late": 0, "pan": 0.6, "fx": "none" },
+        { "voice": "am_michael", "pitch": 0, "gain": 0.4, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Stutter",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.7,
+      "grit": 0.3,
+      "echo": [0.1, 0.32],
+      "tail": 0.8,
+      "boom": 0.35,
+      "repeats": 0,
+      "stutter": 3,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": 1, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "am_fenrir", "pitch": -5, "gain": 0.4, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Big and little",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0.7,
+      "grit": 0.15,
+      "echo": [0.07, 0.24],
+      "tail": 0.8,
+      "boom": 0.3,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": -3, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" },
+        { "voice": "af_bella", "pitch": 7, "gain": 0.4, "speed": 1, "late": 0.02, "pan": 0.4, "fx": "none" }
+      ]
+    },
+    {
+      "name": "Plain",
+      "pitch": 0,
+      "speed": 1,
+      "clear": 0,
+      "grit": 0,
+      "echo": [0.0, 0.0],
+      "tail": 0.8,
+      "boom": 0,
+      "repeats": 0,
+      "stutter": 0,
+      "rise": 0,
+      "layers": [
+        { "voice": "am_fenrir", "pitch": 0, "gain": 1, "speed": 1, "late": 0, "pan": 0, "fx": "none" }
+      ]
+    }
+  ]
+}

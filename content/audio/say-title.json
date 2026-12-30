@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-title",
+  "name": "The title",
+  "when": "The first press on the title",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-title-1",
+        "say-title-2",
+        "say-title-3",
+        "say-title-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 2.5,
+  "gap": 1,
+  "most": 1,
+  "wait": 0.3,
+  "also": []
+}

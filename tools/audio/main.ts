@@ -2,12 +2,14 @@ import { freeId } from '../../src/content/check.ts';
 import { cfg } from '../../src/content/config.ts';
 import { parseSound, type Sound } from '../../src/content/sound.ts';
 import { createAudio } from '../../src/presentation/audio/audio.ts';
+import { pickFile } from '../../src/presentation/audio/variation.ts';
 import { createVolumes } from '../../src/presentation/audio/volumes.ts';
 import { byId, el } from '../shared/dom.ts';
 import { type Entry, type FileKind, isUnsaved, loadEntries } from '../shared/files.ts';
 import { createSaveBar, stopTelling, tell } from '../shared/save_bar.ts';
 import { createMixer } from './mixer.ts';
 import { createMoments, momentNames } from './moments.ts';
+import { createMusicList, playlist } from './music.ts';
 import { createPanel, OUR_OWN } from './panel.ts';
 import { asBuffer, saveVoice } from './voice.ts';
 
@@ -21,20 +23,57 @@ const soundFiles: FileKind<Sound> = {
 const buttons = new Map<SoundEntry, HTMLButtonElement>();
 let entries: SoundEntry[] = [];
 let selected: SoundEntry | undefined;
+/** What was picked on the tab that is not open. */
+let others: SoundEntry | undefined;
+
+const isPlace = ({ draft }: SoundEntry) => draft.channel === 'music' && draft.loop;
+const places = () => entries.filter(isPlace);
+/** A track is heard by itself, wherever it is ticked. */
+const TRACK = 'track-heard-here';
+const JOIN_SECONDS = 4;
+let track: string | undefined;
+const trackPlaying = () => (audio.isPlaying(TRACK) ? track : undefined);
 
 const volumes = createVolumes();
 const audio = createAudio([], volumes);
 createMixer(byId('mixer', HTMLElement), volumes, audio);
 
-const panel = createPanel(byId('controls', HTMLElement), audio, { edit, hear, keep });
+const panel = createPanel(byId('controls', HTMLElement), audio, {
+  edit, hear, keep,
+  isPlaying: () => !!selected && (isPlace(selected) ? !!trackPlaying() : audio.isPlaying(selected.draft.id)),
+});
+const musicList = createMusicList(byId('track-list', HTMLElement), {
+  playing: trackPlaying,
+  selected: () => selected,
+  hear: (file) => (trackPlaying() === file ? stopTrack() : playTrack(file)),
+  hearJoin(file) {
+    stopTrack();
+    playTrack(file, JOIN_SECONDS);
+  },
+  pick: select,
+  edit(place, sound) {
+    select(place);
+    edit(sound);
+  },
+});
 const saveBar = createSaveBar<Sound>({
   kind: soundFiles,
   what: 'sound',
-  situation: ({ draft }) => ({ undo: 'Undo', done: `${draft.name} is in the game!` }),
+  situation: ({ draft }) => ({
+    undo: 'Undo',
+    done: `${draft.name} is in the game!`,
+    ...(draft.loop && !playlist(draft).length ? { problem: `Tick at least one track for ${draft.name}, then you can save.` } : {}),
+  }),
   onUndo(entry) {
     if (entry.saved && window.confirm(`Undo the changes to ${entry.draft.name}?`)) use(entry, entry.saved);
+    showUnsavedPlace(entry);
   },
-  onDone: (entry) => use(entry, entry.draft),
+  onDone(entry, worked) {
+    use(entry, entry.draft);
+    // The ticks for every place are in one list, so one Save is for all of them.
+    const next = worked ? showUnsavedPlace(entry) : undefined;
+    if (next && playlist(next.draft).length) saveBar.save(next);
+  },
 });
 
 const hype = byId('hype', HTMLInputElement);
@@ -43,7 +82,7 @@ const momentButtons = new Map(momentNames.map((name) => {
   const button = el('button', { type: 'button', ariaPressed: 'false' }, name);
   button.addEventListener('click', () => {
     if (button.ariaPressed === 'true') return moments.stop();
-    if (!audio.isPlaying('match-music')) loop('match-music', true);
+    if (!trackPlaying()) playMatchMusic();
     if (!audio.isPlaying('crowd-murmur')) loop('crowd-murmur', true);
     moments.run(name);
   });
@@ -74,6 +113,31 @@ function loop(id: string, on: boolean) {
   refresh();
 }
 
+function playTrack(file: string, beforeEnd?: number) {
+  const like = selected && isPlace(selected) ? selected : places()[0];
+  if (!like) return;
+  track = file;
+  audio.update({ ...like.draft, id: TRACK, takes: [{ name: 'Track', files: [file] }], take: 0 });
+  audio.play(TRACK, { beforeEnd });
+  refresh();
+}
+
+const stopTrack = () => loop(TRACK, false);
+
+/** One of the ticked ones, as the game does it. */
+function playFrom(place: SoundEntry | undefined) {
+  const files = place ? playlist(place.draft) : [];
+  if (files.length) playTrack(pickFile(files, track, Math.random()));
+}
+const playMatchMusic = () => playFrom(entries.find(({ draft }) => draft.id === 'match-music'));
+
+/** Goes to a place whose ticks are not saved yet, if `entry` is a place too. */
+function showUnsavedPlace(entry: SoundEntry) {
+  const next = selected === entry && isPlace(entry) ? places().find(isUnsaved) : undefined;
+  if (next) select(next);
+  return next;
+}
+
 let combo = 0;
 let lastCombo = 0;
 /**
@@ -82,6 +146,7 @@ let lastCombo = 0;
  */
 function hear(keepGoing = false) {
   if (!selected) return;
+  if (isPlace(selected)) return trackPlaying() ? stopTrack() : playFrom(selected);
   const { id, loop: loops } = selected.draft;
   if (loops) return loop(id, keepGoing || !audio.isPlaying(id));
   combo = performance.now() - lastCombo < 1200 ? combo + 1 : 0;
@@ -100,8 +165,10 @@ function refresh() {
     button.classList.toggle('silent', !entry.draft.takes[entry.draft.take]?.files.length);
     button.classList.toggle('playing', loops && audio.isPlaying(id));
   }
-  byId('music', HTMLButtonElement).ariaPressed = String(audio.isPlaying('match-music'));
+  byId('music', HTMLButtonElement).ariaPressed = String(!!trackPlaying());
   byId('crowd', HTMLButtonElement).ariaPressed = String(audio.isPlaying('crowd-murmur'));
+  musicList.refresh();
+  panel.refresh();
   if (selected) saveBar.show(selected);
 }
 
@@ -115,6 +182,8 @@ function select(entry: SoundEntry) {
 function use(entry: SoundEntry, sound: Sound) {
   entry.draft = sound;
   audio.update(sound);
+  // Its volume and pitch are heard on whatever track is playing.
+  if (track && isPlace(entry) && trackPlaying()) audio.update({ ...sound, id: TRACK, takes: [{ name: 'Track', files: [track] }], take: 0 });
   if (entry === selected) panel.show(sound);
   refresh();
 }
@@ -140,21 +209,40 @@ async function keep(voice: Float32Array) {
 
 function draw() {
   buttons.clear();
-  const sections = cfg('audio.groups').map((name) => {
-    const section = el('section', { ariaLabel: name }, el('h2', {}, name));
-    for (const entry of entries.filter(({ draft }) => draft.group === name)) {
+  const sections = cfg('audio.groups').flatMap((name) => {
+    const here = entries.filter((entry) => entry.draft.group === name && !isPlace(entry));
+    if (!here.length) return [];
+    const row = el('div');
+    for (const entry of here) {
       const button = el('button', { type: 'button' }, entry.draft.name);
       button.addEventListener('click', () => {
         select(entry);
         hear();
       });
       buttons.set(entry, button);
-      section.append(button);
+      row.append(button);
     }
-    return section;
+    return el('section', { ariaLabel: name }, el('h2', {}, name), row);
   });
-  byId('sounds', HTMLElement).replaceChildren(...sections);
+  byId('sound-list', HTMLElement).replaceChildren(...sections);
+  musicList.draw(places());
 }
+
+/** The tab is in the address, so a refresh and the back button keep it. */
+function showTab() {
+  const isMusic = location.hash === '#music';
+  byId('sound-list', HTMLElement).hidden = isMusic;
+  byId('track-list', HTMLElement).hidden = !isMusic;
+  for (const link of byId('tabs', HTMLElement).querySelectorAll('a')) {
+    if (link.hash === (isMusic ? '#music' : '#sounds')) link.ariaCurrent = 'page';
+    else link.ariaCurrent = null;
+  }
+  if (selected && isPlace(selected) === isMusic) return;
+  const next = others ?? entries.find((entry) => isPlace(entry) === isMusic);
+  others = selected;
+  if (next) select(next);
+}
+window.addEventListener('hashchange', showTab);
 
 async function load() {
   stopTelling();
@@ -164,7 +252,9 @@ async function load() {
     for (const { draft } of entries) audio.update(draft);
     draw();
     const first = entries.find(({ draft }) => draft.group === cfg('audio.groups')[0]) ?? entries[0];
+    others = undefined;
     if (first) select(first);
+    showTab();
     if (broken.length) {
       tell(`These sounds would not open, so they are not here: ${broken.join(', ')}. The others are fine.`, { OK: stopTelling });
     }
@@ -175,7 +265,7 @@ async function load() {
   }
 }
 
-byId('music', HTMLButtonElement).addEventListener('click', () => loop('match-music', !audio.isPlaying('match-music')));
+byId('music', HTMLButtonElement).addEventListener('click', () => (trackPlaying() ? stopTrack() : playMatchMusic()));
 byId('crowd', HTMLButtonElement).addEventListener('click', () => loop('crowd-murmur', !audio.isPlaying('crowd-murmur')));
 const hurry = byId('hurry', HTMLButtonElement);
 hurry.addEventListener('click', () => {

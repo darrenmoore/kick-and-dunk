@@ -13,9 +13,11 @@ const percent = (value: number) => `${Math.round(value * 100)}%`;
 const seconds = (value: number) => `${value} s`;
 
 /** The settings for the one sound that is picked. */
-export function createPanel(root: HTMLElement, audio: Audio, { edit, hear, keep }: {
+export function createPanel(root: HTMLElement, audio: Audio, { edit, hear, isPlaying, keep }: {
   edit(sound: Sound): void;
   hear(keepGoing?: boolean): void;
+  /** Whether the picked sound is going round now. */
+  isPlaying(): boolean;
   keep(voice: Float32Array): Promise<void>;
 }) {
   const recorder = createRecordBox(audio, keep);
@@ -42,7 +44,8 @@ export function createPanel(root: HTMLElement, audio: Audio, { edit, hear, keep 
         change({ take: i });
         hear(true);
       }));
-    const again = el('button', { type: 'button', className: 'big' }, shown.loop ? 'Play or stop' : 'Play again');
+    const again = el('button', { type: 'button', className: 'big' }, '▶ Play again');
+    if (shown.loop) controls.onRefresh(() => (again.textContent = isPlaying() ? '■ Stop' : '▶ Play'));
     again.addEventListener('click', () => hear());
 
     const ours = shown.takes[shown.take]?.name === OUR_OWN ? shown.takes[shown.take]!.files : [];
@@ -77,6 +80,7 @@ export function createPanel(root: HTMLElement, audio: Audio, { edit, hear, keep 
   }
 
   return {
+    refresh: () => refresh(),
     show(next: Sound) {
       if (next.id !== sound?.id) recorder.reset();
       const look = ({ id, takes, take }: Sound) => JSON.stringify([id, takes, takes[take]?.name === OUR_OWN]);

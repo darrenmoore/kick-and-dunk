@@ -16,6 +16,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "check": "node scripts/check.mjs",
     "video": "node tools/video/make.mjs",
     "skills:sync": "node scripts/sync-skills.mjs"
   },
@@ -29,6 +30,7 @@
     "@types/node": "^22.20.8",
     "@types/three": "^0.188.0",
     "concurrently": "^10.1.0",
+    "kokoro-js": "^1.2.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

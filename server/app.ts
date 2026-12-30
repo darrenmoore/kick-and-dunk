@@ -4,6 +4,7 @@ import { contentRoutes } from './content.ts';
 import { gameRoutes } from './games.ts';
 import { progressRoutes } from './progress.ts';
 import { recordingRoutes } from './recordings.ts';
+import { voiceRoutes } from './voices.ts';
 
 export interface AppOptions {
   contentDir: string;
@@ -25,6 +26,7 @@ export function createApp({ contentDir, assetsDir, gamesDir, distDir }: AppOptio
   app.use('/api/content', contentRoutes(contentDir));
   app.use('/api/progress', progressRoutes(join(contentDir, 'progress')));
   app.use('/api/recordings', recordingRoutes(assetsDir));
+  app.use('/api/voices', voiceRoutes(assetsDir));
   app.use('/api/games', gameRoutes(gamesDir));
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });

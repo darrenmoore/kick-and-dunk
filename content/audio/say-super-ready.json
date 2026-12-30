@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-super-ready",
+  "name": "Super ready",
+  "when": "Our Hype is full",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-super-ready-1",
+        "say-super-ready-2",
+        "say-super-ready-3",
+        "say-super-ready-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 0,
+  "also": []
+}

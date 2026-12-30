@@ -62,9 +62,15 @@ node scripts/sound/add.mjs track.mp3 music-new --from=9.39 --to=61.91 --loop=0.0
 
 - One bar lasts 240 / (beats a minute) seconds. The loop has to be a whole number of them, to the millisecond.
 - `--from` is the start of the bar less the blend (`--loop`), because the blend uses the bit just before it.
+- A track that its author already made into a loop needs no cutting: use `--fade-in=0 --fade-out=0` and no `--loop`. Check that it
+  lasts a whole number of bars and has no silence at the end. Some do.
 - Listen to the join three times round. A crowd or rain has no beat: use a blend of a few seconds.
 
-Add it as a take of `match-music` or `menu-music`.
+Name it `music-<something>` and add it to `tracks` in `content/config/audio.json`, and to `assets/CREDITS.md`. It is then under Music
+at `/tools/audio/#music`, where the owner ticks the places that play it. "Hear the join" there plays the last seconds and goes round.
+
+Those ticks are the files of the one take in `match-music.json` and `menu-music.json`. With more than one, each start plays another track,
+never the same one twice running. A new place is one more file like those two, and gets its own column.
 
 ## Change a home-made sound
 

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-half-time",
+  "name": "Half time",
+  "when": "The first half is over",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-half-time-1",
+        "say-half-time-2",
+        "say-half-time-3",
+        "say-half-time-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 0.8,
+  "also": []
+}

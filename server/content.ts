@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Router } from 'express';
 
-const KINDS = new Set(['config', 'characters', 'moves', 'arenas', 'effects', 'audio', 'presets']);
+const KINDS = new Set(['config', 'characters', 'moves', 'arenas', 'effects', 'audio', 'presets', 'voices']);
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function isMissing(error: unknown): boolean {

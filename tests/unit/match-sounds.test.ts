@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cfg } from '../../src/content/config.ts';
 import { move } from '../../src/content/lookup.ts';
+import { savedSounds } from '../../src/content/sound_files.ts';
 import { createMatchSounds } from '../../src/game/match_sounds.ts';
 import { createMatch } from '../../src/simulation/match.ts';
 import type { Clock, MatchEvent } from '../../src/simulation/types.ts';
@@ -50,8 +51,8 @@ function soundsFor(event: MatchEvent) {
   return heard;
 }
 
-it.each([['blue', 'crowd-cheer'], [null, 'crowd-cheer'], ['red', 'crowd-oooh']] as const)('when the winner is %s, there is a %s', (winner, sound) => {
-  expect(soundsFor({ type: 'over', winner })).toEqual([sound]);
+it.each([['blue', ['say-win', 'crowd-cheer']], [null, ['crowd-cheer']], ['red', ['crowd-oooh']]] as const)('when the winner is %s, there is %s', (winner, sounds) => {
+  expect(soundsFor({ type: 'over', winner })).toEqual(sounds);
 });
 
 it.each(['goal', 'hoop'] as const)('a %s has a fanfare for her team, and only an oooh for the others', (type) => {
@@ -160,7 +161,7 @@ describe('the moves', () => {
     const combo = (team: string) => hear(...[1, 2, 3].map((count) => trick(team, count))).filter(({ id }) => id === 'combo').map(({ step }) => step);
     expect(combo('blue')).toEqual([0, 1, 2]);
     expect(combo('red')).toEqual([]);
-    expect(hear([0, { type: 'hype-full', team: 'blue' }])).toHaveLength(1);
+    expect(hear([0, { type: 'hype-full', team: 'blue' }]).map(({ id }) => id).sort()).toEqual(['hype-full', 'say-super-ready']);
     expect(hear([0, { type: 'hype-full', team: 'red' }])).toEqual([]);
   });
 
@@ -175,5 +176,42 @@ describe('the moves', () => {
     const asked = moves.flatMap((id) => Object.values(move(id).cues).flatMap(({ sound }) => sound ?? []));
     expect(asked.length).toBeGreaterThan(moves.length);
     expect(asked.filter((sound) => !sounds.includes(sound))).toEqual([]);
+  });
+});
+
+describe('the voice of the stadium', () => {
+  const at = { x: 0, y: 0, z: 0 };
+  const score = { side: 'left', player: null, points: 1, long: false, ball: 0, at } as const;
+  const said = (event: MatchEvent) => soundsFor(event).filter((id) => id.startsWith('say-'));
+
+  it('calls a goal for our team by the move that made it', () => {
+    expect(said({ ...score, type: 'goal', team: 'blue' })).toEqual(['say-goal']);
+    expect(said({ ...score, type: 'goal', team: 'blue', move: 'rocket-kick' })).toEqual(['say-rocket-kick']);
+    expect(said({ ...score, type: 'hoop', team: 'blue', move: 'mega-dunk' })).toEqual(['say-mega-dunk']);
+  });
+
+  it('says nothing about an ordinary hoop, or what the others score', () => {
+    expect(said({ ...score, type: 'hoop', team: 'blue' })).toEqual([]);
+    expect(said({ ...score, type: 'hoop', team: 'red', move: 'mega-dunk' })).toEqual([]);
+  });
+
+  it('does not talk about Hype while it is still calling a goal', () => {
+    const heard: string[] = [];
+    const setup = setUp(plainArena(), 1);
+    const { state } = createMatch(setup);
+    const sounds = createMatchSounds({ play: (id) => void heard.push(id), setHurry: () => {} }, { myTeam: 'blue', rules: setup.rules });
+    sounds.onEvent({ ...score, type: 'goal', team: 'blue' }, state);
+    sounds.onEvent({ type: 'hype-full', team: 'blue' }, state);
+    expect(heard).not.toContain('say-super-ready');
+    const later = state.tick + (cfg('audio.stadium.quietSeconds') + 1) * cfg('game.simulation.stepsPerSecond');
+    sounds.onEvent({ type: 'hype-full', team: 'blue' }, { ...state, tick: later });
+    expect(heard).toContain('say-super-ready');
+  });
+
+  it('has a sound for everything it can say', () => {
+    const { goal, moves } = cfg('audio.stadium');
+    const ids = savedSounds().map(({ id }) => id);
+    expect([goal, ...Object.values(moves)].filter((id) => !ids.includes(id))).toEqual([]);
+    expect(Object.keys(moves).map((id) => move(id).id)).toEqual(Object.keys(moves));
   });
 });

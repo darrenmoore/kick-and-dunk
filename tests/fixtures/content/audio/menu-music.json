@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "menu-music",
+  "name": "Menu music",
+  "when": "The title screen and menus",
+  "group": "Music",
+  "channel": "music",
+  "takes": [
+    {
+      "name": "Playlist",
+      "files": [
+        "music-sporty"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.7,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 3,
+  "also": []
+}

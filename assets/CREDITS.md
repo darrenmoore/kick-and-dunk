@@ -18,6 +18,14 @@ The words in the logo (`src/game/menus/logo.ts`) are its letters turned into sha
 | `music-magpie` | [Magpie](https://opengameart.org/content/magpie-techno-hype-energetic-fun-charged) by madworldgames |
 | `music-funked-up` | [Funked Up](https://opengameart.org/content/funked-up) by Joth |
 | `music-neon-flames` | [Neon Flames](https://opengameart.org/content/neon-flames) by northivanastan |
+| `music-raspberry-jam` | [Raspberry Jam](https://opengameart.org/content/raspberry-jam) by congusbongus |
+| `music-rhythm-garden` | [Rhythm Garden](https://opengameart.org/content/rhythm-garden) by congusbongus |
+| `music-disco-boogie` | [Funky Disco Beats to Boogie/Woogie to](https://opengameart.org/content/funky-disco-beats-to-boogiewoogie-to) by Fupi |
+| `music-jetstream-joyride` | [Jetstream Joyride](https://opengameart.org/content/jetstream-joyride-looping) by Technodono |
+| `music-fever-stadium` | [Fever Stadium](https://opengameart.org/content/fever-stadium) by MintoDog |
+| `music-empacotatron` | [Empacotatron](https://opengameart.org/content/empacotatron) by Fupi |
+| `music-funky-menu` | [Funky Menu Loop](https://opengameart.org/content/funky-menu-loop) by iamoneabe |
+| `music-wacky-workings` | [Wacky Workings](https://opengameart.org/content/wacky-workings) by Fupi |
 | `music-sporty` | "Menu title 6, sporty" from [12 Music Loops](https://opengameart.org/node/170803) |
 
 Cut to whole bars, so that they go round without a gap.
@@ -63,6 +71,9 @@ From Freesound's public preview copies, trimmed and levelled.
 | `dodge-swish-*` | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) by qubodup |
 
 ## Ours
+
+`say-*` are the voice of the stadium, made in `/tools/voices/`. The words are said by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), which is Apache 2.0 and not CC0,
+and then layered and echoed by `scripts/voice/`. `say-title-*` has `kick-real-1` and `dunk-slam-1` underneath.
 
 `voice-*` are our own voices, recorded in the sound tool. They are ours: not CC0, and not to be shared.
 

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-slam-dunk",
+  "name": "Slam dunk",
+  "when": "Our team dunks",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-slam-dunk-1",
+        "say-slam-dunk-2",
+        "say-slam-dunk-3",
+        "say-slam-dunk-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 0.9,
+  "also": []
+}

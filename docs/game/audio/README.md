@@ -5,6 +5,7 @@ says which recording to use, how loud, and what comes along with it. The owner a
 of that at `/tools/audio/`.
 
 - [adding.md](adding.md): add a sound, a track or a recording of your own, or change a home-made one.
+- [stadium.md](stadium.md): the voice of the stadium, made from typed words at `/tools/voices/`.
 - [gotchas.md](gotchas.md): what you see (or do not hear), why, and what to do.
 
 ## What it should sound like
@@ -30,13 +31,14 @@ what the simulation announces into sounds, so a new event gets its line there.
 | One more trick in a combo | `play('combo', { step })`, counting from 0. It climbs by itself. Only for her team |
 | Somebody does a move | What `cues` says in `content/moves/<id>.json`, by itself. The plain sound of a kick or throw is left out then. `sounds.moveOfOthers` in `hud.json` makes it softer for everybody but her; a super is loud from anybody |
 | It is the other team's | `alone: true`: without what the sound brings along, or the family would shout for their dunk |
-| A match starts | `play('match-music')`. It goes round until `stop(id)` |
+| A match starts | `play('match-music')`. It goes round until `stop(id)`. With more than one track ticked under Music in the tool, each match gets another |
 | The crowd during a match | `crowd-murmur`, `crowd-claps` and `crowd-rumble` all go round, and `setLoudness(id, share)` makes each louder and softer. `src/game/excitement/thrills.ts` does it, by [how exciting it is](../excitement/README.md) |
 | Something nearly happened | `play('close-call', { step })`, higher for each dodge in a row, and `crowd-wow`, louder each time. `close-call-great` and `crowd-wow-big` for the best |
 | The crowd held its breath for nothing | `play('crowd-ohh')`: it breathes out |
 | Hype changes | `setHype(0 to 1)`: the music goes from muffled to wide open. In a match it follows the excitement |
 | The game is paused | `setPaused(true)`: silence, and everything goes on from the same place afterwards |
 | 3, 2, 1 before a half | `play('countdown')` for each number, then `play('countdown-go')` with the whistle |
+| Nobody has started the match yet | `play('match-reminder')`, softly, now and then. `src/game/match_start.ts` does it |
 | The ending is on the screen | One of `FANFARES` in `src/game/ending/plan.ts`, or `play('lose')`; the menu's music comes after it |
 | The last seconds, and golden goal | `setHurry(true)`: the music speeds up. `false` afterwards. When is `hurryFromSeconds` |
 | A near miss | `play('crowd-oooh')`. Only the rules know it was near, so the rim sound does not bring it |
@@ -55,8 +57,8 @@ so do not ask for those too. They are for her own team: a score by the others is
 | `src/presentation/audio/variation.ts` | Which recording next, and how high. The only choices with a test |
 | `src/presentation/audio/presses.ts` | Every press of any kind, because a browser is silent until the first |
 | `src/presentation/audio/volumes.ts` | The volume sliders and mute, remembered on each computer |
-| `content/config/audio.json` | Starting volumes, how far the music dips, the Hype muffle, the tool's headings |
-| `tools/audio/` | The page |
+| `content/config/audio.json` | The list of every track, starting volumes, how far the music dips, the Hype muffle, the tool's headings |
+| `tools/audio/` | The page. `music.ts` is its Music tab: every track, and where it plays |
 | `server/recordings.ts` | Saves what is recorded in the page |
 | `scripts/sound/` | Makes and prepares recordings. Not part of the game, but `level.mjs` also levels voices in the page |
 
@@ -72,5 +74,5 @@ so do not ask for those too. They are for her own team: a score by the others is
 - Voices stay on this computer. The page sends them only to our own local server, and `voice-*` files are a
   child's voice: leave them out of anything that is shared.
 - Every recording is in `assets/CREDITS.md` with its licence. A test fails if one is not. Use CC0 only, so
-  there is never a question about it.
+  there is never a question about it. The one exception is `say-*`, whose voice is Apache 2.0.
 - Volumes belong to the computer, not to `content/`: she and the owner may want different ones.

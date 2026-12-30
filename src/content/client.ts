@@ -1,5 +1,5 @@
 /** The folders in content/ that a tool may load from and save to. */
-export type ContentKind = 'config' | 'characters' | 'moves' | 'arenas' | 'effects' | 'audio' | 'presets';
+export type ContentKind = 'config' | 'characters' | 'moves' | 'arenas' | 'effects' | 'audio' | 'presets' | 'voices';
 
 // Throws whenever the answer is not a yes: server off, no such file, or not JSON.
 async function request(path: string, options?: RequestInit): Promise<Response> {

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "match-reminder",
+  "name": "Still waiting",
+  "when": "Nobody has started the match yet",
+  "group": "Match",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Pluck",
+      "files": [
+        "menu-pluck"
+      ]
+    },
+    {
+      "name": "Tick",
+      "files": [
+        "menu-tick"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.4,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

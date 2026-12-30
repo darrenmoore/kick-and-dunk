@@ -37,7 +37,7 @@ Read first: `docs/game/audio/`, `docs/game/library/`, `docs/game/engine/` (event
 - [x] Music, with separate volumes for music, effects and crowd, and mute
 - [x] `docs/game/audio/`: how a moment becomes a sound, how to add one, gotchas
 - [x] Record our own shouts in the page
-- [ ] Pick the sounds and music together at `/tools/audio/` (owner)
+- [ ] Pick the sounds and music (more of it since [music](../music/README.md)) together at `/tools/audio/` (owner)
 - [x] The match plays them, and the crowd reacts to goals
 - [x] The volume sliders and mute in the game's own menu
 - [x] Reduced motion, camera shake slider

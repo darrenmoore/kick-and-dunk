@@ -7,21 +7,9 @@
   "channel": "music",
   "takes": [
     {
-      "name": "Funky House",
+      "name": "Playlist",
       "files": [
         "music-funky-house"
-      ]
-    },
-    {
-      "name": "Techno Hype",
-      "files": [
-        "music-magpie"
-      ]
-    },
-    {
-      "name": "Funked Up",
-      "files": [
-        "music-funked-up"
       ]
     }
   ],

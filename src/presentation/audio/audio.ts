@@ -11,6 +11,8 @@ export interface PlayOptions {
   strength?: number;
   /** Where it is heard, from -1 on the left to 1 on the right. Only for effects: music and the crowd are all round. */
   pan?: number;
+  /** Starts a loop this many seconds before it goes round, to hear the join. */
+  beforeEnd?: number;
   /** Without what its file brings along, such as our own shout: for something that the others did. */
   alone?: true;
 }
@@ -95,7 +97,7 @@ export function createAudio(sounds: readonly Sound[], volumes: VolumeStore) {
   const rateOf = (sound: Sound, step = 0) =>
     playbackRate(sound, step, Math.random()) * (hurry && isMusic(sound) ? cfg('audio.hurrySpeed') : 1);
 
-  function begin(sound: Sound, file: string, buffer: AudioBuffer, { step = 0, strength = 1, pan }: PlayOptions) {
+  function begin(sound: Sound, file: string, buffer: AudioBuffer, { step = 0, strength = 1, pan, beforeEnd }: PlayOptions) {
     const gain = new GainNode(context, { gain: 0 });
     const source = new AudioBufferSourceNode(context, { buffer, loop: sound.loop, playbackRate: rateOf(sound, step) });
     const voice: Voice = { sound, file, source, gain };
@@ -117,12 +119,12 @@ export function createAudio(sounds: readonly Sound[], volumes: VolumeStore) {
     const same = voices.filter((each) => each.sound.id === sound.id);
     if (same.length >= sound.most) end(same[0]!, 0.03);
     voices.push(voice);
-    source.start();
+    source.start(context.currentTime + sound.wait, beforeEnd === undefined ? 0 : Math.max(0, buffer.duration - beforeEnd));
 
     if (sound.duck > 0) {
-      duckedUntil = Math.max(duckedUntil, context.currentTime + sound.duck);
+      duckedUntil = Math.max(duckedUntil, context.currentTime + sound.wait + sound.duck);
       duck.gain.cancelScheduledValues(context.currentTime);
-      glide(duck.gain, cfg('audio.duck.level'), 0.05);
+      glide(duck.gain, cfg('audio.duck.level'), 0.05, context.currentTime + sound.wait);
       glide(duck.gain, 1, cfg('audio.duck.backSeconds'), duckedUntil);
     }
   }
@@ -131,8 +133,13 @@ export function createAudio(sounds: readonly Sound[], volumes: VolumeStore) {
     const files = sound.takes[sound.take]!.files;
     if (!files.length) return;
     if (sound.loop) {
-      const file = files[0]!;
-      if (wanted.get(sound.id) === file) return;
+      const playing = wanted.get(sound.id);
+      if (playing && files.includes(playing)) return;
+      const last = lastFile.get(sound.id);
+      const file = pickFile(files, last, Math.random());
+      lastFile.set(sound.id, file);
+      // A decoded track takes tens of megabytes, so only the newest one is kept.
+      if (last && last !== file) buffers.delete(last);
       stop(sound.id);
       if (isMusic(sound)) for (const id of wanted.keys()) if (isMusic(known.get(id)!)) stop(id);
       wanted.set(sound.id, file);
@@ -197,14 +204,17 @@ export function createAudio(sounds: readonly Sound[], volumes: VolumeStore) {
       for (const { sound, source } of voices) if (isMusic(sound)) glide(source.playbackRate, rateOf(sound), 0.6);
     },
 
-    /** Gets every chosen file ready, so the first kick is not late. */
-    preload: () => Promise.all([...known.values()].flatMap(({ takes, take }) => takes[take]!.files.map(load))),
+    /** Gets every chosen file ready, so the first kick is not late. Not a choice of tracks: only one of them will be heard. */
+    preload: () => Promise.all([...known.values()].flatMap(({ takes, take, loop }) => {
+      const { files } = takes[take]!;
+      return loop && files.length > 1 ? [] : files.map(load);
+    })),
 
     /** Uses new settings for a sound at once, even while it is playing. */
     update(sound: Sound) {
       const wasLooping = wanted.has(sound.id);
       known.set(sound.id, sound);
-      if (wasLooping && (!sound.loop || wanted.get(sound.id) !== sound.takes[sound.take]!.files[0])) {
+      if (wasLooping && (!sound.loop || !sound.takes[sound.take]!.files.includes(wanted.get(sound.id)!))) {
         stop(sound.id);
         if (sound.loop) void start(sound, {});
         return;

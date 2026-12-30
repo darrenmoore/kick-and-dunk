@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-kick-off",
+  "name": "Kick-off",
+  "when": "After 3, 2, 1",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-kick-off-1",
+        "say-kick-off-2",
+        "say-kick-off-3",
+        "say-kick-off-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 0.35,
+  "also": []
+}

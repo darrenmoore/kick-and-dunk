@@ -7,7 +7,7 @@ export type Channel = (typeof CHANNELS)[number];
 
 /**
  * One of the ways a sound can go. Several files are the same thing recorded again, so it never repeats
- * itself. None at all is a shout nobody has recorded yet: silence.
+ * itself; for music they are different tracks, and each start picks another. None at all is a shout nobody has recorded yet: silence.
  */
 export interface Take { name: string; files: string[] }
 
@@ -35,6 +35,8 @@ export interface Sound {
   loop: boolean;
   /** Seconds the music stays quieter to make room for it. */
   duck: number;
+  /** Seconds before it starts, to let something else be heard first. */
+  wait: number;
   /** Asked for again within this many seconds, it is left out. */
   gap: number;
   /** How many of it can be heard at once. */
@@ -81,6 +83,7 @@ export function parseSound(value: unknown): Sound {
     climb: within(file.climb ?? 0, 'climb', limits.climb),
     loop: file.loop === true,
     duck: within(file.duck ?? 0, 'duck', limits.duck),
+    wait: within(file.wait ?? 0, 'wait', limits.wait),
     gap: within(file.gap ?? 0.04, 'gap', limits.gap),
     most: within(file.most ?? 3, 'most', limits.most),
     also: list(file.also ?? [], 'also').map((id) => slug(id, 'also')),

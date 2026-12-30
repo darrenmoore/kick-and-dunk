@@ -7,19 +7,13 @@
   "channel": "music",
   "takes": [
     {
-      "name": "Neon Flames",
-      "files": [
-        "music-neon-flames"
-      ]
-    },
-    {
-      "name": "Sporty",
+      "name": "Playlist",
       "files": [
         "music-sporty"
       ]
     }
   ],
-  "take": 1,
+  "take": 0,
   "volume": 0.7,
   "pitch": 0,
   "vary": 0,

@@ -4,6 +4,7 @@ import type { Audio } from '../presentation/audio/audio.ts';
 import { momentCalled } from '../simulation/moves/moments.ts';
 import type { MatchEvent, MatchRules, MatchState, Vec3 } from '../simulation/types.ts';
 import { countOf } from './countdown.ts';
+import { createStadium } from './stadium.ts';
 
 /**
  * What is heard for each thing that happens. Some sounds bring others along: see `also` in content/audio/.
@@ -26,6 +27,8 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
     if ('at' in event) return event.at;
     return 'player' in event ? players.find(({ id }) => id === event.player)?.position : undefined;
   }
+  // Not in practice, where the coach does the talking. It is all round, so it has no `pan`.
+  const stadium = rules && createStadium((id) => speakers.play(id), isOurs);
   let hurrying = false;
   let counted: number | undefined;
   /** The step in which a move last hit the ball. */
@@ -49,6 +52,7 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
     onEvent(event: MatchEvent, state: MatchState): void {
       const place = placeOf(event, state);
       pan = place && panOf?.(place);
+      stadium?.onEvent(event, state.tick);
       switch (event.type) {
         case 'kick':
           if (event.move) return;
@@ -116,7 +120,10 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
           return audio.play('crowd-oooh');
         case 'whistle':
           audio.play(event.why === 'full-time' ? 'final-whistle' : 'whistle');
-          if (event.why === 'kick-off' && counted !== undefined) audio.play('countdown-go');
+          if (event.why === 'kick-off' && counted !== undefined) {
+            audio.play('countdown-go');
+            stadium?.say('say-kick-off', state.tick);
+          }
           counted = undefined;
           return;
         case 'over':

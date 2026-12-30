@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "say-mega-dunk",
+  "name": "Mega Dunk",
+  "when": "The super dunk goes in",
+  "group": "Stadium",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Stadium",
+      "files": [
+        "say-mega-dunk-1",
+        "say-mega-dunk-2",
+        "say-mega-dunk-3",
+        "say-mega-dunk-4"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 1,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": false,
+  "duck": 1.25,
+  "gap": 1,
+  "most": 1,
+  "wait": 1,
+  "also": []
+}

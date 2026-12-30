@@ -7,21 +7,17 @@
   "channel": "music",
   "takes": [
     {
-      "name": "Funky House",
+      "name": "Playlist",
       "files": [
-        "music-funky-house"
-      ]
-    },
-    {
-      "name": "Techno Hype",
-      "files": [
-        "music-magpie"
-      ]
-    },
-    {
-      "name": "Funked Up",
-      "files": [
-        "music-funked-up"
+        "music-funky-house",
+        "music-magpie",
+        "music-funked-up",
+        "music-raspberry-jam",
+        "music-rhythm-garden",
+        "music-disco-boogie",
+        "music-jetstream-joyride",
+        "music-fever-stadium",
+        "music-empacotatron"
       ]
     }
   ],

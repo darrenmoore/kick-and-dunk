@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "super-ready",
+  "name": "Super ready",
+  "when": "Our Hype is full",
+  "style": "Stadium",
+  "lines": [
+    "Super ready!"
+  ],
+  "pitch": 0,
+  "speed": 1,
+  "clear": 0.8,
+  "grit": 0.3,
+  "echo": [
+    0.1,
+    0.35
+  ],
+  "tail": 1,
+  "boom": 0,
+  "repeats": 0,
+  "stutter": 0,
+  "rise": 0,
+  "layers": [
+    {
+      "voice": "am_fenrir",
+      "pitch": 1,
+      "gain": 1,
+      "speed": 1,
+      "late": 0,
+      "pan": 0,
+      "fx": "none"
+    },
+    {
+      "voice": "am_michael",
+      "pitch": 0,
+      "gain": 0.45,
+      "speed": 1,
+      "late": 0.008,
+      "pan": 0,
+      "fx": "speaker"
+    },
+    {
+      "voice": "am_fenrir",
+      "pitch": -5,
+      "gain": 0.35,
+      "speed": 1,
+      "late": 0,
+      "pan": 0,
+      "fx": "none"
+    }
+  ],
+  "under": []
+}
