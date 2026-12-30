@@ -5,6 +5,7 @@ import { cfg } from '../content/config.ts';
 import { cameraView, cameraViewIds } from '../content/lookup.ts';
 import { createDirector } from '../presentation/camera/director.ts';
 import type { MatchEvent, MatchState, Side, Vec3 } from '../simulation/types.ts';
+import { createAnyPress } from './input/any_press.ts';
 import type { Input } from './input/input.ts';
 import { settings } from './settings.ts';
 import './camera_crew.css';
@@ -53,30 +54,19 @@ export function createCameraCrew({ arena, says, camera, picture, people, towards
   const label = createViewLabel();
   const where = el('p', { className: 'arena-name', textContent: arena.name });
   if (says) where.append(el('span', { textContent: says }));
-  /** Only presses after this skip the opening: not the one on Play, nor the one that ended a pause. */
-  let listensFrom: number | undefined;
-  /** The input only knows the keys of the game, and she may well press Enter again, or tap the picture. */
-  let pressedAt = -Infinity;
-  let deaf: AbortController | undefined;
+  /** Skips the opening. */
+  const press = createAnyPress(input);
   const heard = new Vector3();
-
-  function listen() {
-    deaf = new AbortController();
-    const { signal } = deaf;
-    window.addEventListener('keydown', ({ repeat, ctrlKey, altKey, metaKey }) => {
-      if (!repeat && !ctrlKey && !altKey && !metaKey) pressedAt = performance.now();
-    }, { signal });
-    window.addEventListener('pointerdown', ({ target }) => {
-      // Those have something of their own to do.
-      if (!(target instanceof Element && target.closest('button'))) pressedAt = performance.now();
-    }, { signal });
-  }
 
   return {
     /** Goes on top of the picture. */
     onTop: [label.element, where],
     home: director.home,
     get near() { return director.near; },
+    /** The one she has now: an id from `views` in camera.json. */
+    get view() { return view(); },
+    /** A big moment is going on, such as a close-up. */
+    get showing() { return director.showing; },
     /** The match has to wait: the opening is going on. */
     get holds() { return director.holds; },
     onEvent: director.onEvent,
@@ -86,7 +76,7 @@ export function createCameraCrew({ arena, says, camera, picture, people, towards
     },
     /** A look round the arena before the first kick-off. Any key, button or tap skips it. */
     open(): void {
-      if (director.play('kick-off')) listen();
+      if (director.play('kick-off')) press.start();
     },
     /** On to the next view in the list. */
     change(): void {
@@ -101,10 +91,8 @@ export function createCameraCrew({ arena, says, camera, picture, people, towards
     /** Puts the camera in its place, once a picture. `seconds` is real time, and 0 while paused. */
     update(before: MatchState, now: MatchState, share: number, seconds: number): void {
       director.lookAround(input.look());
-      if (seconds === 0) listensFrom = undefined;
-      else listensFrom ??= performance.now();
-      if (!director.holds) deaf?.abort();
-      else if (listensFrom !== undefined && Math.max(input.pressedAt(), pressedAt) > listensFrom) {
+      if (!director.holds) press.stop();
+      else if (press.came(seconds)) {
         director.stop();
         // Or the same press would shoot.
         input.startFresh();
@@ -113,6 +101,6 @@ export function createCameraCrew({ arena, says, camera, picture, people, towards
       const showing = director.showing ?? '';
       if (picture.dataset.moment !== showing) picture.dataset.moment = showing;
     },
-    dispose: () => deaf?.abort(),
+    dispose: press.stop,
   };
 }

@@ -10,6 +10,9 @@ export function pictureButton(name: string, picture: Icon, className: string, on
   return button;
 }
 
+/** On a button that has something behind it that she has not seen. */
+export const newMark = (): HTMLElement => el('i', { className: 'new-mark' }, 'New!');
+
 /** Shows it anew, however often it is asked, with an animation from CSS that is over by itself. */
 export function replay(element: Element, className: string): void {
   element.classList.remove(className);

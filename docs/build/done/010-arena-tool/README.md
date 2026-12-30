@@ -5,7 +5,7 @@ crazy new arenas can be added later.
 
 **At the end:** open `/tools/arena/` and see the pitch from the game camera, with the players from 001
 standing in position. A second one, the night-time street court from
-`../../active/initial/play.png`, proves that adding an arena means a new file and new scenery, nothing else.
+`../initial/play.png`, proves that adding an arena means a new file and new scenery, nothing else.
 
 ## How arenas are put together
 

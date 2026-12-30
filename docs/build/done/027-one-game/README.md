@@ -1,7 +1,7 @@
 # 027 One game
 
-**Finished 2026-12-29.** The four small things left (speed, players on Low, a test for each arena piece, the measuring scripts) went to `../../active/070-polish/`.
-What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** The four small things left (speed, players on Low, a test for each arena piece, the measuring scripts) went to `../../active/optimisations/`.
+What only the owner can say is in `../initial/PROGRESS.md`.
 
 The engine, the sound, the effects and the library were built side by side by different agents. This makes
 them one game that feels like it was made by one person, before anything is added on top.

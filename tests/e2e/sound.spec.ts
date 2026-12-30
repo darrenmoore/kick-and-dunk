@@ -22,6 +22,7 @@ test('a pause is silent, Settings can be heard, and the sound comes back', async
   const sound = await listen(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Practice' }).click();
+  await page.getByRole('button', { name: 'Just play' }).click();
   const pause = page.getByRole('button', { name: 'Pause' });
   await expect(pause).toBeVisible();
   await expect.poll(sound).toBe('running');
@@ -37,7 +38,7 @@ test('a pause is silent, Settings can be heard, and the sound comes back', async
 
   await pause.click();
   await page.getByRole('button', { name: 'Stop playing' }).click();
-  await expect(page.getByRole('button', { name: 'Practice' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Practice' })).toBeVisible();
   await expect.poll(sound).toBe('running');
 });
 

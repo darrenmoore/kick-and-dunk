@@ -36,6 +36,10 @@ answered. Try the number you want to change with `setCfg()` in a loop, and give 
 For speed, time a few thousand steps with `performance.now()`, with ten players and three balls too. In play, the
 tuning panel shows the longest step of the last moment, copying the state and the sounds included.
 
+**Does the first goal or hoop of a match hold the game up?** `node scripts/first-score.mjs` plays the real game and puts the ball in eight times. If a picture takes
+long, and neither our code nor anything new for the graphics card does, it is the browser painting something in the HUD for the first time: a glow, mostly. Show it once
+in `showWordsOnce()` in `src/game/play.ts`, behind the loading picture.
+
 To compare Node with a browser, play the same match in both and compare every step. A page can `import('/tests/simulation/bots.ts')` from the dev
 server, but that does not watch `tests/` and gives the version it first saw, also of what that file imports. Copy what you need to `temp/<name>/`
 first. Scripts that press buttons use `src/core/trig.ts` too: `Math.cos` differs in the last digit, and then so does the match.
@@ -49,12 +53,16 @@ who, where and how long, `src/game/main.ts` the first, and `src/game/play.ts` th
 |---|---|
 | `arcade` | Opens [Arcade's screen](../match/arcade.md) at once |
 | `play`, `play=practice` | Starts a match, or practice, at once, without the front page. A match waits 2 seconds for the look round the arena, unless a key is pressed |
+| `practice`, `practice=dodge` | The page with the [lessons](../training/README.md), or one of them at once |
+| `play=practice&others` | Practice with somebody to get past and a keeper |
+| `size=big` | Another [size of pitch](../match/arcade.md#pitch-size) |
 | `ending=won`, `lost`, `drew` | Goes straight to that ending, without a match |
 | `party=`, `dance=`, `words=`, `remember=`, `fanfare=` | With `ending`: [which one](../match/endings.md#look-at-one) |
 | `campaign`, `at=japan`, `campaign=hello` | The tour round the world, from there, or [one page of it](../campaign/README.md#look-at-it) |
 | `match=<id>` | Which match type |
 | `seed=1` | The same luck every time. Left out, each game differs. Add `assist=0`, or help from earlier matches makes it another match |
 | `arena=<id>`, `player=<id>` | Which. An id that does not exist gives the usual one, with no warning |
+| `two=against`, `two=together` | [Two people](../match/arcade.md#two-people). Works with `ending` too. Nobody is asked: they have what they said last time if that is still there, or else the first has the keyboard and the second a gamepad |
 | `against=<team>` | Who she plays against, with their captain. Works with `ending` too |
 | `quality=low` | As on a slow computer |
 | `view=close` | [How the camera follows](../camera/README.md), without remembering it |
@@ -99,7 +107,7 @@ try {
 ```
 
 - A frame is about one step, not exactly. Look at what happened instead of counting.
-- The text in the panel (`page.locator('pre')`) changes only a few times a second, so run some more frames before
+- The text in the panel (`page.locator('pre')`) begins with the clock and the score in a match. It changes only a few times a second, so run some more frames before
   reading it. Its step time says 0 while the clock is stopped.
 - Take a picture every few frames of a jump or shot. One picture never shows whether a move reads well.
 

@@ -4,21 +4,52 @@ A bot is given the state and answers with a `Command`, the same thing a key pres
 cannot. It lives in `src/simulation/ai/`, and the rules it plays by (tackles, keepers' hands, kick-offs) are in the engine,
 not here: [../engine/](../engine/README.md).
 
+People may change places with a bot in the middle of a match (`changeHands()` in `bot.ts`): whoever is left gets a new bot, which knows nothing of before. See
+[Changing player](../engine/README.md#changing-player).
+
 How good a team is, what it likes to do, and the quiet help for somebody who keeps losing: [teams.md](teams.md).
 
 `createBots(setup, { people, difficulty, style, seed })` in `bot.ts` makes one for everybody who is not in `people`. Each step,
-`commands(state)` gives what they all press. `notes()` says in a few words what each is trying to do; nothing in the game
-shows it yet, so print it in a script.
+`commands(state)` gives what they all press. `notes()` says in a few words what each is trying to do: see [The debug view](#the-debug-view).
 
 ## How a bot thinks, each step
 
 1. **Look** (`sight.ts`). It sees everybody else as they were `reactions.reactionSeconds` ago, moved on by how they were running or how
    the ball was flying. Itself it sees as it is. This is the whole of being slow to notice.
-2. **Decide** (`outfield.ts` or `goalkeeper.ts`, and `flair.ts` for what a team likes: the wall, a pass back, swerving, showing off). The answer is an `Intent`: where to run, which way to aim, which button.
+2. **Decide** (`outfield.ts` or `goalkeeper.ts`, `team.ts` for playing together, and `flair.ts` for what a team likes: the wall, a pass back, swerving, showing off). The answer is an `Intent`: where to run, which way to aim, which button.
    Anything with luck in it is decided **once**, when the moment begins (getting the ball, a shot coming), and kept.
    Deciding afresh sixty times a second makes even an unlikely mistake certain.
 3. **Press** (`bot.ts`). Turns the intent into a stick and buttons, lets go between two presses, and goes round when it has
    run against something for a while.
+
+## Playing as a team
+
+With three or more a side. With two there is only the keeper to pass to, and none of this happens. `team.ts` has the sums, `ai.play.pass` and `ai.play.space` the numbers.
+
+- **Who goes for a loose ball:** whoever gets to it first (`secondsTo()`), not whoever is nearest. Nearest is the one who has just passed it, and the
+  one it was meant for used to walk back to its place.
+- **Who defends:** the nearest one, and the next one too from close by (`reactions.helpsWithin`, further on hard). Never more, so they do not all chase the ball.
+  The rest `cover`: their place in the line-up, moved with the ball (`place()`).
+- **Who helps in attack:** the rest `find space`: further up the pitch, near their place, where the ball can reach them (`space()`). Chosen anew about once a second.
+- **Who they pass to:** `bestMate()`: somebody free, with nobody who could step in the way (`isWayClear()`), rather up the pitch, and rather a person
+  (`pass.person`), because a child who never gets the ball does not want to play. With nobody like that they keep it.
+  They still lose about one pass in five: they see the others late, as in everything.
+- **They call for it.** While a person has the ball, the one `bestMate()` picks says "Here!" now and then. `src/presentation/match/call.ts`, words and
+  times in `game.cues.call`. It is only drawn and changes nothing in the match.
+
+## The debug view
+
+`/?play&debug&match=big-match` opens the tuning panel. Tick **Show what the computer wants**, and over everybody stands the `note` of what they are doing now.
+A person has none. Read it like this:
+
+| They do something odd, and the label says | Look at |
+|---|---|
+| what you expected | how it is done: `steer()` in `bot.ts`, or the reaction time |
+| something else | the branches above that one in `outfield.ts`: the first that fits wins |
+| two labels in turns, quickly | a choice made afresh every step. Decide it once and keep it |
+| `waiting` | the clock: play has not begun |
+
+A trick shows its own note instead (`tricks.ts`). In a script, print `bots.notes()`.
 
 ## The numbers
 
@@ -29,6 +60,9 @@ feels unfair however badly it plays. It has the same run button and energy as sh
   of that keeper has the level of the match. Her keeper counts for as much as the opponent, so this moves the balance more than
   anything else here. It is `hard`, so changing `levels.hard.keeper` changes her keeper on every difficulty.
   `herKeeperSilly` makes that one do fewer silly things than the others: a goal the other way because of her own keeper is no fun.
+- `withFriends`: with friends from the computer she needs less help, because they are as good as the others. So her friends aim a little worse (`aim`), her
+  keeper is worse (`keeper`), and the others notice sooner, help each other and go after the ball more (`help`). `strength` is how much of all that each level gets. `first` is for one friend, and `next` for each one after that. Two a
+  side has no friends, so nothing here changes it.
 - `play`: distances and habits. `standingSeconds` is the longest they stay away from somebody standing still with the ball, except at
   a kick-off, where it is `reactions.kickOffSeconds`, to look at the buttons. `rushEverySeconds` is how long the answer to "shall I run?" is kept.
 
@@ -104,8 +138,11 @@ rest end. `--running`, `--defender` (one more of them near her) and `--again` (t
 level in each window, all three at once. Wanted for the best stick at the best moment about 80, 65 and 50%, at full power 65, 50 and 35%, and no
 way far over 90, 70 and 50%. From 2 m in front the keeper takes the ball off her before a long charge is done; that is meant.
 
-With more than two a side she still wins nearly every time: 18 of 20 with three a side on easy, 10 of 10 with five on medium.
-Nobody can choose those yet. Settle it in 050, when they can.
+With more than two a side it is `ai.withFriends` that keeps it fair. Its `help` does the most, because it sends the others after the ball: a little too much and
+nobody wins on easy. Measured on 29 December with `--style=quick`, 80 matches each, easy, medium and hard: 89, 55 and 18% with three a side, and 85, 56 and 14% with
+five. `--set=ai.withFriends.strength.hard=1` tries another number without changing the file.
+
+How many passes go wrong: `node scripts/passes.mjs` for a game that was played. In game 29, before `team.ts`, it was more than half.
 
 The clumsy script is a guess at her, not her. When she has played, believe her, and change the script to match.
 

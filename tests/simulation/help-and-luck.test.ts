@@ -4,7 +4,7 @@ import { createRandom } from '../../src/core/random.ts';
 import { gives } from '../../src/simulation/assist.ts';
 import { shotVelocity } from '../../src/simulation/aim.ts';
 import { arenaShape } from '../../src/simulation/arena_shape.ts';
-import { against, behind, numbersOf } from '../../src/simulation/ai/numbers.ts';
+import { against, behind, numbersOf, withFriends } from '../../src/simulation/ai/numbers.ts';
 import { newBall } from '../../src/simulation/ball.ts';
 import { keeperReaches } from '../../src/simulation/keeper.ts';
 import type { Timing } from '../../src/simulation/shot.ts';
@@ -67,6 +67,20 @@ describe('a shot at the best moment', () => {
     };
     expect([isReached(null), isReached('wild'), isReached('perfect')]).toEqual([true, true, false]);
   });
+});
+
+it('gives her side less help for every friend from the computer, and none less without friends', () => {
+  const plain = numbersOf('medium');
+  for (const who of ['friend', 'their keeper', 'the others'] as const) expect(withFriends(plain, { friends: 0, level: 'medium', who })).toEqual(plain);
+  const [one, three] = [1, 3].map((friends) => ({
+    aim: withFriends(plain, { friends, level: 'medium', who: 'friend' }).aim, keeper: withFriends(plain, { friends, level: 'medium', who: 'their keeper' }).keeper, others: withFriends(plain, { friends, level: 'medium', who: 'the others' }).reactions,
+  }));
+  expect(one?.aim).toBeLessThan(plain.aim);
+  expect(three?.aim).toBeLessThan(one?.aim ?? 0);
+  expect(one?.keeper).toBeLessThan(plain.keeper);
+  expect(three?.keeper).toBeLessThan(one?.keeper ?? 0);
+  expect(one?.others).toBeGreaterThan(plain.reactions);
+  expect(three?.others).toBeGreaterThan(one?.others ?? 1);
 });
 
 it('fools her own keeper less often than theirs, as far as the number says', () => {

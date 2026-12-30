@@ -1,6 +1,6 @@
 {
   "hints": { "moveSeconds": 0.07, "otherSeconds": 0.25, "staysSeconds": 0.4 },
-  "sounds": { "moveOfOthers": 0.35, "netAfterSeconds": 0.3 },
+  "sounds": { "moveOfOthers": 0.35, "changePlayer": 0.3, "netAfterSeconds": 0.3 },
   "crowd": { "oohFrom": 2, "wildFrom": 4 },
   "words": {
     "often": { "ways": 2, "of": ["goal", "save", "slam-dunk", "jump-shot"] },

@@ -1,4 +1,5 @@
 import { resetCfg } from '../../content/config.ts';
+import { handedOver } from '../../simulation/steering.ts';
 import type { Command } from '../../simulation/types.ts';
 import { startMatch } from '../start_match.ts';
 import { commandsIn } from './commands.ts';
@@ -48,12 +49,12 @@ export function replay({ start, parts }: SavedGame, { settings: which = 'then' }
       const presses = recipe.people.map((id) => ({ id, list: commandsIn(part.commands[id] ?? {}) }));
       for (let step = part.from; step <= part.to; step++) {
         for (const change of part.changes ?? []) if (which === 'then' && change.step === step) putSetting(change.path, change.value);
-        const commands: Record<string, Command> = others(match.state);
+        const pressed: Record<string, Command> = {};
         for (const { id, list } of presses) {
           const command = list[step - part.from];
-          if (command) commands[id] = command;
+          if (command) pressed[id] = command;
         }
-        recorder.step(commands, match.step(commands));
+        recorder.step(pressed, match.step({ ...others(match.state), ...handedOver(match.state, pressed) }));
       }
       const made = recorder.cut()?.();
       const found = made && difference(part, made, stepsPerSecond);

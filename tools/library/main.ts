@@ -3,7 +3,7 @@ import type { Character } from '../../src/content/character.ts';
 import { loadPlayers } from '../character/players.ts';
 import { chip, createControls, group } from '../shared/controls.ts';
 import { byId, el } from '../shared/dom.ts';
-import { createStand } from '../shared/stand.ts';
+import { createStand } from '../../src/presentation/stand.ts';
 import { animationShelf, effectShelf, type Exhibit, graphicShelf, type Shelf } from './shelves.ts';
 
 const SLOW = 0.2;

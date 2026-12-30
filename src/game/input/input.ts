@@ -4,14 +4,23 @@ import {
   actionsDown, type ControlAction, createCommands, createPresses, namesIn, type Stick, withDeadZone,
 } from '../../core/input.ts';
 import type { Command } from '../../simulation/types.ts';
-import { type ChoiceStore, createChoice } from './choice.ts';
-import { gamepadNumbers, type PadMake, readGamepads } from './gamepads.ts';
+import { twoNow } from '../arcade/two.ts';
+import type { ChoiceStore } from './choice.ts';
+import { createControls } from './controls.ts';
+import { gamepadId, gamepadNumbers, type PadMake, readGamepads } from './gamepads.ts';
 import { listenToKeyboard } from './keyboard.ts';
-import { buttonName, keyName } from './names.ts';
-import { createSeats, type Seat } from './seats.ts';
+import { buttonName, sideOf } from './names.ts';
+import { createSeats, type Seat, seatMemory } from './seats.ts';
 
 export type Device = 'keyboard' | 'gamepad';
 export type MenuAction = keyof ReturnType<typeof cfg<'controls.menuButtons'>>;
+
+/**
+ * What each half of a shared keyboard does in a menu. Passing is the button that picks on a gamepad and the key that the join page shows, and
+ * shooting is the one that everybody tries.
+ */
+const HALF_IN_MENU = { up: 'up', down: 'down', left: 'left', right: 'right', pass: 'pick', shoot: 'pick' } as const satisfies Partial<Record<ControlAction, MenuAction>>;
+export type HalfAction = (typeof HALF_IN_MENU)[keyof typeof HALF_IN_MENU];
 
 /** How far to push a stick before it counts as a direction in a menu. */
 const PUSHED = 0.5;
@@ -23,22 +32,15 @@ const waysOf = ({ x, z }: Stick) => {
 /** Make one for the whole game. It listens for as long as the page is open. */
 export function createInput() {
   let padMake: PadMake = 'other';
-  const keyboard = createChoice<string>('kick-and-dunk.keyboard', {
-    presets: () => cfg('controls.keyboard'),
-    usual: () => cfg('controls.defaultKeyboard'),
-    nameOf: keyName,
-    isKey: (value): value is string => typeof value === 'string' && keyName(value) !== undefined,
-  });
-  const gamepad = createChoice<number>('kick-and-dunk.gamepad', {
-    presets: () => cfg('controls.gamepad'),
-    usual: () => cfg('controls.defaultGamepad'),
-    nameOf: (button) => buttonName(button, padMake),
-    isKey: (value): value is number => typeof value === 'number' && buttonName(value) !== undefined,
-  });
+  const controls = createControls();
+  const { keyboard } = controls.alone;
+  const gamepad: ChoiceStore<number> = { ...controls.alone.gamepad, nameOf: (button) => buttonName(button, padMake) };
 
   const commands = createCommands();
   const presses = createPresses<ControlAction>();
   const menuPresses = createPresses<MenuAction>();
+  /** The same for each gamepad, for a page where two people choose at once. */
+  const byPad = new Map<number, ReturnType<typeof createPresses<MenuAction>>>();
   let stick: Stick = { x: 0, z: 0 };
   let look: Stick = { x: 0, z: 0 };
   let lastUsed: Device = 'keyboard';
@@ -46,11 +48,31 @@ export function createInput() {
   let pressedAt = -Infinity;
   let inMenu = false;
   /** With two people, what each of them has in their hands. On her own she has everything. */
-  const seats = createSeats();
-  const persons = seats.all.map(() => ({ commands: createCommands(), stick: { x: 0, z: 0 } as Stick, make: 'other' as PadMake }));
+  const seats = createSeats(undefined, seatMemory(gamepadId));
+  /** Two people are playing, so everybody has their own controls. */
+  let isShared = false;
+  const persons = seats.all.map(() => ({ commands: createCommands(), stick: { x: 0, z: 0 } as Stick, make: 'other' as PadMake, padWas: new Set() as ReadonlySet<number> }));
+
+  const keyboardOf = (person: number) => controls.keyboardOf(person, seats.all[person]);
+  /** Every set of keys that does something now. With two gamepads the usual keys still pause. */
+  function keyboardsNow(): ChoiceStore<string>[] {
+    const theirs = isShared ? seats.all.flatMap((seat, i) => (typeof seat === 'string' ? [keyboardOf(i)] : [])) : [];
+    return theirs.length ? theirs : [keyboard];
+  }
+
+  /** What a key does in a menu, only while two people share the keyboard. Also between matches, when `isShared` is off. */
+  function halfKey(code: string): HalfAction | undefined {
+    if (!twoNow() || !seats.all.every((seat) => seat === 'left' || seat === 'right')) return undefined;
+    for (const person of seats.all.keys()) {
+      const bindings = keyboardOf(person).bindings();
+      const action = namesIn(HALF_IN_MENU).find((each) => bindings[each].includes(code));
+      if (action) return HALF_IN_MENU[action];
+    }
+    return undefined;
+  }
 
   const keys = listenToKeyboard({
-    isBound: (code) => Object.values(keyboard.bindings()).some((codes) => codes.includes(code)),
+    isBound: (code) => keyboardsNow().some((store) => Object.values(store.bindings()).some((codes) => codes.includes(code))),
     inMenu: () => inMenu,
     onChange(what) {
       update();
@@ -69,20 +91,34 @@ export function createInput() {
     padMake = pad.make ?? padMake;
     if ([...pad.down].some((button) => !padWas.has(button))) pressedAt = performance.now();
     padWas = pad.down;
-    const down = new Set([...actionsDown(keyboard.bindings(), keys), ...actionsDown(gamepad.bindings(), pad.down)]);
-    commands.update(down);
+    const down = new Set([...keyboardsNow().flatMap((store) => [...actionsDown(store.bindings(), keys)]), ...(isShared ? [] : actionsDown(gamepad.bindings(), pad.down))]);
     seats.look(gamepadNumbers(), (number) => readGamepads(number).down);
     persons.forEach((person, i) => {
       const seat = seats.all[i];
       if (seat === undefined) return;
-      if (seat === 'keyboard') return person.commands.update(actionsDown(keyboard.bindings(), keys));
+      if (typeof seat === 'string') return person.commands.update(actionsDown(keyboardOf(i).bindings(), keys));
       const own = readGamepads(seat);
-      person.stick = withDeadZone(own.stick, stickDeadZone);
+      // While one of them holds a button down, the other's press of the same one is a press too.
+      if (isShared && [...own.down].some((button) => !person.padWas.has(button))) pressedAt = performance.now();
+      person.padWas = own.down;
+      const its = controls.gamepadOf(i);
+      const theirs = actionsDown(its.bindings(), own.down);
+      person.stick = withDeadZone(own.stick, gamepadPreset(its.preset()).stickDeadZone);
       person.make = own.make ?? person.make;
-      person.commands.update(actionsDown(gamepad.bindings(), own.down));
+      person.commands.update(theirs);
+      if (isShared) for (const action of theirs) down.add(action);
     });
+    commands.update(down);
     presses.update(down);
     menuPresses.update(new Set([...actionsDown(cfg('controls.menuButtons'), pad.down), ...waysOf(stick)]));
+    if (inMenu) {
+      for (const number of gamepadNumbers()) {
+        const its = byPad.get(number) ?? createPresses<MenuAction>();
+        byPad.set(number, its);
+        const { down: held, stick: pushed } = readGamepads(number);
+        its.update(new Set([...actionsDown(cfg('controls.menuButtons'), held), ...waysOf(withDeadZone(pushed, stickDeadZone))]));
+      }
+    }
   }
 
   /** Forgets every press so far. Call it when play starts, or carries on after a pause. */
@@ -92,11 +128,15 @@ export function createInput() {
     for (const person of persons) person.commands.startFresh();
     presses.forget();
     menuPresses.forget();
+    for (const its of byPad.values()) its.forget();
   }
 
-  // She may use any key to say that she wants the keyboard, not only those of the game.
+  // Any key says that somebody wants the keyboard, not only those of the game. Which half it is on says whose it is.
   window.addEventListener('keydown', ({ code, repeat, ctrlKey, altKey, metaKey }) => {
-    if (!repeat && !ctrlKey && !altKey && !metaKey && code !== 'Escape') seats.pressed('keyboard');
+    if (repeat || ctrlKey || altKey || metaKey) return;
+    if (code !== 'Escape') seats.pressed(sideOf(code));
+    // The match is gone when its ending asks who is still tapping, and with it the keys of the two halves.
+    if (halfKey(code)) pressedAt = performance.now();
   });
 
   return {
@@ -108,7 +148,12 @@ export function createInput() {
       update();
       const own = person === undefined ? undefined : persons[person];
       if (!own) return commands.next(stick);
-      return own.commands.next(seats.all[person ?? 0] === 'keyboard' ? { x: 0, z: 0 } : own.stick);
+      return own.commands.next(typeof seats.all[person ?? 0] === 'string' ? { x: 0, z: 0 } : own.stick);
+    },
+    /** How many play. With two, each has controls of their own, and only those count. */
+    setPeople(many: number): void {
+      isShared = many > 1;
+      startFresh();
     },
     /** What each of two people plays on. */
     seats,
@@ -116,12 +161,15 @@ export function createInput() {
     handsOf(person: number): Hands {
       const make = () => persons[person]?.make ?? 'other';
       return {
-        lastUsed: () => (seats.all[person] === 'keyboard' ? 'keyboard' : 'gamepad'),
+        lastUsed: () => (typeof seats.all[person] === 'string' ? 'keyboard' : 'gamepad'),
         padMake: make,
-        keyboard,
-        gamepad: { ...gamepad, nameOf: (button) => buttonName(button, make()) },
+        // Asked each time, because they may sit down somewhere else.
+        get keyboard() { return keyboardOf(person); },
+        gamepad: { ...controls.gamepadOf(person), nameOf: (button) => buttonName(button, make()) },
       };
     },
+    /** What the keys of a person do on a seat that they may not have yet. */
+    keyboardOf: controls.keyboardOf,
     /** True once for each press, for things that are not part of the simulation, such as pause. */
     pressed(action: ControlAction): boolean {
       update();
@@ -153,6 +201,14 @@ export function createInput() {
       update();
       return namesIn(cfg('controls.menuButtons')).filter(menuPresses.take);
     },
+    halfKey,
+    /** New presses for moving round a menu, for each gamepad on its own. Keys are not in it. */
+    pressesBySeat(): ReadonlyMap<Seat, readonly MenuAction[]> {
+      update();
+      return new Map([...byPad].map(([number, its]) => [number, namesIn(cfg('controls.menuButtons')).filter(its.take)]));
+    },
+    /** Whether a gamepad is still plugged in. A keyboard always is. */
+    isThere: (seat: Seat): boolean => typeof seat === 'string' || gamepadNumbers().includes(seat),
   };
 }
 export type Input = ReturnType<typeof createInput>;
@@ -161,7 +217,7 @@ export type Input = ReturnType<typeof createInput>;
 export interface Hands {
   lastUsed(): Device;
   padMake(): PadMake;
-  keyboard: ChoiceStore<string>;
-  gamepad: ChoiceStore<number>;
+  readonly keyboard: ChoiceStore<string>;
+  readonly gamepad: ChoiceStore<number>;
 }
 export type { Seat };

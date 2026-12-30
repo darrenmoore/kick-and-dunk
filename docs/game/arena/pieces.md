@@ -88,12 +88,13 @@ the ones you need.
 
 ## See it and test it
 
-1. `npm run typecheck`, then `npx vitest run arena`. The tests load every piece but never call `build()`,
-   so a piece that crashes when drawn still passes. For an element, also `npx vitest run elements`.
+1. `npm run typecheck`, then `npx vitest run arena`. `arena-build` builds every piece and floor by
+   itself, on High and Low and with each setting at both ends, and looks for crashes and numbers that are none. It has no graphics card, so
+   it knows nothing about shaders or about how it looks. For an element, also `npx vitest run elements`.
 2. Open http://localhost:5280/tools/arena/ and tick it, under Scenery or Things to play with.
 3. Drag each of its settings to both ends, then Pitch, Long and Wide to both ends. Nothing may stand on
    the grass, float, or be cut off.
 4. Try Low quality, Look around, both Goal! buttons, and the other arenas.
 5. Add it to an arena file with real `places`, because the tool cannot move pieces. Then take a picture
-   and compare it with the ones in `docs/build/active/initial/`:
+   and compare it with the ones in `docs/build/done/initial/`:
    `node scripts/screenshot.mjs tools/arena/ my-piece --size=1920x1080 --click="#full"`

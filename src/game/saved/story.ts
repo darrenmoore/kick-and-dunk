@@ -1,3 +1,4 @@
+import { creditedTo, personOf } from '../../simulation/steering.ts';
 import type { Command, Side, Vec3 } from '../../simulation/types.ts';
 import { buttonsIn, commandsIn } from './commands.ts';
 import { createPlayback, type Playback } from './playback.ts';
@@ -11,6 +12,8 @@ export interface KeeperStood { player: string; action: string; fromMiddle: numbe
 export interface Shot {
   step: number;
   player: string;
+  /** Who was playing them, if it was not their own player. Null for the computer, when their own person was somebody else. */
+  person?: string | null;
   how: 'shot' | 'throw' | 'pass' | 'run';
   at: Vec3;
   /** In words, as on the screen: "bottom right". */
@@ -33,10 +36,11 @@ export interface Shot {
 }
 
 export type Entry = { step: number } & (
-  | { kind: 'score'; into: 'goal' | 'hoop'; team: string; player: string | null; points: number; long: boolean; ownGoal: boolean; score: Record<string, number>; shot?: Shot }
-  | { kind: 'save'; player: string; shot?: Shot }
+  | { kind: 'score'; into: 'goal' | 'hoop'; team: string; player: string | null; person?: string | null; points: number; long: boolean; ownGoal: boolean; score: Record<string, number>; shot?: Shot }
+  | { kind: 'save'; player: string; person?: string | null; shot?: Shot }
   | { kind: 'near-miss'; side: Side; shot?: Shot }
-  | { kind: 'lost'; player: string; how: LostHow; to: string; at: Vec3; place: string }
+  | { kind: 'lost'; player: string; person?: string | null; how: LostHow; to: string; at: Vec3; place: string }
+  | { kind: 'switch'; person: string; player: string }
   | { kind: 'whistle'; why: string }
   | { kind: 'over'; winner: string | null });
 
@@ -44,6 +48,7 @@ export type LostHow = 'tackled' | 'taken by the keeper' | 'a pass went to them' 
 
 export interface Tally { taken: number; scored: number }
 
+/** What somebody did, and with it what a person did while they played a teammate. */
 export interface Totals {
   player: string;
   team: string;
@@ -70,7 +75,7 @@ export interface Story {
   playback: Playback;
   entries: Entry[];
   totals: Totals[];
-  /** What a person asked for in a step. */
+  /** What the person who played this player in a step asked for. */
   commandAt(player: string, step: number): Command | undefined;
 }
 
@@ -86,7 +91,15 @@ export function storyOf(game: SavedGame): Story {
   const { events } = playback;
   const from = parts[0]?.from ?? 1;
   const commands = new Map(people.map((id) => [id, parts.flatMap((part) => commandsIn(part.commands[id] ?? {}))]));
-  const commandAt = (player: string, step: number) => commands.get(player)?.[step - from];
+  /** Whom the people were playing while this step was played. They change at the end of one. */
+  const during = (step: number) => ({ plays: playback.playsAt(step - 1) });
+  const nameFor = (player: string, step: number) => creditedTo(during(step), player);
+  const commandAt = (player: string, step: number) => commands.get(personOf(during(step), player) ?? '')?.[step - from];
+  function played(player: string, step: number): { person?: string | null } {
+    const person = personOf(during(step), player);
+    if (person === undefined) return { person: null };
+    return person === player ? {} : { person };
+  }
 
   const known = new Map(setup.players.map((each) => [each.id, each]));
   const teamOf = (id: string | null) => (id === null ? undefined : known.get(id)?.team);
@@ -113,6 +126,7 @@ export function storyOf(game: SavedGame): Story {
     return {
       step, at, side: to,
       player: event.player,
+      ...played(event.player, step),
       how: !sent ? 'run' : event.type === 'kick' ? 'shot' : event.type === 'throw' ? 'throw' : 'pass',
       place: placeOf(at, setup.arena.pitch),
       fromLine: Math.max(0, to === 'right' ? lineAt - at.x : lineAt + at.x),
@@ -153,7 +167,7 @@ export function storyOf(game: SavedGame): Story {
   const score: Record<string, number> = { ...playback.stateAt(playback.first).score };
 
   function lose(step: number, player: string, to: string, how: LostHow, at: Vec3): void {
-    losses.push({ kind: 'lost', step, player, to, how, at, place: placeOf(at, setup.arena.pitch) });
+    losses.push({ kind: 'lost', step, player, ...played(player, step), to, how, at, place: placeOf(at, setup.arena.pitch) });
   }
 
   for (const event of events) {
@@ -188,8 +202,11 @@ export function storyOf(game: SavedGame): Story {
     } else if (event.type === 'goal' || event.type === 'hoop') {
       score[event.team] = (score[event.team] ?? 0) + event.points;
       const shot = moved.get(event.ball);
+      const isTheirs = shot?.player === event.player && SENT.includes(shot.type);
       entries.push({
-        kind: 'score', step, into: event.type, team: event.team, player: event.player, points: event.points, long: event.long,
+        kind: 'score', step, into: event.type, team: event.team, player: event.player,
+        // Whoever it was when they shot. They may have changed while it flew.
+        ...(event.player === null ? {} : played(event.player, isTheirs ? shot.step : step)), points: event.points, long: event.long,
         ownGoal: event.player !== null && teamOf(event.player) !== event.team,
         score: { ...score },
         ...(shot ? { shot: shotFrom(shot, event.side, event) } : {}),
@@ -198,16 +215,20 @@ export function storyOf(game: SavedGame): Story {
     } else if (event.type === 'save' || event.type === 'near-miss') {
       const shot = moved.get(event.ball);
       const from = shot && SENT.includes(shot.type) ? { shot: shotFrom(shot) } : {};
-      entries.push(event.type === 'save' ? { kind: 'save', step, player: event.player, ...from } : { kind: 'near-miss', step, side: event.side, ...from });
-    } else if (event.type === 'whistle') entries.push({ kind: 'whistle', step, why: event.why });
+      entries.push(event.type === 'save' ? { kind: 'save', step, player: event.player, ...played(event.player, step), ...from } : { kind: 'near-miss', step, side: event.side, ...from });
+    } else if (event.type === 'switch') entries.push({ kind: 'switch', step, person: event.person, player: event.player });
+    else if (event.type === 'whistle') entries.push({ kind: 'whistle', step, why: event.why });
     else if (event.type === 'over') entries.push({ kind: 'over', step, winner: event.winner });
   }
   // A shot that was saved says so already.
   const isSaved = ({ step, how }: { step: number; how: LostHow }) => how === 'they got the shot' && entries.some((entry) => entry.kind === 'save' && entry.step === step);
-  entries.push(...losses.filter((loss) => people.includes(loss.player) && !isSaved(loss)));
+  entries.push(...losses.filter((loss) => people.includes(nameFor(loss.player, loss.step)) && !isSaved(loss)));
   entries.sort((one, two) => one.step - two.step);
 
   const scores = entries.flatMap((entry) => (entry.kind === 'score' ? [entry] : []));
+
+  const scorerOf = ({ player, person, step, shot }: (typeof scores)[number]) =>
+    person ?? (player === null ? undefined : nameFor(player, shot?.player === player ? shot.step : step));
 
   function pressesOf(player: string): Record<string, number> {
     const pressed: Record<string, number> = {};
@@ -221,11 +242,11 @@ export function storyOf(game: SavedGame): Story {
   }
 
   const totals = setup.players.map(({ id, team }): Totals => {
-    const hers = scores.filter(({ player, ownGoal }) => player === id && !ownGoal);
+    const hers = scores.filter((entry) => scorerOf(entry) === id && !entry.ownGoal);
     const shots: Totals['shots'] = {};
     const charges = new Map(CHARGES.map((charge) => [charge, { taken: 0, scored: 0 }]));
     for (const event of events) {
-      if ((event.type !== 'kick' && event.type !== 'throw') || event.player !== id || !isAtGoal(event)) continue;
+      if ((event.type !== 'kick' && event.type !== 'throw') || nameFor(event.player, event.step) !== id || !isAtGoal(event)) continue;
       const wentIn = hers.some(({ shot }) => shot?.step === event.step);
       const place = (shots[placeOf(event.at, setup.arena.pitch)] ??= { taken: 0, scored: 0 });
       const charge = event.type === 'kick' && event.charge !== undefined ? charges.get(chargeOf(event.charge)) : undefined;
@@ -235,10 +256,10 @@ export function storyOf(game: SavedGame): Story {
       }
     }
     const lost: Totals['lost'] = {};
-    for (const { player, how } of losses) if (player === id) lost[how] = (lost[how] ?? 0) + 1;
+    for (const { player, how, step } of losses) if (nameFor(player, step) === id) lost[how] = (lost[how] ?? 0) + 1;
     const ways = new Map<string, Shot[]>();
     for (const { shot } of hers) if (shot) ways.set(habitOf(shot), [...ways.get(habitOf(shot)) ?? [], shot]);
-    const count = (type: SavedEvent['type']) => events.filter((event) => event.type === type && 'player' in event && event.player === id).length;
+    const count = (type: SavedEvent['type']) => events.filter((event) => event.type === type && 'player' in event && event.player !== null && nameFor(event.player, event.step) === id).length;
     return {
       player: id, team, shots, lost,
       charges: Object.fromEntries([...charges].filter(([, { taken }]) => taken)),

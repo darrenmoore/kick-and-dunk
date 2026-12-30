@@ -1,13 +1,13 @@
 # 058 Every win different
 
-**Finished 2026-12-29.** A country can already choose the party after its match (`shows.party`), one of its own is in `../../active/065-campaign/`.
-What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** A country can already choose the party after its match (`shows.party`), one of its own is in `../065-campaign/`.
+What only the owner can say is in `../initial/PROGRESS.md`.
 
 Winning looks the same each time now. Make her wonder what will happen this time.
 
 **At the end:** ten wins in a row give ten different endings, and the words fit the match she has just played.
 
-Read first: `docs/game/match/` (endings), `docs/game/library/`, `docs/game/character/animation.md`. Look at `../../active/initial/win-loose.png`.
+Read first: `docs/game/match/` (endings), `docs/game/library/`, `docs/game/character/animation.md`. Look at `../initial/win-loose.png`.
 
 ## What changes from win to win
 

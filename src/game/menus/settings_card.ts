@@ -2,9 +2,9 @@ import { el } from '../../../tools/shared/dom.ts';
 import { cameraView, cameraViewIds } from '../../content/lookup.ts';
 import type { VolumeName } from '../../presentation/audio/volumes.ts';
 import type { Input } from '../input/input.ts';
-import { capFor } from '../input/key_caps.ts';
 import { type Settings, settings } from '../settings.ts';
 import { gameAudio, volumes } from '../sound.ts';
+import { changePlayerRows } from './change_player.ts';
 import { openMenu } from './navigate.ts';
 import './settings_card.css';
 
@@ -18,6 +18,7 @@ const MUSIC = ['match-music', 'menu-music'];
 
 const ICONS = {
   sound: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500Z" /><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" />',
+  playing: '<circle cx="12" cy="12" r="9.500" /><path d="M12 7.500 16.300 10.600 14.700 15.700H9.300L7.700 10.600Z" />',
   picture: '<path d="M2.500 12Q12 1.500 21.500 12 12 22.500 2.500 12Z" /><circle cx="12" cy="12" r="3" />',
 };
 
@@ -77,18 +78,18 @@ export function openSettings(root: HTMLElement, { input, onClose }: { input: Inp
   const best = look('Best picture', 'quality', 'high');
   const smooth = look('Fastest', 'quality', 'low');
   const calm = look('Calmer picture', 'calm', true, false);
+  const help = look('Help to the ball', 'ballHelp', true, false);
   const views = cameraViewIds().map((id) => look(cameraView(id).label, 'view', id));
   function refreshLooks() {
-    for (const { refresh } of [best, smooth, calm, ...views]) refresh();
+    for (const { refresh } of [best, smooth, calm, help, ...views]) refresh();
     // The camera stays still then. What she chose is kept.
     for (const { button } of views) button.disabled = settings.get().calm;
   }
   refreshLooks();
 
   const done = el('button', { type: 'button', className: 'yellow' }, 'Done');
-  done.dataset.back = '';
   root.replaceChildren(el('section', { className: 'controls settings', ariaLabel: 'Settings' },
-    el('h1', {}, 'Settings'),
+    el('h1', { className: 'dialog-title' }, 'Settings'),
     el('div', { className: 'groups' },
       group('Sound', ICONS.sound,
         ...VOLUMES.map(([name, text]) => slider(text, volumes.get()[name], (share) => {
@@ -103,17 +104,17 @@ export function openSettings(root: HTMLElement, { input, onClose }: { input: Inp
         slider('Fireworks', settings.get().effects, (effects) => settings.set({ effects })),
         slider('Shaking', settings.get().shake, (shake) => settings.set({ shake })),
         el('div', { className: 'views', role: 'group', ariaLabel: 'Camera' },
-          el('span', {}, 'Camera ', capFor(input, 'view')), ...views.map(({ button }) => button)),
-        calm.button)),
+          el('span', {}, 'Camera'), ...views.map(({ button }) => button)),
+        calm.button),
+      group('Playing', ICONS.playing, help.button, ...changePlayerRows())),
     el('footer', {}, done)));
 
-  const closeMenu = openMenu(root, {
-    input,
-    back() {
-      closeMenu();
-      if (ourMusic) audio.stop('menu-music');
-      root.replaceChildren();
-      onClose();
-    },
-  });
+  const close = () => {
+    closeMenu();
+    if (ourMusic) audio.stop('menu-music');
+    root.replaceChildren();
+    onClose();
+  };
+  done.addEventListener('click', close, { once: true });
+  const closeMenu = openMenu(root, { input, back: close });
 }

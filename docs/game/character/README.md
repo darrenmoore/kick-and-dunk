@@ -50,8 +50,11 @@ the run goes).
 
 - One mesh per joint. Each is drawn three times (body, outline, shadow), which keeps a player just under 40
   draw calls, and there are ten on the pitch.
-- Every hair style works with every extra, and extras work with each other. "Surprise me" picks them at
-  random, so she will see every mix.
+- **In a match on Low** the same pieces are one mesh for the whole body (`inOnePiece()` in `model.ts`), and round shapes have fewer sides (`lowDetail` in
+  `characters.json`). From the camera of a match it has to look the same, and High never changes with it. Menus, endings and tools always show High.
+  A match keeps the players it began with, also when she changes the quality in the pause menu.
+- Every hair style works with every extra, and extras work with each other in any mix of places: one hat, one pair of glasses and so on.
+  "Surprise me" picks them at random, so she will see every mix.
 - Every style, extra and clip works on the smallest and largest body in `characters.limits`.
 - Players are recognised from the game camera by outline and colour. Small detail is lost at that size.
 
@@ -61,13 +64,15 @@ the run goes).
 - Choose colours with `contrast()` where they sit on a kit or hair colour. She can pick any colour, and
   white on white disappears.
 - Size arm and leg wear by `girth` and body wear by `build`, or it sinks into wide players.
+- Give a flat or pointed shape `exact: true` if it looks wrong with fewer sides on Low, as the shoes and the butterfly wings did.
 - Call `dispose()` on a model you are finished with. It frees the graphics memory and hands its material on
   to the next model.
 
 ## Do not
 
 - Do not add a mesh to a joint for a new part. Draw it into that joint's `Sculpt`, which adds no draw calls;
-  a separate mesh adds up to three for each player.
+  a separate mesh adds up to three for each player, and Low would not have it.
+- Do not look for a joint's mesh from outside. Use `parts` to draw the body again somewhere else, and `cover()` for one more material over all of it.
 - Do not rebuild a model during a match. Building one can take longer than a frame. Move and pose it.
 - Do not rename the key of a hair style or extra. Player files save them by key, so saved players would
   quietly lose theirs. Change its `label` instead.

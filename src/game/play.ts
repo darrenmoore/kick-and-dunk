@@ -12,7 +12,8 @@ import { colorOfPerson } from '../presentation/match/player.ts';
 import { createMatchView } from '../presentation/match/view.ts';
 import { createWay } from '../presentation/match/way.ts';
 import { createViewport } from '../presentation/viewport.ts';
-import type { Command, MatchEvent, Side } from '../simulation/types.ts';
+import { handedOver, steeredBy } from '../simulation/steering.ts';
+import type { Command, MatchEvent, MatchState, Side } from '../simulation/types.ts';
 import { createCameraCrew } from './camera_crew.ts';
 import { createThrills } from './excitement/thrills.ts';
 import { createHud } from './hud/hud.ts';
@@ -21,6 +22,7 @@ import type { Input } from './input/input.ts';
 import { createMatchSounds } from './match_sounds.ts';
 import { type Outcome, outcomeOf } from './ending/outcome.ts';
 import { createStory } from './ending/story.ts';
+import { createReplay } from './replay/replay.ts';
 import { keepGame } from './saved/keep_game.ts';
 import { settings } from './settings.ts';
 import { type Mode, type Plan, planGame } from './setup.ts';
@@ -37,7 +39,8 @@ const FIRST_WORDS_MS = 450;
 async function showWordsOnce(picture: HTMLElement) {
   const layer = el('div', { className: 'hud', ariaHidden: 'true' });
   picture.append(layer);
-  addGraphic(layer, bigWords).show({ text: 'Goal!' });
+  // With the plate for points, which only a hoop has: its glow takes as long as the words.
+  addGraphic(layer, bigWords).show({ text: 'Goal!', points: 2 });
   await new Promise((done) => setTimeout(done, FIRST_WORDS_MS));
   layer.remove();
 }
@@ -52,15 +55,19 @@ export interface Game {
  * Puts a game on the screen and runs it. Who plays is decided in setup.ts. For checks, the address can also say
  * `quality=low`, `view=close`, `mute` and `debug`.
  */
-export function startGame(container: HTMLElement, { input, onExit, onOver, mode, opening = false, plan: decided }: {
+export function startGame(container: HTMLElement, { input, onExit, onOver, onStep, mode, opening = false, replays = false, plan: decided }: {
   input: Input;
   /** She chose to stop. */
   onExit(): void;
   /** The match has ended and "Full time!" has been read. Called once. */
   onOver(outcome: Outcome): void;
+  /** After each step of the match, for whoever wants to know what happens in it. */
+  onStep?(events: readonly MatchEvent[], state: MatchState): void;
   mode: Mode;
   /** A look round the arena before the first kick-off of a match. */
   opening?: boolean;
+  /** Great goals and hoops of a match are seen once more. */
+  replays?: boolean;
   /** Who plays whom, when that has been decided already, as in the campaign. */
   plan?: Plan;
 }): Game {
@@ -70,21 +77,24 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
   const { arena, cast, mine, people: ids, teams, rules, goal } = plan;
   /** With two, each has what they said they wanted to play on. On her own she has everything there is. */
   const isShared = ids.length > 1;
+  input.setPeople(ids.length);
 
-  const { match, others, recipe } = plan.start();
+  const { match, others, notes, recipe } = plan.start(settings.get());
   const kept = keepGame({ recipe, state: match.state, cast, mode, address });
+  /** Whomever each of them is playing now. The same list all through the match, so whoever was given it sees every change. */
+  const bodies = [...ids];
   const people = ids.map((id, i) => {
     const { team = '', name = '' } = cast.find((each) => each.id === id) ?? {};
     const [end, ...more] = recipe.setup.attacks[team] ?? [];
     return {
-      id, team, name, color: colorOfPerson(i), hands: isShared ? input.handsOf(i) : input,
+      id, team, name, color: colorOfPerson(i), changes: recipe.setup.switching?.how[id] !== undefined, hands: isShared ? input.handsOf(i) : input,
       /** Where they score, if it is only one. */
       goal: more.length ? undefined : end,
       // Each match has more to tell about one than about the other, and the ending is about whoever won.
       story: createStory({ mine: id, players: cast, rules }),
     };
   });
-  const goalOf = (id: string): Side | undefined => people.find((each) => each.id === id)?.goal;
+  const goalOf = (body: string): Side | undefined => people[bodies.indexOf(body)]?.goal;
   /** Whom the crowd is for: her team, and also the other one if a person plays in it. */
   const ours = [...new Set(people.map(({ team }) => team))];
   const command = (): Record<string, Command> => (isShared ? Object.fromEntries(ids.map((id, i) => [id, input.command(i)])) : { [mine]: input.command() });
@@ -110,9 +120,9 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
   viewport.setQuality(drawnFor);
   const ground = createArenaModel(arena, drawnFor);
   const crew = createCameraCrew({
-    arena, says: recipe.computer?.style && cfg(`difficulty.says.${recipe.computer.style}`), camera, picture, people: () => ids, towards: goalOf, input, address,
+    arena, says: recipe.computer?.style && cfg(`difficulty.says.${recipe.computer.style}`), camera, picture, people: () => bodies, towards: goalOf, input, address,
   });
-  const view = createMatchView(cast, { people: ids, camera, home: crew.home });
+  const view = createMatchView(cast, { people: ids, camera, home: crew.home, attacks: recipe.setup.attacks, quality: drawnFor, ...(rules ? { names: () => crew.showing === undefined } : {}) });
   scene.add(ground.object, view.object);
   const ways = people.flatMap(({ id, goal: end, color }) => (goal && end ? [createWay({ arena, goal: end, mine: id, settings: settings.get, ...(isShared ? { color } : {}) })] : []));
   for (const way of ways) scene.add(way.object);
@@ -121,7 +131,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
   const audio = address.has('mute') ? undefined : gameAudio();
   void audio?.preload();
   audio?.play('match-music');
-  const sounds = audio && createMatchSounds(audio, { myTeam: ours, mine: ids, rules, panOf: crew.panOf });
+  const sounds = audio && createMatchSounds(audio, { myTeam: ours, mine: bodies, rules, panOf: crew.panOf });
 
   const makeShow = () => {
     const made = createShow({
@@ -135,12 +145,24 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
   /** For what is shown and said, never for the match itself. */
   const luck = Number(address.get('seed') ?? Date.now());
   const thrills = createThrills({
-    setup: recipe.setup, myTeam: ours, people: recipe.people, audio, show: () => show, ground, luck,
+    setup: recipe.setup, myTeam: ours, people: bodies, audio, show: () => show, ground, luck,
   });
+
+  const replay = rules && replays ? createReplay({
+    arena, ours, camera, picture, input, settings: () => ({ ...settings.get(), view: crew.view }),
+    onCut(isReplay) {
+      view.cut(isReplay);
+      show.cut(isReplay);
+    },
+    onEvent: (event, state) => show.onEvent(event, state),
+    onNet: ground.onClang,
+  }) : undefined;
+  if (replay) picture.append(replay.veil);
 
   const hud = createHud({ teams, people, onPause: pause, rules, goal, moves: recipe.setup.moves, luck });
   const workbench = createWorkbench({ arena, scene, open: address.has('debug'), computer: recipe.computer });
-  hud.element.append(...crew.onTop);
+  picture.append(workbench.thoughts);
+  hud.element.append(...crew.onTop, ...(replay ? [replay.sign] : []));
   picture.append(hud.element);
   screen.append(workbench.element);
 
@@ -161,39 +183,48 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
     const { steps, between } = stepper.advance(seconds * show.pace);
     share = between;
     for (let i = 0; i < steps; i++) {
+      if (replay?.begins(match.state)) return void (share = 1);
       before = structuredClone(match.state);
-      const commands = { ...others(match.state), ...command() };
-      const events = match.step(commands);
-      kept?.step(commands, events);
+      const presses = command();
+      const events = match.step({ ...others(match.state), ...handedOver(match.state, presses) });
+      kept?.step(presses, events);
+      replay?.step(before, events);
       for (const { story } of people) story.step(events, match.state);
+      onStep?.(events, match.state);
       events.forEach(onEvent);
       thrills.step(before, match.state, events);
+      // Last, because everything in this step was done by whomever they were.
+      ids.forEach((id, i) => void (bodies[i] = steeredBy(match.state, id)));
     }
     if (steps) workbench.stepped((performance.now() - started) / steps);
   }
 
   function drawFrame(seconds: number) {
     if (!paused && (input.pressed('pause') || (isShared && begun && input.seats.missing() >= 0))) pause();
-    if (begun && !paused && input.pressed('view')) crew.change();
+    if (begun && !paused && !replay?.isOn && input.pressed('view')) crew.change();
     const seen = begun && !paused ? seconds : 0;
-    // The match waits for the opening, but nothing in the picture does.
-    const moved = crew.holds ? 0 : seen;
+    // The match waits for the opening and for a replay, but nothing in the picture does.
+    const moved = crew.holds || replay?.isOn ? 0 : seen;
     if (moved) play(seconds);
     if (match.state.clock?.phase === 'over' && !leaving) {
       sinceOver += moved;
       if (sinceOver > cfg('ending.fullTimeSeconds')) leave(() => onOver({ ...outcomeOf(plan, match.state, people.map(({ story }) => story.tell())), game: kept?.number }));
     }
-    crew.update(before, match.state, share, seen);
-    nudge.apply(camera, seen, crew.near);
+    const again = replay?.show(seen);
+    const drawn = again ?? { before, now: match.state, share };
+    if (!again) {
+      crew.update(before, match.state, share, seen);
+      nudge.apply(camera, seen, crew.near);
+    }
     camera.updateMatrixWorld();
-    view.draw(before, match.state, share, seen);
+    view.draw(drawn.before, drawn.now, drawn.share, seen);
     for (const way of ways) way.draw(match.state, seen);
     ground.update(seconds);
-    show.draw(before, match.state, share, seen);
+    show.draw(drawn.before, drawn.now, drawn.share, seen);
     thrills.update(seen);
     sounds?.update(match.state);
     hud.update(match, moved);
-    workbench.update(match.state, seconds, viewport.drawCalls(), thrills);
+    workbench.update(match.state, seconds, viewport.drawCalls(), thrills, { notes, camera });
   }
 
   function leave(then: () => void) {
@@ -209,7 +240,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
     audio?.setHype(0);
     kept?.send();
     openPauseCard(picture, {
-      input, people,
+      input,
       game: kept?.number,
       title() {
         const gone = isShared ? people[input.seats.missing()] : undefined;
@@ -251,6 +282,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
     ready: getReady(),
     stop() {
       kept?.stop();
+      input.setPeople(1);
       document.removeEventListener('visibilitychange', onHidden);
       forgetSettings();
       sounds?.stop();
@@ -259,6 +291,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, mode,
       audio?.setHype(1);
       workbench.dispose();
       crew.dispose();
+      replay?.dispose();
       show.dispose();
       for (const way of ways) way.dispose();
       view.dispose();

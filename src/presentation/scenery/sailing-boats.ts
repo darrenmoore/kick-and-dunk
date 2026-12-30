@@ -57,7 +57,7 @@ export default definePiece({
     const geometry = joined(parts);
     const each = (name: string, value: (i: number) => number) => geometry.setAttribute(name, new InstancedBufferAttribute(Float32Array.from({ length: count }, (_, i) => value(i)), 1));
     each('own', (i) => (i < many ? i % SAILS.length : surfer));
-    each('start', (i) => ((i + random(0.2, 0.8)) / many) * reach * 2);
+    each('start', (i) => ((i + random(0.2, 0.8)) / Math.max(1, many)) * reach * 2);
     const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
     const cheer = { value: 0 };
     const time = moving(material, `

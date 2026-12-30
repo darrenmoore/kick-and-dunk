@@ -9,11 +9,11 @@ import { capFor } from '../../src/game/input/key_caps.ts';
 import { byId, el } from '../shared/dom.ts';
 import { isUnsaved } from '../shared/files.ts';
 import { createSaveBar, stopTelling, tell } from '../shared/save_bar.ts';
-import { type Attempt, type Circumstances, createAttempt, isScoring, tryOften } from './attempt.ts';
+import { type Attempt, type Circumstances, createAttempt, isScoring, tryOften } from '../../src/game/training/attempt.ts';
 import { createLesson } from './lesson.ts';
 import { buttonOf, builtIn, isSuper, loadMoves, type MoveEntry, moveFiles, problemWith } from './moves.ts';
 import { createPanel, type Others } from './panel.ts';
-import { createStage } from './stage.ts';
+import { createStage } from '../../src/game/training/stage.ts';
 import { createTwoPeople } from './two_people.ts';
 
 const SLOW = 0.25;
@@ -57,8 +57,12 @@ if (!arena) throw new Error('There is no arena to play in');
 
 const input = createInput();
 const twoPeople = createTwoPeople(input);
-/** With a friend on the controller, the keys are still hers. */
-const herInput: typeof input = { ...input, lastUsed: () => (others.defender === 'friend' ? 'keyboard' : input.lastUsed()) };
+/** With a friend she always has keys: all of them, or those of the left half. */
+const herInput: typeof input = {
+  ...input,
+  lastUsed: () => (others.defender === 'friend' ? 'keyboard' : input.lastUsed()),
+  get keyboard() { return others.defender === 'friend' ? twoPeople.herKeyboard() : input.keyboard; },
+};
 const lesson = createLesson(byId('line', HTMLElement), { input: herInput, onNext: () => start() });
 
 const stage = createStage(byId('stage', HTMLElement), {
@@ -79,6 +83,8 @@ const panel = createPanel(byId('controls', HTMLElement), {
   onOthers(next) {
     others = next;
     twoPeople.set(others.defender === 'friend');
+    // The buttons show her keys, and with a friend those can be others.
+    refresh();
     forgetCount();
     start();
   },

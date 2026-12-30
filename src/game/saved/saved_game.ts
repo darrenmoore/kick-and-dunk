@@ -1,4 +1,5 @@
 import type { Character } from '../../content/character.ts';
+import type { Team } from '../../content/lookup.ts';
 import type { MatchEvent } from '../../simulation/types.ts';
 import type { Recipe } from '../start_match.ts';
 import type { PackedCommands } from './commands.ts';
@@ -13,6 +14,8 @@ export interface Start {
   recipe: Recipe;
   /** How everybody looked, because players are changed and deleted later. */
   cast: readonly Character[];
+  /** The teams that people made, as they were. The others are in teams.json. */
+  teams?: Readonly<Record<string, Team>>;
   settings: KeptSettings;
   /** Steps for one second. */
   stepsPerSecond: number;

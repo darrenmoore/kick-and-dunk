@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { savedArenas } from '../../src/content/arena_files.ts';
 import { cfg, resetCfg } from '../../src/content/config.ts';
+import { superTip } from '../../src/game/hud/super_tip.ts';
 import { createPlayback } from '../../src/game/saved/playback.ts';
 import { replay } from '../../src/game/saved/replay.ts';
 import { createRandom } from '../../src/core/random.ts';
@@ -278,11 +279,33 @@ describe('combo and Hype', () => {
   });
 
   it('belongs to each team', () => {
-    const game = scene('dodge');
+    const game = scene('dodge', { moves: { blue: ['dodge', 'mega-dunk'], red: ['dodge', 'mega-dunk'] } });
     game.press();
     finish(game);
     expect(game.match.state.hype.blue?.full).toBeGreaterThan(0);
     expect(game.match.state.hype.red?.full).toBe(0);
+  });
+
+  it('promises no super to a team that has none', () => {
+    const game = scene('dodge', { moves: { blue: ['dodge'], red: [] } });
+    Object.assign(game.match.state.hype.blue ?? {}, { full: 0.99 });
+    game.press();
+    finish(game);
+    expect(types(game.events)).toContain('trick');
+    expect(types(game.events)).not.toContain('hype-full');
+    // With one it would be full now.
+    const rich = scene('dodge', { moves: { blue: ['dodge', 'rocket-kick'], red: [] } });
+    Object.assign(rich.match.state.hype.blue ?? {}, { full: 0.99 });
+    rich.press();
+    finish(rich);
+    expect(types(rich.events)).toContain('hype-full');
+  });
+
+  it('says only what works with the supers that she has', () => {
+    const said = (supers: string[]) => (['feet', 'hands', undefined] as const).map((held) => superTip(supers, held));
+    expect(said(['mega-dunk'])).toEqual(['To the hoop!', 'To the hoop!', 'Get the ball!']);
+    expect(said(['rocket-kick'])).toEqual(['', 'Put it down!', 'Get the ball!']);
+    expect(said(['mega-dunk', 'rocket-kick'])).toEqual(['', 'To the hoop!', 'Get the ball!']);
   });
 
   it.each(SUPERS)('is all used up by %s, which has to be earned', (id) => {

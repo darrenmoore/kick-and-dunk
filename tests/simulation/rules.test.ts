@@ -191,6 +191,26 @@ describe('a draw', () => {
     letIn(game, 'left');
     expect(only(game.all(4), 'over')).toEqual([{ type: 'over', winner: 'red' }]);
   });
+
+  it('keeps the score of both halves, and the next one is added to it', () => {
+    setCfg('game.match.scoredSeconds', 0.2);
+    const game = versus({ halves: 2, secondsPerHalf: 8 });
+    const untilGone = () => { while (clockOf(game).seconds > 0.5) game.all(STEP); };
+    toWhistle(game);
+    letIn(game, 'right');
+    untilGone();
+    expect(only(game.all(1), 'whistle')).toMatchObject([{ why: 'half-time' }]);
+    expect(game.match.state.score).toEqual({ blue: 1, red: 0 });
+    toWhistle(game);
+    letIn(game, 'left');
+    untilGone();
+    expect(only(game.all(1), 'whistle')).toMatchObject([{ why: 'golden-goal' }]);
+    expect(game.match.state.score).toEqual({ blue: 1, red: 1 });
+    toWhistle(game);
+    letIn(game, 'left');
+    expect(only(game.all(1), 'over')).toEqual([{ type: 'over', winner: 'red' }]);
+    expect(game.match.state.score).toEqual({ blue: 1, red: 2 });
+  });
 });
 
 it('first to a target ends on the score that gets there, with no clock at all', () => {

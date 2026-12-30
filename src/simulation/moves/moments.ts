@@ -14,7 +14,7 @@ const hoopWithin = (look: Look, { reach }: MoveNumbers) => {
  * a full bar, a flick with somebody in the way, and without either what it always was.
  */
 export const moments = {
-  'super-dunk': { button: 'special', super: true, fits: (look, numbers) => look.ball !== undefined && hoopWithin(look, numbers) },
+  'super-dunk': { button: 'special', super: true, seeks: 'hoop', fits: (look, numbers) => look.ball !== undefined && hoopWithin(look, numbers) },
   'super-kick': { button: 'special', super: true, fits: (look) => look.ball?.state.held === 'feet' && look.ends.length > 0 },
   'over-them': {
     button: 'special', seeks: 'them',

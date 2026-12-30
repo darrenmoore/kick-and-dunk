@@ -20,10 +20,9 @@ import { createEndingScene, type EndingScene } from './scene.ts';
 import { type Part, readSeen, writeSeen } from './seen.ts';
 import { createTimeline } from './timeline.ts';
 
-/** Both 24 by 24. */
+/** 24 by 24. */
 const ICONS = {
   again: '<path d="M12 3a9 9 0 0 1 7.6 4.200L22 5v7.500h-7.500l2.600-2.700A5.600 5.600 0 0 0 6.700 10H3.200A9 9 0 0 1 12 3ZM12 21a9 9 0 0 1-7.600-4.200L2 19v-7.500h7.500l-2.600 2.700A5.600 5.600 0 0 0 17.300 14h3.500A9 9 0 0 1 12 21Z" />',
-  home: '<path d="M12 2 1.500 11.500 3.500 13.700 5 12.400V21.500H10V15h4v6.500h5V12.400l1.500 1.300 2-2.200Z" />',
 };
 
 /** A stall is not made up for, or everything that waited would happen at once. */
@@ -58,16 +57,15 @@ interface EndingOptions {
   /** What the address wants to see, such as `party`. Such an ending is only looked at, so nothing is remembered of it. */
   ask?: (part: Part) => string | null;
   onRematch(): void;
-  /** Back to where this match was set up. Left out, there is no button for it. */
-  onArcade?(): void;
-  onMainMenu(): void;
+  /** Back to where a match is set up. */
+  onArcade(): void;
   /** The fanfare is over, so there may be music. */
   onMusic(): void;
   own?: OwnEnding;
 }
 
-/** What comes after a match: how it went, the players taking it their own way, and Rematch. */
-export function createEnding({ stage, menu, input, quality, outcome, mute, ask, onRematch, onArcade, onMainMenu, onMusic, own }: EndingOptions) {
+/** What comes after a match: how it went, the players taking it their own way, and what next: Arcade or a rematch. */
+export function createEnding({ stage, menu, input, quality, outcome, mute, ask, onRematch, onArcade, onMusic, own }: EndingOptions) {
   const timeline = createTimeline();
   const before = readSeen(localStorage);
   const usual = planEnding(outcome, before, { luck: Date.now(), ask });
@@ -97,8 +95,8 @@ export function createEnding({ stage, menu, input, quality, outcome, mute, ask, 
     });
     return made;
   };
-  const choices = own?.choices ?? [{ name: 'Rematch', icon: ICONS.again, onPress: onRematch }, ...(onArcade ? [{ name: 'Arcade', icon: TOUR_ICONS.bolt, onPress: onArcade }] : []), { name: 'Main menu', icon: ICONS.home, onPress: onMainMenu }];
-  const buttons = choices.map(({ name, icon, onPress }, i) => button(name, icon, i ? 'home' : 'start', onPress));
+  const choices = own?.choices ?? [{ name: 'Back to Arcade', icon: TOUR_ICONS.bolt, onPress: onArcade }, { name: 'Rematch', icon: ICONS.again, onPress: onRematch }];
+  const buttons = choices.map(({ name, icon, onPress }, i) => button(name, icon, i ? 'second' : 'start', onPress));
   const layer = el('div', { className: 'layer' });
   const screen = el('section', { className: 'title ending', ariaLabel: 'Full time' }, layer, el('div', { className: 'choices' }, ...buttons), gameNumber(outcome.game));
   screen.dataset.ending = outcome.result.ending;

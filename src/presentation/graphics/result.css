@@ -34,7 +34,7 @@
 }
 .result .crest { display: grid; justify-items: center; gap: 0.3em; }
 .result .crest svg { width: 4.7em; }
-.result .crest span { font-size: 1.5em; text-transform: uppercase; }
+.result .crest span { text-align: center; font-size: 1.5em; text-transform: uppercase; }
 .result .panel b { font-size: 5em; color: color-mix(in srgb, var(--team) 70%, #fff); }
 .result .panel i { font-size: 4em; }
 

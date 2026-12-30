@@ -35,8 +35,18 @@
     "looseUp": 2,
     "againSeconds": 0.9,
     "safeSeconds": 2.5,
+    "kickOffSafe": 1,
     "stumbleSpeed": 0.35
   },
+  "receive": {
+    "lead": 1,
+    "letGoDegrees": 75,
+    "sameSeconds": 0.8,
+    "reach": 1.25,
+    "longestSeconds": 3,
+    "loose": { "within": 3, "degrees": 50, "pull": 0.6 }
+  },
+  "switching": { "beatenSeconds": 0.7, "staysSeconds": 0.25 },
   "keeper": {
     "areaLength": 3.2,
     "areaBeside": 1.2,
@@ -123,12 +133,16 @@
     "square": 0.72,
     "energy": { "color": "#ffd23f", "filling": "#ffffff", "inner": 0.78, "outer": 0.94, "fadeSeconds": 0.25 },
     "nameTag": { "width": 1.5, "faintest": 0.12 },
+    "otherNames": { "width": 1.5, "aboveHead": 0.1, "brightness": 0.9, "room": 0.2, "waitSeconds": 0.5, "fadeSeconds": 0.15 },
     "runBackSeconds": 0.8,
     "chargeBar": { "width": 1.3, "height": 0.2, "aboveHead": 0.22, "color": "#ffd23f", "full": "#ff3b2f", "stripe": "#2fe04f", "grows": 1.3, "shakes": 0.09 },
     "shotWord": {
       "width": 1.7, "seconds": 0.8, "rises": 0.35, "color": "#ffffff",
       "words": { "perfect": ["PERFECT!"], "perfectEdge": "#1fae3d", "wild": ["WHOOPS!", "TOO MUCH!", "WOBBLY!"], "wildEdge": "#e8402c" }
     },
+    "call": { "words": ["Here!", "To me!", "I'm free!"], "width": 1.1, "afterSeconds": 0.7, "seconds": 1.5, "restSeconds": 2.5 },
+    "next": { "size": 0.5 },
+    "change": { "seconds": 0.28, "trail": { "seconds": 0.3, "width": 0.5, "brightness": 0.9 } },
     "hintSeconds": 0.1,
     "ballThroughOthers": 0.6,
     "playerThroughOthers": 0.6,
@@ -165,6 +179,18 @@
       ]
     },
     {
+      "title": "Help to the ball",
+      "sliders": [
+        { "setting": "receive.lead", "label": "A pass goes ahead of somebody who runs", "min": 0, "max": 1.3, "step": 0.05 },
+        { "setting": "receive.letGoDegrees", "label": "Degrees away from it that let go", "min": 20, "max": 180, "step": 5 },
+        { "setting": "receive.sameSeconds", "label": "Seconds that running on is not steering away", "min": 0, "max": 3, "step": 0.1 },
+        { "setting": "receive.reach", "label": "Times as far to reach a pass for them", "min": 1, "max": 2, "step": 0.05 },
+        { "setting": "receive.loose.within", "label": "Loose ball: metres it pulls from", "min": 0, "max": 8, "step": 0.25 },
+        { "setting": "receive.loose.pull", "label": "Loose ball: how much it pulls", "min": 0, "max": 1, "step": 0.05 },
+        { "setting": "tackle.kickOffSafe", "label": "Seconds safe from tackles at kick-off", "min": 0, "max": 4, "step": 0.25 }
+      ]
+    },
+    {
       "title": "Kicking",
       "sliders": [
         { "setting": "ball.passSpeed", "label": "Pass speed", "min": 5, "max": 20, "step": 0.5 },
@@ -198,7 +224,7 @@
       ]
     }
   ],
-  "settings": { "quality": "high", "shake": 1, "effects": 1 },
+  "settings": { "quality": "high", "shake": 1, "effects": 1, "ballHelp": true },
   "pixelRatio": { "low": 0.75, "high": 2 },
   "light": {
     "sky": "#dfe6ff",

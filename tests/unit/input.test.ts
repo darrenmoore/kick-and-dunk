@@ -110,7 +110,7 @@ describe('changing a key', () => {
   const keysOf = (all: typeof bindings) => Object.values(all).flat();
 
   it('gives the action the new key and leaves the rest alone', () => {
-    expect(rebind(bindings, 'pass', 'KeyV')).toEqual({ ...bindings, pass: ['KeyV'] });
+    expect(rebind(bindings, 'pass', 'KeyJ')).toEqual({ ...bindings, pass: ['KeyJ'] });
   });
 
   it('swaps when another action has the key', () => {
@@ -132,9 +132,9 @@ describe('changing a key', () => {
   });
 
   it('still has a key of its own for every action when the preset gains the changed key', () => {
-    const newer = { ...bindings, special: ['KeyV'] };
-    const now = withChanges(newer, { pass: 'KeyV' });
-    expect(now.pass).toEqual(['KeyV']);
+    const newer = { ...bindings, special: ['KeyJ'] };
+    const now = withChanges(newer, { pass: 'KeyJ' });
+    expect(now.pass).toEqual(['KeyJ']);
     expect(now.special).toEqual(['KeyZ']);
     expect(new Set(keysOf(now)).size).toBe(Object.keys(cfg('controls.actions')).length);
   });

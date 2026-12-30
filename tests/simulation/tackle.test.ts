@@ -137,6 +137,44 @@ describe('a tackle', () => {
   });
 });
 
+describe('nobody is tackled over and over', () => {
+  /** For half a minute everybody in red goes for Ann, pressing as fast as anybody can. Whenever she has lost the ball she gets it back at once. */
+  function hunted(hunters: readonly ('bo' | 'lee')[]) {
+    const game = versus();
+    withBall(game, 0, 0, 'right');
+    const { all, ann, ball } = game;
+    const at: number[] = [];
+    let down = 0;
+    const steps = Math.round(30 / STEP);
+    for (let step = 0; step < steps; step++) {
+      if (ann.ball === null && ann.action === 'run') {
+        for (const player of game.match.state.players) player.ball = null;
+        Object.assign(ann, { ball: ball.id });
+        Object.assign(ball, { held: 'feet', holder: 'ann', position: { x: ann.position.x, y: cfg('game.ball.radius'), z: ann.position.z } });
+      }
+      const commands = Object.fromEntries(hunters.map((id) => {
+        const { position } = game[id];
+        const away = { x: ann.position.x - position.x, z: ann.position.z - position.z };
+        const far = Math.hypot(away.x, away.z) || 1;
+        return [id, { move: { x: away.x / far, z: away.z / far }, pass: step % 2 === 0 }];
+      }));
+      if (only(all(STEP, commands), 'tackle').some(({ from }) => from === 'ann')) at.push(step * STEP);
+      if (ann.action === 'stumble') down += STEP;
+    }
+    return { at, down };
+  }
+
+  it.each([[['bo']], [['bo', 'lee']]] as const)('by %s', (hunters) => {
+    const { at, down } = hunted(hunters);
+    // They do get her, or this would say nothing.
+    expect(at.length).toBeGreaterThan(3);
+    const waits = at.slice(1).map((time, i) => time - at[i]!);
+    // Longer than she lies down, so she always has time to do something with the ball.
+    expect(Math.min(...waits)).toBeGreaterThan(cfg('game.tackle.safeSeconds') - 2 * STEP);
+    expect(down / 30).toBeLessThan(0.3);
+  });
+});
+
 it('is possible, because whoever is after the ball runs a little faster than whoever has it', () => {
   const right = { move: { x: 1, z: 0 } };
   const { all, ann, bo, kim } = meeting(-3);

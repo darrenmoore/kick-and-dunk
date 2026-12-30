@@ -2,6 +2,7 @@ import { type Arena, parseArena } from '../../src/content/arena.ts';
 import { savedArenas } from '../../src/content/arena_files.ts';
 import { type Character, parseCharacter } from '../../src/content/character.ts';
 import { savedCharacters } from '../../src/content/character_files.ts';
+import { enrol } from '../../src/content/lookup.ts';
 import type { Playback } from '../../src/game/saved/playback.ts';
 import type { SavedGame } from '../../src/game/saved/saved_game.ts';
 import { aimArenaCamera } from '../../src/presentation/arena/camera.ts';
@@ -40,6 +41,7 @@ const SETTLE = { times: 6, seconds: 0.05 };
 /** One saved match on the pitch, drawn with the game's own code. `onFrame` says which step to show, and may fall between two. */
 export function createStage(container: HTMLElement, game: SavedGame, { stateAt, stepsPerSecond, last, events }: Playback, onFrame: (seconds: number) => number) {
   const arena = arenaOf(game);
+  for (const [id, made] of Object.entries(game.start.teams ?? {})) enrol(id, made);
   const viewport = createViewport(container, draw);
   const { scene, camera, canvas } = viewport;
   canvas.setAttribute('role', 'img');

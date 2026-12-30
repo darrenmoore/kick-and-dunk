@@ -11,7 +11,7 @@ export interface Panel {
   focusName(): void;
 }
 
-const ROLES: Record<Role, string> = { player: 'Player', keeper: 'Keeper' };
+const ROLES: Record<Role, string> = { player: 'Player', keeper: 'Keeper', coach: 'Coach' };
 
 const SLIDERS: { key: keyof Character['body']; label: string; low: string; high: string }[] = [
   { key: 'height', label: 'Height', low: 'Small', high: 'Tall' },
@@ -81,9 +81,9 @@ export function createPanel(container: HTMLElement, onChange: (character: Charac
   }
 
   function colours(
-    title: string, swatches: readonly string[], get: () => string, set: (color: string) => void,
+    title: string, swatches: readonly string[], get: () => string, set: (color: string) => void, more: readonly HTMLElement[] = [], isMore = () => false,
   ) {
-    const isNow = (color: string) => get().toLowerCase() === color.toLowerCase();
+    const isNow = (color: string) => !isMore() && get().toLowerCase() === color.toLowerCase();
     const buttons = swatches.map((color, index) => {
       const look = el('span', { className: 'swatch' });
       look.style.background = color;
@@ -94,8 +94,20 @@ export function createPanel(container: HTMLElement, onChange: (character: Charac
     const custom = controls.color(`Pick any ${title.toLowerCase()}`, get, set);
     const wrap = el('label', { className: 'toggle custom', title: 'Any colour you like' },
       custom, el('span', { className: 'swatch' }, '+'));
-    onRefresh(() => wrap.classList.toggle('on', !swatches.some(isNow)));
-    return group(title, 'swatches', ...buttons, wrap);
+    onRefresh(() => wrap.classList.toggle('on', !isMore() && !swatches.some(isNow)));
+    return group(title, 'swatches', ...buttons, ...more, wrap);
+  }
+
+  /** Hair that goes through several colours. */
+  function mixes() {
+    return cfg('characters.swatches.hairMixes').map(({ name, color, more }) => {
+      const look = el('span', { className: 'swatch', title: name });
+      look.style.background = `linear-gradient(90deg, ${[color, ...more].join()})`;
+      const item = toggle('radio', 'Hair colour', look, () => character.hair.more?.join() === more.join(),
+        () => change({ hair: { style: character.hair.style, color, more: [...more] } }));
+      item.querySelector('input')?.setAttribute('aria-label', name);
+      return item;
+    });
   }
 
   function extras() {
@@ -119,10 +131,10 @@ export function createPanel(container: HTMLElement, onChange: (character: Charac
   container.append(
     el('div', { className: 'pair' }, name.field, numberField()),
     teams(),
-    group('Plays as', 'segments', role('player'), role('keeper')),
+    group('Plays as', 'segments', role('player'), role('keeper'), role('coach')),
     styles(),
     colours('Hair colour', swatches.hair, () => character.hair.color,
-      (color) => change({ hair: { ...character.hair, color } })),
+      (color) => change({ hair: { style: character.hair.style, color } }), mixes(), () => Boolean(character.hair.more?.length)),
     colours('Skin', swatches.skin, () => character.skin, (skin) => change({ skin })),
     extras(),
     el('div', { className: 'sliders' }, ...SLIDERS.map(slider)),

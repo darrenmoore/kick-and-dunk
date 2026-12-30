@@ -1,5 +1,6 @@
-import { Color, DynamicDrawUsage, Group, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshToonMaterial, type Object3D, Vector3 } from 'three';
+import { Color, DynamicDrawUsage, Group, InstancedMesh, MathUtils, MeshBasicMaterial, Vector3 } from 'three';
 import { cfg } from '../../content/config.ts';
+import type { CharacterModel } from '../characters/model.ts';
 import { vivid } from '../effects/shared/sparks.ts';
 
 /** Copies of somebody at once. */
@@ -9,20 +10,18 @@ const MOST = 6;
  * Pale copies of somebody, left behind along the way. Each part of the body is drawn once for all the copies. They hide what is behind
  * them in the same copy, so that a body does not shine through its own arm.
  */
-export function createGhosts(body: Object3D) {
+export function createGhosts({ root: body, parts: pieces }: Pick<CharacterModel, 'root' | 'parts'>) {
   const material = new MeshBasicMaterial({ transparent: true });
-  const parts: { from: Mesh; copies: InstancedMesh }[] = [];
   const object = new Group();
   const black = new Color('#000000');
-  body.traverse((from) => {
-    if (!(from instanceof Mesh && from.material instanceof MeshToonMaterial)) return;
-    const copies = new InstancedMesh(from.geometry, material, MOST);
+  const parts = pieces.map(({ on, geometry }) => {
+    const copies = new InstancedMesh(geometry, material, MOST);
     copies.instanceMatrix.setUsage(DynamicDrawUsage);
     copies.frustumCulled = false;
     copies.renderOrder = -1;
     for (let i = 0; i < MOST; i++) copies.setColorAt(i, black);
-    parts.push({ from, copies });
     object.add(copies);
+    return { on, copies };
   });
   object.visible = false;
   // Only their depth: behind where they are, or they would lie over whoever leaves them. Some have a lot of hair.
@@ -50,8 +49,8 @@ export function createGhosts(body: Object3D) {
       if (leaves && wait <= 0 && seconds > 0) {
         wait = everySeconds;
         body.updateWorldMatrix(true, true);
-        for (const { from, copies } of parts) {
-          copies.setMatrixAt(next, from.matrixWorld);
+        for (const { on, copies } of parts) {
+          copies.setMatrixAt(next, on.matrixWorld);
           copies.instanceMatrix.needsUpdate = true;
         }
         places[next]?.copy(body.position);

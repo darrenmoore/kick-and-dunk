@@ -1,6 +1,6 @@
 # 028 Saved games
 
-**Finished 2026-12-29.** What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** What only the owner can say is in `../initial/PROGRESS.md`.
 
 Every match is kept, so that the owner can say "look at my last game" and an agent can see exactly what happened.
 

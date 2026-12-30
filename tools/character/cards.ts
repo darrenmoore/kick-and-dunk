@@ -1,5 +1,6 @@
 import type { Character } from '../../src/content/character.ts';
 import { team } from '../../src/content/lookup.ts';
+import { kitOf } from '../../src/presentation/characters/look.ts';
 import { createPortraits } from '../../src/presentation/characters/portrait.ts';
 import { el } from '../shared/dom.ts';
 import { isUnsaved } from '../shared/files.ts';
@@ -56,8 +57,8 @@ export function createCards(row: HTMLElement, onPick: (entry: PlayerEntry) => vo
       const unsaved = isUnsaved(entry);
       number.textContent = String(draft.number);
       name.textContent = label;
-      button.style.setProperty('--team', team(draft.team)[draft.role].shirt);
-      button.style.setProperty('--on-team', team(draft.team)[draft.role].number);
+      button.style.setProperty('--team', kitOf(draft).shirt);
+      button.style.setProperty('--on-team', kitOf(draft).number);
       button.classList.toggle('unsaved', unsaved);
       button.ariaCurrent = String(entry === selected);
       button.ariaLabel = `${label}, number ${draft.number}, ${team(draft.team).label}${unsaved ? ', not saved yet' : ''}`;

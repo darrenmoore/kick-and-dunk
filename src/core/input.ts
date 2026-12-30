@@ -10,7 +10,7 @@ export type Bindings<Key> = Readonly<Record<ControlAction, readonly Key[]>>;
 /** One new key for some of a preset's actions. */
 export type Changes<Key> = Readonly<Partial<Record<ControlAction, Key>>>;
 
-const BUTTONS = ['pass', 'shoot', 'special', 'run'] as const satisfies readonly (ControlAction & keyof Command)[];
+const BUTTONS = ['pass', 'shoot', 'special', 'run', 'switch'] as const satisfies readonly (ControlAction & keyof Command)[];
 
 /** The names in a list of keys, buttons or actions. Object.keys() forgets what they are. */
 export const namesIn = <Name extends string>(list: Readonly<Record<Name, unknown>>) => Object.keys(list) as Name[];
@@ -30,6 +30,37 @@ export function rebind<Key>(bindings: Bindings<Key>, action: ControlAction, key:
     if (other === action || !bindings[other].includes(key)) continue;
     const rest = bindings[other].filter((each) => each !== key);
     next[other] = rest.length || old === undefined ? rest : [old];
+  }
+  return next;
+}
+
+/** As `rebind`, for two people at one keyboard. If the other one had the key, their action gets the old key, so both can always do everything. */
+export function rebindApart<Key>(mine: Bindings<Key>, theirs: Bindings<Key>, action: ControlAction, key: Key): { mine: Bindings<Key>; theirs: Bindings<Key> } {
+  const old = mine[action][0];
+  const next = { ...theirs };
+  for (const other of namesIn(theirs)) {
+    if (!theirs[other].includes(key)) continue;
+    const rest = theirs[other].filter((each) => each !== key);
+    next[other] = rest.length || old === undefined ? rest : [old];
+  }
+  return { mine: rebind(mine, action, key), theirs: next };
+}
+
+/**
+ * The same keys without any that somebody else has. An action that is left without one gets its key from the first of `presets`, or else any
+ * that is free in them. The very same object if there was nothing to do.
+ */
+export function apart<Key>(bindings: Bindings<Key>, theirs: Bindings<Key>, presets: readonly Bindings<Key>[]): Bindings<Key> {
+  const keysIn = (some: Bindings<Key>) => namesIn(some).flatMap((name) => some[name]);
+  const taken = new Set(keysIn(theirs));
+  if (!keysIn(bindings).some((key) => taken.has(key))) return bindings;
+  const next = { ...bindings };
+  for (const name of namesIn(next)) next[name] = next[name].filter((key) => !taken.has(key));
+  for (const name of namesIn(next)) {
+    if (next[name].length) continue;
+    const used = new Set([...taken, ...keysIn(next)]);
+    const free = [...(presets[0]?.[name] ?? []), ...presets.flatMap(keysIn)].find((key) => !used.has(key));
+    if (free !== undefined) next[name] = [free];
   }
   return next;
 }
@@ -120,6 +151,7 @@ export function createCommands() {
         shoot: button('shoot'),
         special: button('special'),
         run: button('run'),
+        switch: button('switch'),
       };
       return sent;
     },

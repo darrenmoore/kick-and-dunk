@@ -12,11 +12,14 @@ import { begin, type Button, BUTTONS, heading, jump, movePlayer, newRunner, push
 import { knockOn } from './moves/knock.ts';
 import { createMoves } from './moves/play.ts';
 import { bringBack, wallPass } from './pass.ts';
+import { createReceive } from './receive.ts';
 import { createReferee } from './referee.ts';
 import { score, watchForNearMiss } from './scoring.ts';
 import { type Timing, timingOf } from './shot.ts';
 import { lunge, reaches, trip } from './tackle.ts';
 import { bowlOver, isTooHard } from './too_hard.ts';
+import { personOf, steeredBy } from './steering.ts';
+import { createSwitching } from './switching.ts';
 import type { Command, Match, MatchEvent, MatchSetup, MatchState, PassKind, Vec3 } from './types.ts';
 import { canBeReached, createWorld } from './world.ts';
 
@@ -39,19 +42,33 @@ export function createMatch(setup: MatchSetup): Match {
     help: { ...setup.assist?.help },
     sharper: setup.assist?.sharper ?? 0,
     hype: {},
+    meeting: {},
+    plays: {},
+    next: {},
   };
+  let helpedNow: readonly string[] = setup.helped ?? [];
+  const receiving = createReceive({ helped: () => helpedNow, runners, balls, world, state });
   const boost = createBoosts(world);
   let events: MatchEvent[] = [];
+  const switching = createSwitching({ setup, runners, balls, state, emit: (event) => void events.push(event) });
   const referee = setup.rules && createReferee(setup.rules, state, kickOff);
   state.clock = referee?.clock ?? null;
   /** Seconds that time has been up, waiting for a shot to land. */
   let extra = 0;
 
-  const extraFor = ({ state: { id } }: Runner) => gives(helpOf(state, id));
+  const extraFor = ({ state: { id } }: Runner) => gives(helpOf(state, personOf(state, id)));
   const ballOf = ({ state: { ball } }: Runner) => balls.find(({ state: { id } }) => id === ball);
   const endsFor = ({ state: { team } }: Runner) => world.shape.ends.filter(({ side }) => setup.attacks[team]?.includes(side));
-  const ready = ({ state: { held, live }, letGo, outOfReach, onlyFor }: Ball, { state: { id } }: Runner) =>
-    held === 'free' && live && outOfReach <= 0 && letGo?.player !== id && (onlyFor === null || onlyFor.player === id);
+  const ready = (ball: Ball, runner: Runner) => {
+    const { state: { held, live }, letGo, outOfReach, onlyFor } = ball;
+    const { id } = runner.state;
+    return held === 'free' && live && outOfReach <= 0 && letGo?.player !== id && (onlyFor === null || onlyFor.player === id) && !isPast(ball, runner);
+  };
+  /** A pass to somebody that an opponent is behind already. It starts within reach of whoever presses the passer, who would only have to stand there. */
+  const isPast = ({ meantFor, state: { position, velocity, lastTouch } }: Ball, runner: Runner) =>
+    meantFor !== null && meantFor.by === lastTouch && Math.hypot(velocity.x, velocity.z) > cfg('game.player.runSpeed')
+    && (runner.state.position.x - position.x) * velocity.x + (runner.state.position.z - position.z) * velocity.z < 0
+    && others(runner).some(({ state: { id } }) => id === meantFor.by);
   const others = ({ state: { team } }: Runner) => runners.filter((other) => other.state.team !== team);
   const mates = (runner: Runner) => runners.filter((other) => other !== runner && other.state.team === runner.state.team).map((mate) => mate.state);
   /** At their feet or in their hands. Not somebody who is winding up a move or going round people: a keeper would pick it off their foot. */
@@ -91,6 +108,8 @@ export function createMatch(setup: MatchSetup): Match {
   /** Everybody in place, and the ball in the middle at the feet of somebody from this team. */
   function kickOff(team: string): void {
     events.push(...changeHelp(setup, state));
+    switching.reset();
+    state.meeting = {};
     startingPlayers(setup).forEach((fresh, i) => {
       const runner = runners[i];
       if (runner) Object.assign(runner, newRunner(Object.assign(runner.state, fresh)));
@@ -105,6 +124,7 @@ export function createMatch(setup: MatchSetup): Match {
     Object.assign(position, { x: ball.state.position.x - x * ahead, y: 0, z: -z * ahead });
     Object.assign(ball.state, { held: 'feet', holder: id, lastTouch: id });
     taker.state.ball = ball.state.id;
+    taker.safe = cfg('game.tackle.kickOffSafe');
   }
 
   function take(runner: Runner, ball: Ball, held: 'feet' | 'hands', type: 'control' | 'catch' | 'flick'): void {
@@ -118,6 +138,7 @@ export function createMatch(setup: MatchSetup): Match {
     ball.wallPass = null;
     ball.outOfReach = 0;
     ball.onlyFor = null;
+    ball.meantFor = null;
     ball.move = null;
     ball.heldBack = 0;
     forgetPass(ball);
@@ -155,6 +176,7 @@ export function createMatch(setup: MatchSetup): Match {
     ball.wallPass = null;
     ball.offWall = false;
     ball.onlyFor = null;
+    ball.meantFor = null;
     ball.move = doing?.id ?? null;
     forgetPass(ball);
     // A move goes on by itself.
@@ -192,7 +214,7 @@ export function createMatch(setup: MatchSetup): Match {
   }
 
   /** What a pass that way would do, and how the ball would leave. The button and its hint both ask here, so they always agree. */
-  function planPass(runner: Runner, ball: Ball, way: number): { kind: 'mate' | 'wall'; velocity: Vec3 } | { kind: 'long' | 'keep' } {
+  function planPass(runner: Runner, ball: Ball, way: number): { kind: 'mate' | 'wall'; velocity: Vec3; to?: string } | { kind: 'long' | 'keep' } {
     const { position, held } = ball.state;
     const goal = guarding(runner);
     const foes = others(runner).map((other) => other.state.position);
@@ -202,9 +224,15 @@ export function createMatch(setup: MatchSetup): Match {
       : mate.role !== 'keeper' || isSafeBack(position, mate.position, foes)));
     const to = passTo(position, way, able);
     if (to) {
-      const { x, z } = headed(to.heading);
       const { passSpeed } = cfg('game.ball');
-      return { kind: 'mate', velocity: held === 'hands' ? throwVelocity(position, to.mate, goal) : { x: x * passSpeed, y: 0, z: z * passSpeed } };
+      const { mate } = to;
+      const isHelped = receiving.isHelped(mate.id) || (switching.goesAlong(runner.state.id) && receiving.isHelped(runner.state.id));
+      const lead = isHelped ? cfg('game.receive.lead') : undefined;
+      if (held === 'hands') return { kind: 'mate', to: mate.id, velocity: throwVelocity(position, mate, goal, lead) };
+      const seconds = (Math.hypot(mate.position.x - position.x, mate.position.z - position.z) / passSpeed) * (lead ?? 0);
+      const at = { x: mate.position.x + mate.velocity.x * seconds, z: mate.position.z + mate.velocity.z * seconds };
+      const { x, z } = headed(headingTo(position, at));
+      return { kind: 'mate', to: mate.id, velocity: { x: x * passSpeed, y: 0, z: z * passSpeed } };
     }
     if (goal) return { kind: 'long' };
     const velocity = wallPass(world, ball, way, runner.state);
@@ -218,6 +246,7 @@ export function createMatch(setup: MatchSetup): Match {
     if (guarding(runner) && type === 'throw') ball.outOfReach = cfg('game.keeper.clearSeconds');
     send(runner, ball, plan.velocity, type);
     ball.wallPass = plan.kind === 'wall' ? 'there' : null;
+    ball.meantFor = plan.to === undefined ? null : { player: plan.to, by: runner.state.id };
     runner.passed = { ball: ball.state.id, left: cfg('tricks.passed.seconds') };
     // Run held since before the pass counts as pressed after it.
     if (plan.kind === 'wall') runner.ran = false;
@@ -267,6 +296,8 @@ export function createMatch(setup: MatchSetup): Match {
     if (!ball) {
       if (!runner.grounded) return false;
       if (button === 'pass' && others(runner).length > 0) {
+        // Whoever cannot wait for it would throw themselves past it.
+        if (receiving.isFor(runner)) return false;
         if (runner.tackleWait > 0) return false;
         lunge(runner, heading(runner, command), others(runner).filter(({ state: other }) => other.ball !== null));
         return true;
@@ -334,7 +365,8 @@ export function createMatch(setup: MatchSetup): Match {
     const steer = moves.goOn(runner, command, dt);
     // Winding up takes a moment of care, so that the stick aims and does not run her into the end wall. A quick tap costs nothing.
     const { after, speed } = cfg('game.shot.windUp');
-    const slowly = player.charge > after ? { ...command, move: { x: command.move.x * speed, z: command.move.z * speed }, run: false } : command;
+    const wanted = steer ? command : receiving.help(runner, command, dt);
+    const slowly = player.charge > after ? { ...command, move: { x: command.move.x * speed, z: command.move.z * speed }, run: false } : wanted;
     // By their own goal keepers go no faster, or nothing would get past them. They have their hands and the dive.
     if (sprint(runner, slowly, dt, guarding(runner) === undefined && !runner.doing, extraFor(runner).energy)) events.push({ type: 'sprint', player: player.id });
     // A little faster than whoever has the ball, or nobody could ever be caught.
@@ -563,7 +595,7 @@ export function createMatch(setup: MatchSetup): Match {
       const toHands = (one: Runner) => one.catching && y > one.state.position.y + handHeight / 2;
       const [runner] = runners
         .filter((one) => one.state.ball === null && one.state.action !== 'stumble' && ready(ball, one)
-          && (toHands(one) ? awayFrom(one) < catchReach : !guarding(one) && isLowNear(one, ball, gatherReach * extraFor(one).reach)))
+          && (toHands(one) ? awayFrom(one) < catchReach : !guarding(one) && isLowNear(one, ball, gatherReach * extraFor(one).reach * (ball.meantFor?.player === one.state.id && receiving.isHelped(one.state.id) ? cfg('game.receive.reach') : 1))))
         .sort((one, two) => awayFrom(one) - awayFrom(two));
       if (!runner) continue;
       if (isTooHard(ball, runner)) {
@@ -604,6 +636,8 @@ export function createMatch(setup: MatchSetup): Match {
         referee?.watch(dt, events, false);
         return events;
       }
+      if (setup.switching) helpedNow = (setup.helped ?? []).map((id) => steeredBy(state, id));
+      receiving.look();
       for (const runner of runners) act(runner, commands[runner.state.id] ?? STILL, dt);
       pushApart(runners, world);
       tackle();
@@ -620,6 +654,7 @@ export function createMatch(setup: MatchSetup): Match {
         }
       }
       moves.endStep(commands, dt);
+      switching.endStep(commands);
       return events;
     },
   };

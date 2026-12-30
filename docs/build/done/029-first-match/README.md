@@ -22,13 +22,13 @@ Read first: `docs/game/engine/`, `docs/game/library/`, `docs/game/audio/`, `docs
 
 **On the screen**
 
-- [x] The title screen, as alive as `../../active/initial/intro.png`: the real players posing on the real street court,
+- [x] The title screen, as alive as `../initial/intro.png`: the real players posing on the real street court,
       the logo, a big Play, How to Play, Settings
 - [x] Play goes straight into a match against the computer. Practice is there too
 - [ ] The scoreboard with clock and badges, names over the players, the big words. Only hers has a name; the others have a
       square in their team's colour
 - [x] Countdown, kick-off after each score, last seconds, full time
-- [x] You Win and Try Again as in `../../active/initial/win-loose.png`: fireworks and jumping, or rain and sulking, with
+- [x] You Win and Try Again as in `../initial/win-loose.png`: fireworks and jumping, or rain and sulking, with
       Rematch the biggest button
 - [x] Faces that change: happy, determined, shocked, fed up
 - [x] Every sound that waits for these: countdown, whistle, tackle, stumble, near miss, win, lose, menu music

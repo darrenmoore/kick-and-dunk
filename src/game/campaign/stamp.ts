@@ -14,13 +14,13 @@ const EDGE = (() => {
 const STAR = 'm0-10 2.900 6.100 6.700.8-5 4.600 1.300 6.600L0 4.900l-5.900 3.200 1.300-6.600-5-4.600 6.700-.8Z';
 
 /** What goes in her passport for a country, as a whole SVG. */
-export function stampPicture({ name, flag }: Pick<Country, 'name' | 'flag'>, { size }: { size?: number } = {}): string {
+export function stampPicture({ name, flag }: Pick<Country, 'name' | 'flag'>, { size, gold = false }: { size?: number; gold?: boolean } = {}): string {
   const { color, picture } = placeCalled(flag);
   const fit = size ? ` width="${size}" height="${size}"` : '';
   const wide = Math.max(74, name.length * 13.500 + 26);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220"${fit}>
-    <path d="${EDGE}" fill="#fff" stroke="#2a1259" stroke-width="5" stroke-linejoin="round" />
-    <circle r="84" fill="${color}" /><circle r="73" fill="#e9f7ff" stroke="#fff" stroke-width="5" /><circle r="70" fill="${color}" opacity=".2" />
+    <path d="${EDGE}" fill="${gold ? '#ffc21f' : '#fff'}" stroke="#2a1259" stroke-width="5" stroke-linejoin="round" />
+    <circle r="84" fill="${color}" /><circle r="73" fill="#e9f7ff" stroke="${gold ? '#fff2a0' : '#fff'}" stroke-width="5" /><circle r="70" fill="${color}" opacity=".2" />
     <g transform="translate(0 -14) scale(1.12)" stroke-linejoin="round">${picture}</g>
     ${[-1, 1].map((side) => `<path d="${STAR}" transform="translate(${side * 62} 38) scale(1.1)" fill="#ffd23f" stroke="#2a1259" stroke-width="2.500" />`).join('')}
     <g transform="translate(0 62) rotate(-3)"><path d="M${-wide / 2} -17H${wide / 2}L${wide / 2 - 8} 0 ${wide / 2} 17H${-wide / 2}L${-wide / 2 + 8} 0Z" fill="${color}" stroke="#2a1259" stroke-width="4" stroke-linejoin="round" />

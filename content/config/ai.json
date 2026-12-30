@@ -1,6 +1,10 @@
 {
   "herKeeper": "hard",
   "herKeeperSilly": 0.5,
+  "withFriends": {
+    "strength": { "easy": 0.35, "medium": 0.45, "hard": 1.3 },
+    "keeper": { "first": 0.27, "next": 0.2 }, "aim": { "first": 0.27, "next": 0.15 }, "help": { "first": 0.2, "next": 0.15 }
+  },
   "play": {
     "quickShots": 0.4,
     "goalFrom": { "near": 4, "far": 6.8 },
@@ -11,6 +15,8 @@
     "lungeAt": 1.5,
     "keeperComesOutAt": 1.3,
     "keeperThrow": { "waitsSeconds": 1.6, "freeAt": 1.8, "ahead": 4.5 },
+    "pass": { "near": 2.5, "far": 13, "room": 1.6, "back": 2.5, "forward": 0.25, "person": 2, "spare": 0.6, "noticeSeconds": 0.1, "looksSeconds": 0.3 },
+    "space": { "up": 3.5, "step": 2.5, "room": 4, "clear": 2, "seconds": 0.9 },
     "keeperDrift": 0.6,
     "keeper": {
       "lean": 1, "misreadTo": 0.85, "closeWithin": 4, "closeWatches": 2, "closeMost": 1,

@@ -34,7 +34,7 @@ would have won. For that, play many matches with `createClumsy()` in `tests/simu
 twice: 0.5 MB in a real match, 0.8 at the very worst.
 
 - `start`: the recipe (who, where, rules, luck, who is a person, how good the computer is and in what style, quiet help at the start), how everybody looked, and the settings.
-- `parts`, each a few seconds that can be read alone: what each person pressed at every step, all events, settings changed in the tuning
+- `parts`, each a few seconds that can be read alone: what each person pressed at every step (under the id of their own player, whomever they play), all events, settings changed in the tuning
   panel with their step, and where everybody and the ball were ten times a second, with the move they were in.
 
 | In `src/game/saved/` | Does |
@@ -44,7 +44,7 @@ twice: 0.5 MB in a real match, 0.8 at the very worst.
 | `saved_game.ts` | What a file looks like, and the checks that the server uses too |
 | `playback.ts` | What was written down, turned back into a `MatchState` for any step, ready for `createMatchView()` |
 | `replay.ts` | Plays the match again, with the settings of then or of now, and compares |
-| `story.ts`, `words.ts` | What happened, as facts and then in words, for the script and the page |
+| `story.ts`, `words.ts` | What happened, as facts and then in words, for the script and the page. "Ruby (played by Ann)" is somebody who had [changed player](../engine/README.md#changing-player), and in the totals it counts for Ann |
 
 `server/games.ts` gives out the numbers and writes the files. A replay of a goal in the game (055) needs only `playback.ts` and the parts
 of the match so far. `tools/games/stage.ts` shows how to draw it.

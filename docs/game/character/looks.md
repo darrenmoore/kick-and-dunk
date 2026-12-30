@@ -48,11 +48,12 @@ swatches have eyes of their own. Anything next to one, such as `#e8b23a` instead
 
 ## Add an extra
 
-1. `extras.ts`: add an entry to `extraParts`. All parts but the label are optional:
+1. `extras.ts`: add an entry to `extraParts`, with a `label` and where it is `worn`. In [Dress up](../my-player/README.md) there is room for one thing
+   in each place, and that is its tab there. The rest is optional:
    - `build` adds shapes to the joints.
    - `paint` draws over the finished face. `stripe-paint` is the simplest example.
    - `hair` presses hair in where the extra sits. For something around the head, `pressedBy(level, half,
-     tight)`; pass `true` last for a hat, which covers everything above its rim. For something in one spot,
+     tight)`; pass `true` last for a hat, which covers everything above its rim. For a thin band over the top, `underBand`. For something in one spot,
      limit it by direction, as `goggles-up` does.
    - `hands` says how many times bigger it makes the hands. Without it they sink into the ground.
 2. For a band, use one `Level` for both `strap()` and `pressedBy()`, so the hair is pressed where the band
@@ -67,7 +68,13 @@ swatches have eyes of their own. Anything next to one, such as `#e8b23a` instead
 5. Order in the list is the order of drawing and painting, whatever order the player file has.
 6. [Check it](checking.md) with every hair style, and with each other extra on the head.
 
-Neither list needs anything in the tool: its buttons and "Surprise me" read them.
+Neither list needs anything in the tool or in Dress up: the buttons, cards and "Surprise me" read them.
+
+**Capes and wings** hang on `spine`, so they lean with the body and do not flap. Draw both sides, a hair apart, because she is seen from everywhere,
+and keep clear of `TORSO.depth` in `body.ts` or the shirt comes through. In a slide the hem goes into the ground, where nobody sees it.
+
+**Hair of many colours** (`hair.more` in a player's file) takes its colour from where it is on the head: `tonesAt()` in `hair.ts`. A style that uses
+`lock`, `ball`, `curl` and `link` gets it by itself. One that paints with `brush.color` stays in the first colour.
 
 ## Add a player
 
@@ -90,5 +97,5 @@ Eye colour is the likely first one: today it follows from the hair colour.
 4. If it changes how far the body reaches, add it to `Frame` in `src/presentation/animation/floor.ts` and to
    the call in `skeleton.ts`, or that body sinks into the ground or floats.
 5. `tools/character/panel.ts`: a control for it (body sizes are the `SLIDERS` list). Then
-   `tools/character/surprise.ts`, which lists what it changes.
+   `src/presentation/characters/surprise.ts`, which lists what it changes.
 6. `tests/unit/character.test.ts`: the new field survives, and a file without it still loads.

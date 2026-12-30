@@ -1,7 +1,7 @@
 # 055 Camera
 
-**Finished 2026-12-29.** The replay of a goal and the photo button went to `../../active/070-polish/`.
-What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** The replay of a goal and the photo button went to `../../parked/README.md`.
+What only the owner can say is in `../initial/PROGRESS.md`.
 
 The world is fully 3D, but a match is seen from one place that never moves. Make the camera part of the fun.
 

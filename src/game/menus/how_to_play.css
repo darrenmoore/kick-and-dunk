@@ -1,18 +1,23 @@
 /* On top of .controls in menus.css, which every one of these screens starts from. */
-.how-to { gap: 14px; padding: 14px 32px 20px; }
-.how-to ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.how-to li { display: grid; align-content: start; gap: 10px; padding: 12px; border-radius: 22px; background: rgb(46 50 96 / 45%); }
-.how-to li div { display: grid; gap: 8px; }
-.how-to li svg { height: clamp(96px, 17vh, 170px); }
+/* Never higher than the picture, less the edge of #menu: the drawings take what the words leave, or it would stick out at the bottom. */
+.how-to { width: min(1232px, 100%); grid-template-rows: auto auto minmax(0, 1fr) auto; height: min(100vh - 48px, 900px); gap: clamp(9px, 1.5vh, 14px); padding: 1.2vh 32px 2.2vh; }
+.how-to ol { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(0, 1fr); gap: clamp(10px, 1.6vh, 14px); margin: 0; padding: 0; list-style: none; }
+.how-to li { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(7px, 1.1vh, 10px); padding: clamp(9px, 1.4vh, 12px); border-radius: 22px; background: rgb(46 50 96 / 45%); }
+/* The keys are beside the name where there is room, and else under it. */
+.how-to li div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
+.how-to li svg { height: 100%; }
 .how-to h2 { margin: 0; font: italic 900 25px/1.05 var(--comic); text-transform: uppercase; color: var(--yellow); }
 .how-to p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 19px; }
-.how-to .does { align-items: center; }
-.how-to kbd { min-width: 46px; margin: 0; padding: 8px 10px 11px; font-size: 21px; text-align: center; }
+.how-to .does { flex-basis: 100%; align-items: center; }
+.how-to kbd { min-width: 42px; margin: 0; padding: 6px 9px 9px; font-size: 20px; text-align: center; }
+/* The four arrows. */
+.how-to p:has(> :nth-child(4)):not(.does) { gap: 4px; }
+.how-to p:has(> :nth-child(4)):not(.does) kbd { min-width: 30px; padding-inline: 4px; }
 .how-to .does kbd { padding: 3px 8px 5px; font-size: 17px; }
-.how-to footer { justify-content: center; }
+.how-to footer { justify-content: center; margin-top: 8px; }
 .how-to .aim { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 22px; padding: 6px 12px 6px 20px; border-radius: 22px; background: rgb(46 50 96 / 45%); }
 .how-to .aim h2 { font-size: 28px; }
-.how-to .aim svg { height: 74px; }
+.how-to .aim svg { height: clamp(48px, 7vh, 74px); }
 .how-to .run { fill: #7ff0ff; }
 
 .how-to svg { width: 100%; border-radius: 16px; background: linear-gradient(#5b2a9c, #e0559e 72%); }
@@ -43,15 +48,10 @@
 .how-to :is(.full, .zap) { fill: #ffd01f; }
 .how-to .flame { fill: #ff7a1f; }
 
+/* Some would fit beside the name and others not, and then the drawings are not equally high. */
+@media (max-width: 1200px) {
+  .how-to li p { flex-basis: 100%; }
+}
 @media (max-width: 900px) {
   .how-to ol { grid-template-columns: 1fr 1fr; }
-}
-/* All of it fits without scrolling. */
-@media (max-height: 850px) {
-  .how-to { gap: 9px; padding: 8px 28px 12px; }
-  .how-to li { gap: 7px; padding: 9px; }
-  .how-to li svg { height: 96px; }
-  .how-to ol { gap: 10px; }
-  .how-to .aim { padding: 4px 8px 4px 18px; }
-  .how-to .aim svg { height: 50px; }
 }

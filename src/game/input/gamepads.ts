@@ -23,6 +23,9 @@ const usable = () => navigator.getGamepads().filter((pad) => pad !== null && pad
 /** The gamepads there are, by the number that the browser gives them. It only knows of one once a button on it has been pressed. */
 export const gamepadNumbers = (): number[] => usable().flatMap((pad) => pad?.index ?? []);
 
+/** What a gamepad calls itself: its make and kind. Two of the same kind say the same, so this does not tell which of them it is. */
+export const gamepadId = (number: number): string | undefined => usable().find((pad) => pad?.index === number)?.id;
+
 /**
  * Everything held on any gamepad right now, or only on the one with this number. Asking each time, instead of listening, means one can be plugged
  * in or pulled out at any moment. Pads the browser does not recognise are left out: their buttons are in

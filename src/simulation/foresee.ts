@@ -25,11 +25,14 @@ export function foresee(ball: Ball, world: World, seconds: number): Vec3[] {
 }
 
 /** The first place on a path where somebody this fast can take the ball. If there is none, where it ends. */
-export function meet(path: readonly Vec3[], from: Point, speed: number, notBefore = 0): Vec3 | undefined {
+export function meet(path: readonly Vec3[], from: Point, speed: number, notBefore = 0): (Vec3 & { seconds: number }) | undefined {
   const dt = 1 / cfg('game.simulation.stepsPerSecond');
   const { gatherReach, gatherHeight } = cfg('game.player');
-  return path.find(({ x, y, z }, i) => {
+  const found = path.findIndex(({ x, y, z }, i) => {
     const seconds = (i + 1) * dt;
     return seconds >= notBefore && y < gatherHeight && Math.hypot(x - from.x, z - from.z) - REACHES * gatherReach < (seconds - STARTS) * speed;
-  }) ?? path.at(-1);
+  });
+  const i = found < 0 ? path.length - 1 : found;
+  const at = path[i];
+  return at && { ...at, seconds: (i + 1) * dt };
 }

@@ -75,6 +75,8 @@ export function createShow({ arena, camera, home = camera, quality, settings, my
   const between = (min: number, max: number) => min + random() * (max - min);
 
   let waiting: { after: number; run(): void }[] = [];
+  /** The same, while something else is seen. */
+  let kept: typeof waiting = [];
   let sinceScore = Infinity;
   let streak = 0;
   let slowFor = 0;
@@ -417,6 +419,17 @@ export function createShow({ arena, camera, home = camera, quality, settings, my
           if (isHit) player.play('pop-stars', { ...at, y: cfg('game.player.height') }, { color: GOLD, strength: 1 });
         }
       }
+    },
+    /** The picture is of another moment from now on: what was going off is gone. `isReplay` keeps the fireworks still to come for when it is over. */
+    cut(isReplay: boolean) {
+      player.stop();
+      for (const known of [burning, smoking, drawing, landing]) known.clear();
+      signs = [];
+      stopped = 0;
+      // Or a wind-up that she skipped would go on slowing the match down.
+      hold = 1;
+      if (isReplay) [kept, waiting] = [waiting, []];
+      else [kept, waiting] = [[], [...kept, ...waiting]];
     },
     /** A close call that is worth showing. Only a great one slows the match down, and only if `mayWait` says that nobody minds. */
     closeCall(shown: CloseCallShown, state: MatchState, mayWait: boolean) {

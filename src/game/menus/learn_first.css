@@ -1,0 +1,2 @@
+.learn-card { display: grid; gap: 24px; width: min(720px, 92vw); padding: 28px 34px 34px; border: 4px solid #a04be8; border-radius: 28px; background: rgb(20 22 42 / 94%); text-align: center; }
+.learn-card p { margin: 0; font-size: 22px; }

@@ -6,6 +6,7 @@ import {
 import { parseArena } from '../../src/content/arena.ts';
 import { newCharacter, parseCharacter } from '../../src/content/character.ts';
 import { parseFiles } from '../../src/content/parse_files.ts';
+import { keyName, sideOf } from '../../src/game/input/names.ts';
 
 const actions = Object.keys(cfg('controls.actions')).sort();
 
@@ -17,6 +18,18 @@ describe('control presets', () => {
     expect(Object.keys(bindings).sort()).toEqual(actions);
     expect(Object.values(bindings).every((list) => list.length > 0)).toBe(true);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  const shared = Object.entries(cfg('controls.sharedKeyboard'));
+  it.each(shared)('%s, for half a keyboard, gives every action a key of its own on that half', (_, { side, bindings }) => {
+    const keys = Object.values(bindings).flat();
+    expect(Object.keys(bindings).sort()).toEqual(actions);
+    expect(new Set(keys).size).toBe(actions.length);
+    expect(keys.filter((key) => sideOf(key) !== side || keyName(key) === undefined)).toEqual([]);
+  });
+
+  it('there is one for either half of a keyboard', () => {
+    expect([...new Set(shared.map(([, { side }]) => side))].sort()).toEqual(['left', 'right']);
   });
 
   it.each(gamepadPresetIds())('%s gives every action its own button', (id) => {

@@ -21,6 +21,11 @@ src/game/ending/
 content/config/ending.json   cameras, streets and times (`parties`), and the numbers of the effects (`effects`)
 ```
 
+## Two people
+
+`outcomeOf()` has as `mine` whoever won when they played each other, with their own story, and the other in `two.other`. Then the words are "Ruby wins!", the line under
+the score is kind to the other, and only parties with places for the other team are used, so that nobody is missing. `/?ending=lost&two=against` shows the second one winning.
+
 ## How one is chosen
 
 - **Party and dance:** whatever she has never had comes first, then those from longest ago. `special()` is for a party that only comes
@@ -41,7 +46,7 @@ exist gives any other. The match is made up, so words asked for this way need no
 
 | Won | Lost | Drew |
 |---|---|---|
-| fireworks, balloons, ball-shower, cup, bus, knee-slide, sky-pictures, fans, giant-ball, disco, dance-battle | rain-cloud, starfish, good-game | friends, dance-off |
+| fireworks, balloons, ball-shower, cup, bus, knee-slide, sky-pictures, fans, giant-ball, disco, lanterns, dance-battle | rain-cloud, starfish, good-game | friends, dance-off |
 
 ## A party
 
@@ -62,10 +67,10 @@ exist gives any other. The match is made up, so words asked for this way need no
    dance and trick, when her shoes are, and when somebody stands right behind somebody else. Then look at pictures at 0.3, 1, 3, 6
    and 12 seconds, also with `quality=low`.
 
-Where there is room in a wide picture, in shares of it: everything between 0.31 and 0.82 of the height is hers, and in the outer
-thirds everything above that too. The words are at the top, big at first and smaller after two and a half seconds. The score and
-the buttons are in one row at the bottom. **Show her from head to foot**, or eight dances are eight ways to move a head: her feet at
-about 0.85 of the height, or 0.80 on the left, where the score is. The places are in `ending.css` and in the test, so change both.
+The big words come first, at the top. After 2.3 seconds they become a sticker in the bottom left corner, and the score takes their place, so she never
+has both to read. After a match of the tour the captain talks down there, and the sticker goes to the top left. The two buttons are in the middle at
+the bottom. Between 0.23 and 0.81 of the height everything is hers, and beside the score everything above that too. **Show her from head to foot**, or eight dances are eight ways to move a head: her feet above
+0.81 of the height, or they are behind the buttons. The places are in `ending.css` and in the test, so change both.
 
 The floor fills half the picture, so its colours (`street.floor`) tell two parties apart sooner than the sky does.
 

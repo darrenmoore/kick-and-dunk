@@ -27,7 +27,7 @@ holds a list of entries, so work on one is kept while another is open.
 | `tools/shared/rows.ts` | A line with a label, a slider or colour, and its value; and a part that folds |
 | `tools/shared/dom.ts` | `el` to make an element, `byId` to find one from `index.html` |
 | `tools/shared/style.css` | Colours, buttons, panel, notice. A tool's own CSS is mostly its layout |
-| `tools/shared/stand.ts` | One thing on a little round pitch, or in the middle of the real one: turning, zoom, Game view |
+| `src/presentation/stand.ts` | One thing on a little round pitch, or in the middle of the real one: turning, zoom, Game view |
 | `src/presentation/viewport.ts` | The canvas and frame loop. Resizes itself, stops while the tab is hidden |
 | `src/content/client.ts` | The calls to the server. `server/content.ts` answers them |
 

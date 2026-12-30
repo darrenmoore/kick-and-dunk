@@ -14,6 +14,20 @@ What the game shows for a moment or lays over the picture, and the page to look 
 - [adding.md](adding.md): make an effect or a graphic, and look at it.
 - [gotchas.md](gotchas.md): what you see, why, and what to do.
 
+## Pieces of menus
+
+In `src/game/menus/pieces/`, for every page of the game. Use them before drawing another button:
+
+| Piece | When |
+|---|---|
+| `settingCard()` | Something that can be changed: what it is, a picture, what is chosen now. A press opens the choices |
+| `openChoices()` | All there is to pick from, over the page. The page shows what the ring is on, and only a press keeps it |
+| `choiceCard()` | One of those, on a page that lays them out itself, as Dress up does. Yellow edge and tick: picked. White ring: where she is |
+| `backButton()` | The one way back, with the key or the button of the pad on it |
+
+Always a picture and a name, and about five words more if it is not plain what it is. Nothing smaller than 18 pixels at 1280 by 720. `turnPage` in
+`openMenu()` is for L1 and R1 on a page with tabs. `createLiveCaps()` draws buttons that change with what is in her hands.
+
 Animations are on the page too, but are made as in [../character/animation.md](../character/animation.md).
 Sounds have [their own page](../audio/README.md), and so do [arena pieces](../arena/pieces.md).
 

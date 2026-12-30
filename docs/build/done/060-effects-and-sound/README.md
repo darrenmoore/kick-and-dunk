@@ -1,7 +1,7 @@
 # 060 Effects and sound
 
-**Finished 2026-12-29.** The aim arrow, and looking whether the ball is ever hidden by a super move, went to `../../active/070-polish/`.
-What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** The aim arrow, and looking whether the ball is ever hidden by a super move, went to `../../parked/README.md`.
+What only the owner can say is in `../initial/PROGRESS.md`.
 
 The glow, the noise and the celebrations.
 

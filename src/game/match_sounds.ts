@@ -7,7 +7,7 @@ import { countOf } from './countdown.ts';
 
 /**
  * What is heard for each thing that happens. Some sounds bring others along: see `also` in content/audio/.
- * `myTeam` is whose side the crowd is on, or both when two people play each other, `mine` whom persons play, and there are no `rules` in practice. `panOf` says how far to
+ * `myTeam` is whose side the crowd is on, or both when two people play each other, `mine` whom persons play, which may be a list that changes, and there are no `rules` in practice. `panOf` says how far to
  * the left or right of the picture a place is.
  */
 export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { myTeam, mine, rules, panOf }: {
@@ -126,6 +126,9 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
           // A match has a whistle of its own.
           if (!rules) audio.play('whistle');
           return;
+        case 'switch':
+          // Not when everybody goes back to their own player for a kick-off.
+          return state.clock?.phase === 'kick-off' ? undefined : audio.play('dodge', { strength: cfg('hud.sounds.changePlayer') });
         case 'net':
         case 'land':
           // The net is heard with the goal, and a landing is too small to notice.

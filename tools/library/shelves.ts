@@ -2,6 +2,7 @@ import { Group } from 'three';
 import type { Character } from '../../src/content/character.ts';
 import { cfg } from '../../src/content/config.ts';
 import { team, teamIds } from '../../src/content/lookup.ts';
+import { kitOf } from '../../src/presentation/characters/look.ts';
 import { createAnimator } from '../../src/presentation/animation/animator.ts';
 import { type ClipId, clips } from '../../src/presentation/animation/clips.ts';
 import { createCharacterModel } from '../../src/presentation/characters/model.ts';
@@ -10,7 +11,7 @@ import { addGraphic, type BuiltGraphic } from '../../src/presentation/library/gr
 import { effects, graphics } from '../../src/presentation/library/registry.ts';
 import { createBallView } from '../../src/presentation/match/ball.ts';
 import type { BallState } from '../../src/simulation/types.ts';
-import type { Stand } from '../shared/stand.ts';
+import type { Stand } from '../../src/presentation/stand.ts';
 
 /** The thing on show. */
 export interface Exhibit {
@@ -54,7 +55,7 @@ export function animationShelf(stand: Stand, players: readonly Character[]): She
       if (!isClip(item) || !player) throw new Error(`Cannot show "${item}" on "${choice}"`);
       const model = createCharacterModel(player);
       stand.turntable.add(model.root);
-      stand.setEdge(team(player.team)[player.role].shirt);
+      stand.setEdge(kitOf(player).shirt);
       stand.setSize(1);
       let lift = 0;
       let animator = createAnimator(() => {});

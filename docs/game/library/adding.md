@@ -1,7 +1,7 @@
 # Adding an effect or a graphic
 
 File names are lower-case words joined by dashes. The name is how it is asked for: `play('kick-burst', …)`.
-Look at `sprites.png`, `mega-dunk.png` and `rocket-kick.png` in `docs/build/active/initial/` first.
+Look at `sprites.png`, `mega-dunk.png` and `rocket-kick.png` in `docs/build/done/initial/` first.
 
 ## An effect
 

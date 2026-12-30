@@ -4,12 +4,12 @@
  * `begins` is the bar of the film in which the tune starts, from its own beginning: before that there is only the game. Until bar `opens` it is soft and
  * muffled, as if it came from another room, and then it is there.
  */
-export const music = { file: 'assets/audio/music-funky-house.ogg', beatsPerMinute: 128, begins: 0.5, opens: 4.5, soft: 0.35, volume: 0.6 };
+export const music = { file: 'assets/audio/music-funky-house.ogg', beatsPerMinute: 128, begins: 1, opens: 5, soft: 0.35, volume: 0.85 };
 export const BAR = 240 / music.beatsPerMinute;
 
 /** `from` is in seconds of the clip, `bars` is how long it is on the screen, and `volume` how loud its own sounds are. */
 export const cuts = [
-  { clip: 'opening', from: 0, bars: 4.5, volume: 1 },
+  { clip: 'opening', from: 0, bars: 5, volume: 0.8 },
   { clip: 'title', from: 0.32, bars: 1, volume: 0.5 },
   { clip: 'dunk', from: 0.6, bars: 2, volume: 0.8 },
   { clip: 'pick', from: 0.45, bars: 2, volume: 0.4 },
@@ -22,7 +22,7 @@ export const cuts = [
   { clip: 'join', from: 1.5, bars: 1, volume: 0.4 },
   { clip: 'duel', from: 0.8, bars: 3, volume: 0.8 },
   { clip: 'mega', from: 0, bars: 3, volume: 1 },
-  { clip: 'title', from: 0.32, bars: 2, volume: 0.5 },
+  { clip: 'title', from: 0.32, bars: 1.5, volume: 0.5 },
 ];
 const startOf = (clip, nth = 0) => {
   let at = 0;
@@ -47,7 +47,7 @@ export const captions = [
   words('join', 0.9, 'Play *together...*', { middle: true }),
   words('duel', 1.5, '...or against *each* *other!*'),
   // Longer than the film, so that it goes dark with these words still there.
-  words('title', 3, 'Let\'s *play!*', { nth: 1, later: 0.55, middle: true }),
+  words('title', 3, 'Let\'s *play!*', { nth: 1, later: 0.4, middle: true }),
 ];
 /** The game's own coloured bands, which have covered everything when these clips begin. */
 export const wipes = [startOf('title'), startOf('globe'), startOf('arcade'), startOf('title', 1)].map((bar) => bar * BAR);

@@ -232,3 +232,28 @@ describe('the hint for pass', () => {
     expect(said('keep', 60)).toBeUndefined();
   });
 });
+
+describe('a pass with an opponent right beside the ball', () => {
+  /** Ann plays it to Kim, 6 m to the right of her, with Bo standing here. */
+  const passWithBoAt = (x: number, z: number) => {
+    const game = versus(null, { players: [
+      { id: 'ann', team: 'blue', role: 'player' }, { id: 'kim', team: 'blue', role: 'player' },
+      { id: 'bo', team: 'red', role: 'player' }, { id: 'lee', team: 'red', role: 'keeper' },
+    ] });
+    withBall(game, 0, 0, 'right');
+    game.kim.position = { x: 6, y: 0, z: 0 };
+    const { x: ballX } = game.ball.position;
+    game.bo.position = { x: ballX + x, y: 0, z };
+    game.all(1 / 60, { ann: { pass: true, move: RIGHT } });
+    game.all(0.8);
+    return game.ball.holder;
+  };
+
+  it('gets away from somebody who is already behind it', () => {
+    expect(passWithBoAt(-0.1, 0.6)).toBe('kim');
+  });
+
+  it('is still caught by somebody in the way', () => {
+    expect(passWithBoAt(0.9, 0.2)).toBe('bo');
+  });
+});

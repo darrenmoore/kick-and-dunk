@@ -50,6 +50,13 @@
     },
     "super": { "after": 0, "in": 0.25, "hold": 0.9, "out": 0.6, "waits": false, "push": 0.8, "angles": [] }
   },
+  "replay": {
+    "mostInMatch": 3, "restSeconds": 40, "movePoints": 100, "longGoal": 9, "longGoalSeconds": 1.2,
+    "leadSeconds": 0.35, "leastBefore": 1, "mostBefore": 1.6, "afterSeconds": 0.4, "fadeSeconds": 0.18,
+    "speed": 1, "slow": { "speed": 0.35, "before": 0.5, "after": 0.2, "easeSeconds": 0.2 },
+    "goal": { "beyond": 0.4, "beside": 3.1, "height": 2.2, "inside": 1.2, "fieldOfView": 52, "follow": 0.45 },
+    "hoop": { "beyond": -1, "beside": 4.6, "height": 2.4, "inside": 0, "fieldOfView": 46, "follow": 0.45 }
+  },
   "tuning": [
     {
       "title": "Camera: Follow",
@@ -79,6 +86,15 @@
         { "setting": "views.close.slideSeconds", "label": "Seconds behind, sliding", "min": 0.2, "max": 2, "step": 0.05 },
         { "setting": "views.close.outSeconds", "label": "Seconds behind, going out", "min": 0.2, "max": 2, "step": 0.05 },
         { "setting": "views.close.inSeconds", "label": "Seconds behind, coming in", "min": 0.2, "max": 3, "step": 0.1 }
+      ]
+    },
+    {
+      "title": "Camera: Replay",
+      "sliders": [
+        { "setting": "replay.mostInMatch", "label": "Most in one match", "min": 0, "max": 10, "step": 1 },
+        { "setting": "replay.restSeconds", "label": "Seconds between two", "min": 0, "max": 180, "step": 5 },
+        { "setting": "replay.slow.speed", "label": "Slow motion", "min": 0.1, "max": 1, "step": 0.05 },
+        { "setting": "replay.mostBefore", "label": "Seconds before it goes in", "min": 1, "max": 3, "step": 0.1 }
       ]
     }
   ]

@@ -38,7 +38,7 @@ more. The typecheck asks for the first step as soon as the new name is in `Resul
 ## A menu entry
 
 1. The page: a file in `src/game/menus/` with `openThing(root, { input, onClose })`. `how_to_play.ts` is the plainest.
-   `openMenu()` makes its buttons work with mouse, keys and gamepad, with sounds. Mark the way out with `data-back`.
+   `openMenu()` makes its buttons work with mouse, keys and gamepad, with sounds. Mark a way back with `data-back`. Done is not one: it says yes, so it is an ordinary button.
 2. `src/game/menus/front_page.ts`: an icon, a callback in `FrontPage`, and a `button()` in the `more` group. Play stays the first
    thing on the page, because the first one is chosen when it opens.
 3. `showFrontPage()` in `src/game/main.ts`: open it, with `onClose: back`. Something that starts another 3D picture goes
@@ -67,6 +67,10 @@ A graphic: [../library/README.md](../library/README.md#in-a-match). `src/game/hu
 | `hints.ts` | What each button does now, and keeping that calm enough to read |
 | `hints_panel.ts` | Drawing it. Each button has its own fixed place |
 | `hype.ts` | The combo and the Hype bar of one team |
+| `super_tip.ts` | What to do once the bar is full and its button does nothing yet |
+| `pause_card.ts` | What there is when the match is stopped |
+
+Hints are drawn for each person who plays, and the Hype bar for each team with one in it. Look at a change with `two=against` too.
 
 - **A match knows only one or two wordings for each thing** (`often`), chosen by its luck, because all of them are painted before it begins and one takes
   about a tenth of a second. The next match has others.

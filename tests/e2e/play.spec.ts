@@ -8,6 +8,7 @@ test('she can press Practice, run to the ball and score', async ({ page }) => {
 
   await page.goto('/?seed=1');
   await page.getByRole('button', { name: 'Practice' }).click();
+  await page.getByRole('button', { name: 'Just play' }).click();
   await expect(score).toHaveText('Blue 0');
 
   await page.keyboard.down('ArrowRight');

@@ -3,6 +3,7 @@ import { cfg } from '../../content/config.ts';
 import type { Point } from '../arena_shape.ts';
 import type { Intent, Mind } from './mind.ts';
 import { apart, type Sight } from './sight.ts';
+import { bestMate } from './team.ts';
 import type { Tricks } from './tricks.ts';
 
 /** Metres. Somebody further away than this is no reason to do anything. */
@@ -16,6 +17,7 @@ export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
   let side = 1;
   let swervesUntil = 0;
   let juggles: number | null = null;
+  let gotAt = 0;
 
   const isPlayer = ({ role }: { role: string }) => role === 'player';
   /** Near the goal it is time to shoot. Whoever still ran along the wall there would never come close enough, and stand still for ever. */
@@ -31,6 +33,7 @@ export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
       side = sight.me.position.z > 0 ? 1 : -1;
       swervesUntil = 0;
       juggles = null;
+      gotAt = sight.now;
     },
 
     /** Something to do with the ball now, if there is a moment for it. */
@@ -44,8 +47,7 @@ export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
       }
       if (ball.held === 'hands') return undefined;
       const { wall, keeper, early, showsOff } = likes;
-      const isFree = ({ position }: { position: Point }) => !foes.some((foe) => apart(foe.position, position) < 2);
-      const free = (early || pressed) && mates.find((mate) => isPlayer(mate) && (mate.position.x - at.x) * theirs.direction > -1 && isFree(mate));
+      const free = (early || pressed) && now > gotAt + cfg('ai.play.pass.looksSeconds') ? bestMate({ from: ball.position, mates, foes, direction: theirs.direction, prefers: mind.people() }) : undefined;
       if (free) return { note: 'pass', aim: free.position, tap: 'pass' };
       if (wall && isNear(sight, COMING) && isFar(sight) && arena.pitch.width / 2 - Math.abs(at.z) < cfg('game.wallPass.near')) {
         likes.wall = false;

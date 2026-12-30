@@ -1,26 +1,13 @@
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Response, Router } from 'express';
 import { isGameId, isPart, isSavedGame, isStart, type SavedGame, summaryOf, withParts } from '../src/game/saved/saved_game.ts';
+import { codeOf, writeWhole } from './files.ts';
 
 /** Exactly what this writes. Nothing else in the folder is ever read or deleted. */
 const FILE = /^game-([1-9]\d{0,8})\.json$/;
 const NUMBER = /^[1-9]\d{0,8}$/;
 const MOST_GAMES = 100;
-
-const codeOf = (error: unknown) => (error instanceof Error && 'code' in error ? error.code : undefined);
-
-/** On Windows a file cannot be replaced while something else is reading it, which is over in a moment. */
-async function replace(from: string, to: string): Promise<void> {
-  for (let tries = 0; ; tries++) {
-    try {
-      return await rename(from, to);
-    } catch (error) {
-      if (tries > 8 || !['EPERM', 'EACCES', 'EBUSY'].includes(String(codeOf(error)))) throw error;
-      await new Promise((done) => setTimeout(done, 25 * (tries + 1)));
-    }
-  }
-}
 
 /**
  * Keeps the matches that were played, each as game-<number>.json, and only the last hundred. `POST /` begins one and answers
@@ -52,17 +39,7 @@ export function gameRoutes(gamesDir: string): Router {
     }
   }
 
-  /** Beside it first, so that a file is never half written, whatever happens. */
-  async function save(game: SavedGame): Promise<void> {
-    const beside = `${fileOf(game.number)}.new`;
-    try {
-      await writeFile(beside, JSON.stringify(game));
-      await replace(beside, fileOf(game.number));
-    } catch (error) {
-      await rm(beside, { force: true });
-      throw error;
-    }
-  }
+  const save = (game: SavedGame): Promise<void> => writeWhole(fileOf(game.number), JSON.stringify(game));
 
   async function begin(game: Omit<SavedGame, 'number'>): Promise<number> {
     await mkdir(gamesDir, { recursive: true });

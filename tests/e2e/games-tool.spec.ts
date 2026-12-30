@@ -10,6 +10,12 @@ test('a match that was played is kept, can be read and played again in Node, and
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 
+  // With a team of her own, which the page that shows it knows only from the saved game.
+  await page.goto('/?mute&quality=low');
+  await page.evaluate(() => localStorage.setItem('kick-and-dunk.my-player', JSON.stringify({ one: {
+    name: 'Zoom', number: 7, hair: { style: 'ponytail', color: '#6a2fd0' }, skin: '#c98a5e', extras: [], body: { height: 1.3, build: 1, headSize: 1 },
+    club: { name: 'Thunder Cats', badge: 'cat', color: 'purple' },
+  } })));
   // Scripts are not kept unless they ask.
   await page.goto('/?play&keep&mute&quality=low&minutes=0.15&difficulty=hard&seed=5');
   await page.getByRole('img', { name: 'The game' }).waitFor();
@@ -27,7 +33,7 @@ test('a match that was played is kept, can be read and played again in Node, and
   await page.screenshot({ path: 'temp/screenshots/saved-pause.png' });
   await page.getByRole('button', { name: 'Carry on' }).click();
 
-  await expect(page.getByRole('button', { name: 'Rematch' })).toBeFocused({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: 'Back to Arcade' })).toBeFocused({ timeout: 90_000 });
   await expect(number).toHaveText(said ?? '');
   await page.screenshot({ path: 'temp/screenshots/saved-ending.png' });
 
@@ -36,6 +42,7 @@ test('a match that was played is kept, can be read and played again in Node, and
   expect(story).toMatch(/Pressed: .*shoot 1/);
   expect(story).toContain('everything still happens as it did');
 
+  await page.evaluate(() => localStorage.clear());
   await page.goto('/tools/games/');
   await expect(page.getByRole('navigation', { name: 'Games' }).getByRole('button', { name: said ?? '' })).toHaveAttribute('aria-current', 'true');
   const time = page.getByRole('slider', { name: 'Time in the match' });

@@ -22,9 +22,11 @@ const other = (ids: readonly string[], than: string) => ids.find((id) => id !== 
 const [, friend] = playersOf(herTeam());
 if (!friend) throw new Error('There is nobody else to be');
 const changed: Choice = {
+  team: herTeam(),
   people: [friend.id],
   against: other(rivalsOf(herTeam()), usual.against),
   place: other(savedArenas().map(({ id }) => id), usual.place),
+  size: 'big',
   kind: other(matchTypeIds(), usual.kind),
   level: 'hard',
 };
@@ -32,7 +34,7 @@ const changed: Choice = {
 describe('what she chose in Arcade', () => {
   it('is the usual match the first time, on the easiest level', () => {
     const [star] = playersOf(herTeam());
-    expect(usual).toEqual({ people: [star?.id], against: rivalsOf(herTeam())[0], place: cfg('arenas.default'), kind: cfg('matchTypes.default'), level: 'easy' });
+    expect(usual).toEqual({ team: teamIds()[0], people: [star?.id], against: rivalsOf(herTeam())[0], place: cfg('arenas.default'), size: cfg('arenas.usualSize'), kind: cfg('matchTypes.default'), level: 'easy' });
   });
 
   it('is still there the next time the page is opened', () => {
@@ -68,7 +70,7 @@ describe('what she chose in Arcade', () => {
 });
 
 describe('Surprise me', () => {
-  const all = choices();
+  const all = choices(herTeam());
 
   it('always turns all three reels to something else, and leaves her and how hard it is alone', () => {
     let now = changed;

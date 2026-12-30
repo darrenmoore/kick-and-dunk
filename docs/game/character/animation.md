@@ -28,7 +28,7 @@
 
 ## Add a clip
 
-1. Look at `sprites.png` in `docs/build/active/initial/` for the pose. Pick the one moment that tells the
+1. Look at `sprites.png` in `docs/build/done/initial/` for the pose. Pick the one moment that tells the
    story and build the rest around it.
 2. `content/config/animation.json`: its length in `seconds`, and a height in `leap` if it leaves the ground.
    The typecheck fails without the length.

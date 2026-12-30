@@ -69,8 +69,8 @@ it.each(styleIds().filter(isStyle))('never stands still for ever with the ball: 
 
 describe('the players on a person\'s team', () => {
   /** Everything the bots press in one match that somebody else plays, for each of them. */
-  const pressed = (difficulty: 'easy' | 'hard') => {
-    const setup = setUp(arena, 3, 3, { secondsPerHalf: 20 });
+  const pressed = (difficulty: 'easy' | 'hard', side: number) => {
+    const setup = setUp(arena, 3, side, { secondsPerHalf: 20 });
     const bots = createBots(setup, { people: ['blue-1'], difficulty, seed: 8 });
     const all: Record<string, string> = {};
     playMatch(setup, 'medium', null, (state) => {
@@ -79,10 +79,13 @@ describe('the players on a person\'s team', () => {
     return all;
   };
 
-  it('have the level of the match, but her keeper is as good on easy as on hard', () => {
-    const [easy, hard] = [pressed('easy'), pressed('hard')];
-    const same = Object.keys(easy).filter((id) => easy[id] === hard[id]);
-    expect(same).toEqual(['blue-0']);
+  it('have the level of the match, but her keeper is as good on easy as on hard while she has no friends from the computer', () => {
+    const same = (side: number) => {
+      const [easy, hard] = [pressed('easy', side), pressed('hard', side)];
+      return Object.keys(easy).filter((id) => easy[id] === hard[id]);
+    };
+    expect(same(2)).toEqual(['blue-0']);
+    expect(same(3)).toEqual([]);
   }, 30_000);
 });
 

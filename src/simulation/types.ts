@@ -6,7 +6,7 @@ export interface Vec3 { x: number; y: number; z: number }
 
 export type Side = 'left' | 'right';
 
-/** Every button there is in play. */
+/** Every button that does something on the pitch. */
 export type AnyButton = 'pass' | 'shoot' | 'special' | 'run';
 
 /** What one player is asked to do this step. A person, the computer and a test all play through this. */
@@ -19,6 +19,8 @@ export interface Command {
   special: boolean;
   /** Faster for as long as it is held and there is energy left. */
   run: boolean;
+  /** A press takes over a teammate, for people who have chosen that. */
+  switch?: boolean;
 }
 
 export interface MatchSetup {
@@ -37,10 +39,21 @@ export interface MatchSetup {
   balls?: number;
   /** Quiet help for whoever is losing. Left out for none at all, as between two people. */
   assist?: Assist;
+  /** Who gets help to run to the ball: people, and never the computer. See receive.ts. Left out, nobody does. */
+  helped?: readonly string[];
+  /** Who may take over a teammate in the middle of play. Left out, nobody does. See switching.ts. */
+  switching?: Switching;
   /** The moves of each team, by id: see content/moves/. Of two for the same moment, the first is used. Left out, nobody has any. */
   moves?: Readonly<Record<string, readonly string[]>>;
   /** By player, the move that somebody the computer steers likes best, such as a captain. They look for chances to do it. */
   favourites?: Readonly<Record<string, string>>;
+}
+
+export interface Switching {
+  /** Everybody who is played by a person, also those who never change: nobody else may take their player. */
+  people: readonly string[];
+  /** By person: with a button, or `itself` for also becoming whoever they pass to. Whoever is not in it stays who they are. */
+  how: Readonly<Record<string, 'button' | 'itself'>>;
 }
 
 /** Everything from 0 to 1, as it was after earlier matches. The match goes on from there: see assist.ts. */
@@ -160,7 +173,16 @@ export interface MatchState {
   sharper: number;
   /** By team. */
   hype: Record<string, Hype>;
+  /** By person, where they are being helped to meet a pass that is meant for them. */
+  meeting: Record<string, Meeting>;
+  /** By person, whom they are playing, if that is not their own player. Ask `steeredBy()` and `personOf()` in steering.ts. */
+  plays: Record<string, string>;
+  /** By person, the teammate they would take over with a press now. */
+  next: Record<string, string>;
 }
+
+/** A place on the ground, and the seconds until the ball is there. */
+export interface Meeting { x: number; z: number; seconds: number }
 
 /** Everything worth seeing or hearing, in the order it happened. Strength is from 0 to 1. */
 export type MatchEvent =
@@ -184,6 +206,8 @@ export type MatchEvent =
   | { type: 'fooled'; player: string; how: Mistake; at: Vec3 }
   /** Quiet help changed at a kick-off. For the owner and saved games: nobody may see or hear it. */
   | { type: 'assist'; player: string; help: number; sharper: number }
+  /** A person goes on as somebody else of their team, or is their own player again at a kick-off. */
+  | { type: 'switch'; person: string; from: string; player: string }
   | { type: 'whistle'; why: 'kick-off' | 'half-time' | 'golden-goal' | 'full-time' }
   | { type: 'over'; winner: string | null }
   | { type: 'goal' | 'hoop'; side: Side; team: string; player: string | null; points: number; long: boolean; ball: number; at: Vec3; move?: string }

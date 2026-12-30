@@ -29,6 +29,8 @@ export interface Ball {
   offWall: boolean;
   /** Nobody else can take it for so many seconds. */
   onlyFor: { player: string; left: number } | null;
+  /** Whom it was passed to, and who did. Over as soon as anybody else touches it. */
+  meantFor: { player: string; by: string } | null;
   /** The move that sent it, until somebody else touches it. */
   move: string | null;
   nearMiss: { side: Side; left: number } | null;
@@ -64,6 +66,7 @@ export const newBall = (id: number, at: Vec3): Ball => ({
   wallPass: null,
   offWall: false,
   onlyFor: null,
+  meantFor: null,
   move: null,
   nearMiss: null,
   heldBack: 0,

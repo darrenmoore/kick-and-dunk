@@ -84,34 +84,22 @@
 .title .message { min-height: 0; font-size: 1.7em; }
 .title .message:not(:empty) { margin-top: .6em; }
 
-.title .more { display: grid; grid-template-columns: 1fr 1fr; gap: .9em 1em; margin-top: 1.7em; }
-#menu .title .more button {
-  width: 10.2em;
-  height: 2.3em;
-  padding: 0;
-  border: .12em solid #46dcff;
-  border-radius: .6em;
-  background: linear-gradient(rgb(37 34 92 / 94%), rgb(15 12 48 / 94%));
-  box-shadow: 0 0 .7em rgb(50 190 255 / 60%), inset 0 0 .6em rgb(50 150 255 / 35%);
-  font-size: 1.5em;
-  animation: arrive 380ms 620ms cubic-bezier(.2, 1.4, .4, 1) both;
-}
-#menu .title .more button:nth-child(n + 3) { animation-delay: 700ms; }
-
 #menu .title button { transition: scale 120ms, filter 120ms; }
-#menu .title button:hover, #menu .title button:focus { scale: 1.06; filter: brightness(1.12); }
+#menu .title button:hover, #menu .title button:is(:focus, [data-chosen]) { scale: 1.06; filter: brightness(1.12); }
 #menu .title button:active { scale: .96; }
-#menu .title button:focus { outline: .16em solid #fff; outline-offset: .12em; }
-#menu .title .more button:focus { border-color: #ffe14a; outline: 0; background: linear-gradient(#6a4df0, #3a1fa8); box-shadow: 0 0 1em rgb(255 215 60 / 75%); }
-#menu .title .start:focus { outline-width: .055em; outline-offset: .09em; }
+#menu .title button:is(:focus, [data-chosen]) { outline: .16em solid #fff; outline-offset: .12em; }
+#menu .title .start:is(:focus, [data-chosen]) { outline-width: .055em; outline-offset: .09em; }
 
-/* The front page alone: two big buttons under a smaller logo, and three in a row. */
-.front .logo { width: 36em; margin: -2.2em 0 .9em; }
-#menu .front .start { width: 7.5em; font-size: 4.2em; }
+/* The front page alone: two big buttons under a smaller logo, and two rows of two. --u is 1em of the page, for what is as big on every button. */
+.front { --u: min(1vw, 1.778vh); }
+.front .logo { width: 34em; margin: -2.6em 0 .9em; }
+/* The room on the left is for the arrow. */
+#menu .front .start { width: 7.25em; height: 1.74em; padding-left: .3em; font-size: 4em; }
 #menu .front .start svg { width: .86em; }
 #menu .front .start.arcade {
   width: 6.4em;
-  margin-top: .42em;
+  height: 1.5em;
+  margin-top: .62em;
   border-color: #ffd9f4;
   color: #fff;
   background: linear-gradient(#ff8fe0, #ff4fc0 45%, #e02aa8 55%, #b81a9a);
@@ -120,22 +108,62 @@
   font-size: 3.5em;
   animation-delay: 540ms;
 }
-.front .start.arcade::before { display: none; }
-.front .more { grid-template-columns: repeat(3, auto); margin-top: 1.5em; }
-#menu .front .more button:nth-child(n) { width: 9.3em; animation-delay: 680ms; }
+.front .more { display: grid; grid-template-columns: repeat(2, auto); gap: 2em 4em; margin-top: 2.2em; }
+#menu .front .more button {
+  width: 10.3em;
+  height: 2.5em;
+  border: .12em solid #46dcff;
+  border-radius: .6em;
+  background: linear-gradient(rgb(37 34 92 / 94%), rgb(15 12 48 / 94%));
+  box-shadow: 0 0 .7em rgb(50 190 255 / 60%), inset 0 0 .6em rgb(50 150 255 / 35%);
+  font-size: 1.55em;
+  animation: arrive 380ms 680ms cubic-bezier(.2, 1.4, .4, 1) both;
+}
+/* What it is, in a few words. */
+.front .says { display: grid; line-height: 0.98; text-align: left; }
+.front .says small { font-size: 0.4em; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+/* Whoever is playing: level with the buttons in the other corner, and without an edge or a ring, because it is not a button. */
+.front .playing { position: absolute; top: 1.3em; left: 1.3em; display: flex; align-items: center; gap: .45em; margin: 0; font-size: max(1.5em, 18px); }
+.front .playing i { width: 2.6em; height: 2.6em; overflow: hidden; border-radius: 50%; background: var(--person); box-shadow: 0 0 0 .12em #fff; }
+.front .playing img { display: block; width: 100%; }
+.front .playing b { font: italic 900 1.35em/1 var(--comic); text-shadow: 0 .08em .2em rgb(20 5 60 / 90%); }
 /* The flag of the country that comes next, stuck on the corner of the button. */
 .next-prize { position: absolute; top: -.5em; right: -.62em; width: 1.1em; rotate: 9deg; animation: pop 380ms 900ms cubic-bezier(.2, 1.9, .5, 1) backwards; }
 #menu .title .next-prize svg { display: block; width: 100%; }
 
-#menu .title .small.keys { right: 4em; }
-#menu .title .small { position: absolute; top: .8em; right: .8em; width: 2.6em; height: 2.6em; border: .1em solid #46dcff; border-radius: .7em; background: rgb(20 16 60 / 85%); font-size: max(1.5em, 18px); }
+/*
+ * Where she is, seen from the sofa: bigger, a thick white ring with an arrow on it, and the others darker. Colour alone does not say it, because
+ * Campaign is yellow anyway. Only one of these is ever chosen. It stays clear of its neighbours, and the arrow hardly sticks out of the ring,
+ * because one of the players has her face right beside Campaign.
+ */
+#menu .title.front button:is(:focus, [data-chosen]) { z-index: 1; scale: 1.08; outline: calc(.62 * var(--u)) solid #fff; outline-offset: calc(.3 * var(--u)); filter: brightness(1.06) drop-shadow(0 0 calc(.9 * var(--u)) rgb(255 255 255 / 55%)); }
+#menu .front:has([data-chosen]) button:not([data-chosen], :hover) { filter: brightness(.78) saturate(.85); }
+#menu .front .more [data-chosen] { background: linear-gradient(#6a4df0, #3a1fa8); }
+.front .start:not([data-chosen])::before { display: none; }
+#menu .front [data-chosen]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(-1.1 * var(--u));
+  width: calc(3 * var(--u));
+  height: calc(3.6 * var(--u));
+  margin-top: calc(-1.8 * var(--u));
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 40"><path d="M5 5v30l25-15Z" fill="%23fff" stroke="%231b0d4a" stroke-width="5" stroke-linejoin="round"/></svg>') center / contain no-repeat;
+  animation: point 800ms ease-in-out infinite alternate;
+}
+/* These two are side by side in the corner, so their arrow comes from below. */
+#menu .front .small[data-chosen]::after { top: auto; bottom: calc(-2.9 * var(--u)); left: calc(50% - 1.5 * var(--u)); rotate: -90deg; }
+
+#menu .title .small.keys { right: 5.6em; }
+#menu .title .small { position: absolute; top: 1.3em; right: 1.3em; width: 2.6em; height: 2.6em; border: .1em solid #46dcff; border-radius: .7em; background: rgb(20 16 60 / 85%); font-size: max(1.5em, 18px); }
 #menu .title .small svg { width: 1.6em; overflow: visible; }
 .title .music .crossed { fill: none; stroke: #ff5a7d; stroke-width: 3; stroke-linecap: round; }
 
 @keyframes arrive { from { transform: scale(.5); opacity: 0; } }
+@keyframes point { from { transform: none; } to { transform: translateX(14%); } }
 @keyframes glow { from { opacity: .35; } }
 
-[data-calm='true'] .title, [data-calm='true'] .title * { animation: none !important; transition: none !important; }
+[data-calm='true'] .title, [data-calm='true'] .title *, [data-calm='true'] .title *::before, [data-calm='true'] .title *::after { animation: none !important; transition: none !important; }
 [data-calm='true'] .logo .glint { display: none; }
 
 /* The players behind it all. Kept out of sight until everybody is there, over a sky and a floor like the ones to come. */

@@ -1,6 +1,8 @@
 {
+  "moves": { "basic": ["header", "jump-shot"] },
   "order": ["thailand", "japan", "usa", "brazil", "final"],
   "home": "final",
+  "standIn": { "hello": "Surprise! You play us today!", "won": "Wow, you are good! High five!", "lost": "Good game! Try again?" },
   "limits": { "nameLength": 16, "lineLength": 32 },
   "map": {
     "radius": 5,
@@ -50,6 +52,7 @@
     "captainsDanceEverySeconds": 1.1,
     "passportAfterSeconds": 0.75,
     "stampAfterSeconds": 1.35,
+    "goldAfterSeconds": 2.4,
     "bubbleAfterSeconds": 1.75,
     "listenAfterSeconds": 2.1,
     "lostBubbleAfterSeconds": 2.2,
@@ -59,6 +62,7 @@
   "crowned": {
     "stampAfterSeconds": 0.6,
     "medalAfterSeconds": 1.5,
+    "goldAfterSeconds": 2.8,
     "listenAfterSeconds": 2.6
   }
 }

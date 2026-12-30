@@ -1,6 +1,7 @@
 import type { Command, MatchEvent, MatchState } from '../../simulation/types.ts';
 import type { Character } from '../../content/character.ts';
 import type { Recipe } from '../start_match.ts';
+import { isOwnTeam, team } from '../../content/lookup.ts';
 import { cfg } from '../../content/config.ts';
 import { Refused, sendGame } from './client.ts';
 import { createRecorder } from './recorder.ts';
@@ -38,9 +39,11 @@ export function keepGame({ recipe, state, cast, mode, address }: {
   const stepsPerSecond = cfg('game.simulation.stepsPerSecond');
   const settings = watchSettings();
   const id = [...crypto.getRandomValues(new Uint32Array(4))].map((part) => part.toString(36)).join('-').padStart(8, '0');
+  const made = [...new Set(cast.map(({ team: of }) => of))].filter(isOwnTeam).map((of) => [of, team(of)] as const);
   const start: Start = {
     at: new Date().toISOString(),
     mode, recipe, cast, stepsPerSecond,
+    ...(made.length ? { teams: Object.fromEntries(made) } : {}),
     settings: settings.start,
     keepSteps: KEEP_MINUTES[mode] * 60 * stepsPerSecond,
   };

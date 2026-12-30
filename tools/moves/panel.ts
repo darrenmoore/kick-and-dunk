@@ -5,7 +5,7 @@ import { namesIn } from '../../src/core/input.ts';
 import { chip, createControls, group } from '../shared/controls.ts';
 import { el } from '../shared/dom.ts';
 import { sliderRow } from '../shared/rows.ts';
-import { DEFENDERS, type Defender } from './attempt.ts';
+import { DEFENDERS, type Defender } from '../../src/game/training/attempt.ts';
 import { isSuper, type MoveEntry } from './moves.ts';
 
 /** Who else is on the pitch. Not part of a move, and not saved. */

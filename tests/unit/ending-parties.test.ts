@@ -83,19 +83,19 @@ describe.each(all)('the party %s', (_, party) => {
 });
 
 describe('in a wide picture', () => {
-  /** Where the score and the buttons are, in shares of the picture. Measured in the browser. */
+  /** Where everything is, in shares of the picture. Measured in the browser. Her shoes reach a little lower than her ankles, so the buttons begin early. */
   const COVERED = [
-    { name: 'the score', left: 0.13, right: 0.355, top: 0.825, bottom: 0.99 },
-    { name: 'the buttons', left: 0.365, right: 0.87, top: 0.86, bottom: 0.99 },
+    { name: 'the score', left: 0.34, right: 0.66, top: 0, bottom: 0.225 },
+    { name: 'the buttons', left: 0.34, right: 0.66, top: 0.81, bottom: 0.99 },
+    { name: 'the big words in the corner', left: 0.01, right: 0.32, top: 0.76, bottom: 0.99 },
     { name: 'the left edge', left: -9, right: 0.02, top: -9, bottom: 9 },
     { name: 'the right edge', left: 0.98, right: 9, top: -9, bottom: 9 },
     { name: 'the top edge', left: -9, right: 9, top: -9, bottom: 0.04 },
     { name: 'the bottom edge', left: -9, right: 9, top: 0.98, bottom: 9 },
   ];
-  /** The card slants, so it reaches further down on the left. It is big at first, and small once it has been read. */
+  /** Big at first, and at the top. The card slants, so it reaches further down on the left. */
   function isBehindWords({ x, y }: { x: number; y: number }, age: number): boolean {
-    const [left, right, low] = age < 3.2 ? [0.31, 0.69, 0.305] : [0.355, 0.65, 0.25];
-    return x > left && x < right && y < low - (x - left) * 0.13;
+    return age < 3.2 && x > 0.31 && x < 0.69 && y < 0.305 - (x - 0.31) * 0.13;
   }
   const { height } = newCharacter().body;
 

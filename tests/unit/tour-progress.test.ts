@@ -21,7 +21,21 @@ describe('how far she is', () => {
     today.learnt('spin');
     today.notWon('japan');
 
-    expect(createProgress(() => store).now()).toEqual({ stamps: ['thailand'], gold: ['thailand'], moves: ['spin'], losses: { japan: 1 }, at: 'japan' });
+    expect(createProgress(() => store).now()).toEqual({ stamps: ['thailand'], gold: ['thailand'], moves: ['spin'], toLearn: [], losses: { japan: 1 }, at: 'japan' });
+  });
+
+  it('knows which move came with a stamp, only when the stamp is new, and forgets none of them', () => {
+    const store = shelf('{"one":{"stamps":["japan"],"gold":[],"moves":[],"losses":{}}}');
+    const progress = createProgress(() => store);
+
+    progress.won('japan', 'dodge');
+    expect(progress.now().toLearn).toEqual([]);
+
+    progress.won('thailand', 'wall-run');
+    expect(progress.goldFor('thailand', 'bicycle-kick')).toBe(true);
+    expect(progress.goldFor('thailand', 'bicycle-kick')).toBe(false);
+    progress.learnt('wall-run');
+    expect(createProgress(() => store).now()).toMatchObject({ stamps: ['japan', 'thailand'], moves: ['wall-run'], toLearn: ['wall-run', 'bicycle-kick'] });
   });
 
   it('has one stamp for a country that is won twice, and only the first is new', () => {
@@ -48,7 +62,7 @@ describe('how far she is', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const progress = createProgress(() => shelf(broken));
 
-    expect(progress.now()).toEqual({ stamps: [], gold: [], moves: [], losses: {} });
+    expect(progress.now()).toEqual({ stamps: [], gold: [], moves: [], toLearn: [], losses: {} });
     progress.won('thailand');
     expect(progress.now().stamps).toEqual(['thailand']);
   });
@@ -67,11 +81,11 @@ describe('how far she is', () => {
 
   it('is apart for each person, and one does not wipe out the other', () => {
     const store = shelf();
-    createProgress(() => store, 'one').won('thailand');
-    createProgress(() => store, 'two').notWon('thailand');
+    createProgress(() => store, () => 'one').won('thailand');
+    createProgress(() => store, () => 'two').notWon('thailand');
 
-    expect(createProgress(() => store, 'one').now().stamps).toEqual(['thailand']);
-    expect(createProgress(() => store, 'two').now()).toMatchObject({ stamps: [], losses: { thailand: 1 } });
+    expect(createProgress(() => store, () => 'one').now().stamps).toEqual(['thailand']);
+    expect(createProgress(() => store, () => 'two').now()).toMatchObject({ stamps: [], losses: { thailand: 1 } });
   });
 });
 

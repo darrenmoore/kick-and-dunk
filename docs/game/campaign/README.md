@@ -13,13 +13,21 @@ src/game/campaign/
   globe.ts         the world itself, and turning it. lands.ts has the land, plane.ts her plane and a champion's banner, blocks.ts the pieces to build with
   place.ts         finds places/<flag>.ts: a flag, a little picture and a landmark for each place
   hello.ts         the captain close up. bubble.ts is what they say
-  after.ts         what `createEnding()` shows after a match here: the stamp, "So close!", or the cup with every captain beside her
-  passport.ts      the page of stamps, and the whole passport, where the medal lands after the first cup. stamp.ts draws a stamp and the medal
+  after.ts         what `createEnding()` shows after a match here: the stamp, "Learn it!", "So close!", or the cup with every captain beside her
+  passport.ts      the page of stamps, and the whole passport, where the medal lands after the first cup, and "My moves". stamp.ts draws a stamp and the medal
   match_plan.ts    turns a country into a match, lays its numbers over the difficulty, and puts everybody she met behind the fence in the final
   progress.ts      how far she is
   next_stop.ts     the flag or the cup for the title
-  later.ts         moves and gold stamps: empty until 030
+  moves.ts         which moves she has here, which wait to be learnt, and what the home team can do
+  gold.ts          the rules of the gold stamps, and what listens to a match for them
 ```
+
+## Who is at home
+
+`homeSide()` in `match_plan.ts` says it for everything: the hello, the match, the ending and the map. Her team can be [her own](../profiles/README.md#the-team-of-a-person), in any colours, or without a profile
+one of the seven (Our team on the map, and the tour asks once before the first match). So in one country it would meet itself, or one that looks like it. Then the first team that she can meet
+**stands in**, with the lines from `standIn` in `tour.json`, and still teaches the move of that country. One team can stand in twice: ask
+`othersMet()` for a crowd, which leaves nobody in it twice.
 
 ## Look at it
 
@@ -28,6 +36,8 @@ src/game/campaign/
 | `/?campaign` | The tour as she has it |
 | `&at=japan` | The tour as if she had won everything before Japan. Nothing is remembered |
 | `&campaign=hello&at=usa`, `won`, `lost` | Straight to that page |
+| `&campaign=gold&at=usa` | The page after a win with a new gold stamp |
+| `&campaign=learn&at=japan` | Straight to the lesson with that captain |
 | `&campaign=crowned&at=final` | The passport after the first cup, and then the map with the banner |
 | `&minutes=0.1`, `&mute`, `&quality=low`, `&assist=1` | As in [a match](../engine/testing.md#in-the-browser) |
 
@@ -36,12 +46,12 @@ src/game/campaign/
 - **From the map to playing in under five seconds** if she presses through. A press during the sweep to hello skips hello, and the match
   comes behind the same sweep. "Again" goes straight to the match.
 - **Back is always back.** Escape and the gamepad's back button go from hello to the map, and during the sweep they are not a press to hurry.
-- **She is never told of something the game cannot do.** Country files name moves and gold stamps already. `moveCalled()` and `goldRule()`
-  in `later.ts` answer with nothing until there is an entry, and then nothing is shown.
+- **She is never told of something that she cannot do.** The words of a gold stamp are on the map and in hello once she has the first stamp and the moves
+  for it (`goldToTry()`). Without a super she has no Hype bar.
 - **Winning always gives the stamp,** and losing takes nothing away. After a match of the tour comes the map, never Rematch.
 - **A match of the tour can be watched again.** The numbers of the country are laid before the match is made, and a saved game keeps the
-  settings of its start. A test plays one again after they have been put back.
-- **How far she is goes through `progress.ts` only.** It has one set per name (`who`), for 085.
+  settings of its start, and the moves of both sides. A test plays one again after they have been put back.
+- **How far she is goes through `progress.ts` only.** It has one set for each [profile](../profiles/README.md).
 - What is in a file and does not exist (arena, team, captain) has something else in its place in the game. `tests/unit/tour.test.ts` is
   what finds it.
 
@@ -60,6 +70,39 @@ captain says the rule in their one line. Without this all five were three minute
 
 A match takes two minutes or a little more, kick-offs included.
 
+## Which moves there are
+
+`movesOf()` in `moves.ts` says what her whole team can do in a match of the tour. Arcade and Practice never ask it: everything is open there. She has
+
+- the basic ones, `moves.basic` in `tour.json` (passing, shooting, tackling and jumping are no moves and always there),
+- what she has done once with a captain, and whatever she has a star for in Practice,
+- the move of every stamp that she got before there was anything to learn.
+
+**What waits is written down, not what she has.** Winning a stamp puts its move in `toLearn`, and doing it puts it in `moves`. A stamp whose move is not in
+`toLearn` is an old one, so the move is hers. That way nothing had to be changed in what was saved, and nothing is ever taken out of either list, because
+two copies of it may be put together ([profiles](../profiles/README.md)).
+
+The home team has the basic ones and the move of its country, which its captain likes best. The final teaches nothing, so there they have every captain's.
+
+## Learning one
+
+After a win whose move she cannot do yet, the yellow button is "Learn it!" and the other "Later". The stamp is saved before that page is there. The lesson is
+the one from [Practice](../training/README.md), once and not three times, with that captain as the coach in their own arena. It can be left from the pause card. Then the
+map comes, as after any win, and the move waits behind Passport, "My moves", with "New!" on it. Winning there again offers it again. Doing it also gives the first star in Practice.
+
+## Gold stamps
+
+A rule in `gold.ts` hears every event of the match, and who did it: her, a friend or the others. **By the person, not by the player**, because she can take over a teammate, and a
+goal belongs to whoever she was when it was shot. It counts only when she wins. It may come with the first stamp, and then both moves are learnt one after the other.
+
+| Rule | What counts |
+|---|---|
+| `wall-pass-goal` | A pass of hers that comes off the wall, and then a goal or a hoop of hers before the others had the ball |
+| `three-dodges` | Three dodges that came off |
+| `two-dunks` | Two dunks that went in. A Mega Dunk is one too |
+| `two-flicks-over` | Two flicks over somebody that came off |
+| `five-moves` | Five different moves, whether they came off or not |
+
 ## Add a country
 
 1. The team and its captain: [../ai/teams.md](../ai/teams.md) and [../character/](../character/README.md). The arena:
@@ -68,16 +111,16 @@ A match takes two minutes or a little more, kick-offs included.
    dark shape, so it needs a clear outline. The landmark stands on y 0 and is about 1.6 high.
 3. `content/tour/<id>.json`: copy one. Give it a `match` that no other country has. `map` is where it is on a flat map of the world, 0 to 1 from the top left. Keep it well away from
    the others, or the landmarks touch. `shine` is 0 for a place in the sun. `shows.party` is what goes off after she won, one of
-   [the parties](../match/endings.md) for a win, or nothing for fireworks. Take one that no other country has. `balloons`, `disco` and
+   [the parties](../match/endings.md) for a win, or nothing for fireworks. Take one that no other country has. `balloons`, `disco`, `lanterns` and
    `ball-shower` work beside the passport. `sky-pictures` is hidden behind the captain, and in `knee-slide`, `giant-ball`, `bus` and `fans`
    people move about or need things that are not there.
 4. Its id in `order` in `content/config/tour.json`. The passport has six places, one
    of them always empty, and twelve smaller ones when there are more countries. More than eleven do not fit.
 5. `npx vitest run tour`, then look at the map, hello, won and lost with `at=<id>`, also at 1024x768.
 6. How good they are: `skill` has only the numbers that differ from the kind of match and from the style with the same name as the country in
-   `difficulty.json`. With a style they are only for the home team. Without one they go over the level, and her own friends change too, so give it one. Play at least 40 matches with the clumsy script (`tests/simulation/clumsy.ts`): `laySkill()`, `planCountry()` with
+   `difficulty.json`. With a style they are only for the home team. Without one they go over the level, and her own friends change too, so give it one. Play at least 40 matches with the clumsy script that knows her moves (`knowingMoves(createClumsy(…))` in `tests/simulation/`) and has those she would have by then, which is the third thing `planCountry()` takes: `laySkill()`, `planCountry()` with
    `assist=0`, `start()`, and step it to the end, in a throwaway test as in [../engine/testing.md](../engine/testing.md#measure-instead-of-guessing).
-   On 29 December, without quiet help, she won 37 of 40 in Thailand, 34 in Japan, 29 in the USA, 24 in Brazil and 16 in the final.
+   On 30 December, without quiet help, she won 75 of 80 in Thailand, 62 in Japan, 50 in the USA, 45 in Brazil and 30 in the final. Another 40 matches can be 5 wins off.
    Measure again after a change to `difficulty.json`, the simulation or a match type: each moves all of them.
 7. More than four before the final need more places in `guests.groupsAt` in `tour.json`, or the last ones do not come to watch it.
 
@@ -91,10 +134,11 @@ A match takes two minutes or a little more, kick-offs included.
 
 ## Add a move or a gold stamp
 
-1. A move: an entry in `MOVES` in `later.ts` with the id from the country file. The passport and the page after a win show its name.
-   Call `progress.learnt(move)` where she has done it once.
-2. A gold stamp: a rule in `GOLD_RULES`. It gets every event of the match and answers at the end. The map shows its words. The match has to
-   hand its events over first: `play()` in `CampaignOptions` has `onExit` and `onOver` only. Then `progress.goldFor(country)`.
+1. A move: its id as `move` in the country file. It needs [a lesson](../training/README.md#another-lesson).
+2. A gold stamp: `gold` in the country file, with a `rule`, a few `words`, and a `move` if it brings one. For another rule an entry in `GOLD_RULES` in `gold.ts`: `begin()` answers
+   something new for each match, and `possible()` whether somebody with these moves can do it. Ask what a move `does`, not for its id.
+3. `npx vitest run tour gold`. It fails for a move without a lesson and for a rule that is not there. Give the rule a line in `tests/simulation/gold.test.ts`, with
+   moves that are really done in the simulation.
 
 ## Gotchas
 

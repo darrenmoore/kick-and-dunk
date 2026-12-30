@@ -1,31 +1,41 @@
 import { el } from '../../../tools/shared/dom.ts';
-import { matchType, team } from '../../content/lookup.ts';
+import { cfg } from '../../content/config.ts';
+import { isOwnTeam, matchType, pitchSize, team } from '../../content/lookup.ts';
 import type { Quality } from '../../presentation/arena/piece.ts';
 import { createLettering, isCalm, takeLettersOut } from '../../presentation/library/lettering.ts';
 import { pictureButton, replay } from '../campaign/buttons.ts';
+import { icon } from '../campaign/icons.ts';
 import type { Input } from '../input/input.ts';
-import { openMenu, type Way } from '../menus/navigate.ts';
+import { openMenu } from '../menus/navigate.ts';
+import { backButton } from '../menus/pieces/back.ts';
+import { settingCard } from '../menus/pieces/card.ts';
+import { openChoices, type Option } from '../menus/pieces/choices.ts';
 import '../menus/title.css';
-import type { Plan, TwoPeople } from '../setup.ts';
+import { perSide, type Plan } from '../setup.ts';
 import { gameAudio } from '../sound.ts';
 import './arcade.css';
-import { type Choice, choices, type KeptChoice, type Reel, REELS, surprise } from './choice.ts';
-import { facesOf } from './faces.ts';
-import { arenaPicture, colorOf, kindPicture, levelName, levelPicture, teamPicture } from './pictures.ts';
-import { planArcade } from './plan.ts';
+import { type Choice, choices, type KeptChoice, type Reel, REELS, surprise, withTeam } from './choice.ts';
+import { arenaPicture, colorOf, kindPicture, levelName, levelPicture, sizePicture, teamPicture } from './pictures.ts';
+import { homeOf, planArcade } from './plan.ts';
 import { spinReels } from './reels.ts';
 import { createArcadeScene } from './scene.ts';
-import { openTwo, setTwo, twoNow } from './two.ts';
+import { setTwo, twoNow, WAYS } from './two.ts';
 
-/** One thing to pick. */
-interface Option { id: string; name: string; picture: string; words?: string; color?: string }
-/** What there is to choose, one round picture each. A new one is an entry here and a field in `Choice`. */
-interface Part { id: keyof Choice; label: string; options: readonly Option[]; now(choice: Choice): string; with(choice: Choice, id: string): Choice }
+/** What there is to choose, one card each. A new one is an entry here and a field in `Choice`. */
+interface Part {
+  id: Exclude<keyof Choice, 'people'> | 'way';
+  label: string;
+  question: string;
+  /** One of the three beside each other. The rest is behind More. */
+  isMain(): boolean;
+  /** Asked again each time, because some of it depends on what else is chosen. */
+  options(): readonly Option[];
+  now(choice: Choice): string;
+  with(choice: Choice, id: string): Choice;
+}
 
 /** Letters this long still fit at the full size. */
 const FULL_SIZE_LETTERS = 6;
-/** More than this in one row are too small to tell apart. */
-const MOST_IN_A_ROW = 9;
 /** After the last reel, long enough to see what came out. */
 const LOOK_MS = 420;
 
@@ -38,59 +48,63 @@ interface ArcadeScreenOptions {
   mute: boolean;
   kept: KeptChoice;
   onPlay(plan: Plan): void;
-  onHome(): void;
+  /** To who is playing. */
+  onBack(): void;
 }
 
-/** The whole match on one screen: both teams, where, and what kind. PLAY is chosen already, and everything else is one step up from it. */
-export function createArcadeScreen({ stage, menu, input, address, quality, mute, kept, onPlay, onHome }: ArcadeScreenOptions) {
-  const all = choices();
-  let choice = kept.now(all);
+/** The match on one screen: three cards, PLAY, which is chosen already, and everything else behind More. Who plays is asked before: people.ts. */
+export function createArcadeScreen({ stage, menu, input, address, quality, mute, kept, onPlay, onBack }: ArcadeScreenOptions) {
+  let choice = kept.now();
+  /** The same, or what it would be with whatever the ring is on. That is what the page shows. */
+  let seen = choice;
+  /** What there is to pick from, which depends on whose team is hers. */
+  let all = choices(seen.team);
   /** The match as it is chosen now. */
-  const planNow = (from: Choice = choice) => planArcade(from, address, twoNow());
+  const planNow = (from: Choice = seen) => planArcade(from, address, twoNow());
   const sound = (id: string, options?: { strength?: number; step?: number }) => mute || gameAudio().play(id, options);
 
-  const faces = facesOf(all.people);
-  const plain = (id: Exclude<keyof Choice, 'people'>) => ({ now: (from: Choice) => from[id], with: (from: Choice, to: string): Choice => ({ ...from, [id]: to }) });
+  const plain = (id: Exclude<keyof Choice, 'people' | 'team'>) => ({ now: (from: Choice) => from[id], with: (from: Choice, to: string): Choice => ({ ...from, [id]: to }) });
+  const words = cfg('arcade.words');
+  const stylesSay: Readonly<Record<string, string>> = cfg('difficulty.says');
+  const aSide = (id: string) => `${perSide(matchType(id).playersPerSide, twoNow())} a side`;
+  const always = () => true;
+  const never = () => false;
   const parts: readonly Part[] = [
-    {
-      id: 'people', label: 'You',
-      options: all.people.map(({ id, name, number }) => ({ id, name, picture: faces.has(id) ? `<img src="${faces.get(id)}" alt="">` : `<b>${number}</b>` })),
-      now: ({ people: [mine = ''] }) => mine,
-      with: (from, to) => ({ ...from, people: [to, ...from.people.slice(1).filter((each) => each !== to)] }),
-    },
-    { id: 'against', label: 'Against', options: all.against.map((id) => ({ id, name: team(id).label, picture: teamPicture(id), color: colorOf(id) })), ...plain('against') },
-    { id: 'place', label: 'Where', options: all.place.map((arena) => ({ id: arena.id, name: arena.name, picture: arenaPicture(arena) })), ...plain('place') },
-    { id: 'kind', label: 'Match', options: all.kind.map((id) => ({ id, name: matchType(id).label, words: matchType(id).blurb, get picture() { return kindPicture(id, all.kind, twoNow()); } })), ...plain('kind') },
-    { id: 'level', label: 'How hard', options: all.level.map((id) => ({ id, name: levelName(id), picture: levelPicture(id) })), ...plain('level') },
+    { id: 'place', label: 'Where', question: 'Where do you play?', isMain: always, options: () => all.place.map((arena) => ({ id: arena.id, name: arena.name, picture: arenaPicture(arena), wide: true })), ...plain('place') },
+    { id: 'kind', label: 'Match', question: 'What kind of match?', isMain: always, options: () => all.kind.map((id) => ({ id, name: matchType(id).label, words: `${matchType(id).blurb} ${aSide(id)}`, picture: kindPicture(id, all.kind, twoNow()) })), ...plain('kind') },
+    // Not part of the choice that is kept: only for as long as two people are here.
+    { id: 'way', label: 'How', question: 'How do you two play?', isMain: () => twoNow() !== undefined, options: () => WAYS.map((way) => ({ ...way, picture: icon(way.id === 'against' ? 'bolt' : 'two').replace('<svg', '<svg class="way"') })), now: () => twoNow() ?? '', with: (from) => from },
+    { id: 'against', label: 'Against', question: 'Who do you play?', isMain: () => twoNow() === undefined, options: () => all.against.map((id) => ({ id, name: team(id).label, words: stylesSay[homeOf(id)?.id ?? ''] ?? words.anyStyle, picture: teamPicture(id), color: colorOf(id) })), ...plain('against') },
+    { id: 'level', label: 'How hard', question: 'How good are they?', isMain: never, options: () => all.level.map((id) => ({ id, name: levelName(id), words: words.levels[id], picture: levelPicture(id) })), ...plain('level') },
+    { id: 'size', label: 'Pitch size', question: 'How big is the pitch?', isMain: never, options: () => all.size.map((id) => ({ id, name: pitchSize(id).label, words: pitchSize(id).blurb, picture: sizePicture(id) })), ...plain('size') },
+    { id: 'team', label: 'Our team', question: 'Which team is yours?', isMain: never, options: () => all.team.map((id) => ({ id, name: team(id).label, picture: teamPicture(id), color: colorOf(id) })), now: (from) => from.team, with: withTeam },
   ];
-  const chosenOf = (part: Part): Option | undefined => part.options.find(({ id }) => id === part.now(choice));
+  /** Those there are something to choose in now. */
+  const partsNow = () => parts.filter(({ id }) => (id !== 'way' || twoNow() !== undefined) && (id !== 'team' || !isOwnTeam(seen.team)));
+  const partCalled = (id: Part['id']): Part => parts.find((part) => part.id === id)!;
+  const chosenOf = (part: Part): Option | undefined => part.options().find(({ id }) => id === part.now(seen));
 
   const versus = el('h1', { className: 'versus' });
-  const kind = el('p', { className: 'kind' });
-  const tiles = parts.map((part) => {
-    const tile = el('button', { type: 'button', className: 'tile' });
-    tile.dataset.part = part.id;
-    return tile;
-  });
-  const shelf = el('div', { className: 'shelf', hidden: true });
+  const cards = new Map(parts.map((part) => [part, settingCard(part.label, () => openPart(part))] as const));
+  const middle = el('div', { className: 'settings-middle' });
   const sweep = el('i', { className: 'sweep', ariaHidden: 'true' });
   const play = pictureButton('Play', 'play', 'start', () => start());
-  const friend = pictureButton('', 'two', 'surprise friend', () => changePeople());
-  const luck = pictureButton('Surprise me!', 'dice', 'surprise', () => void spin());
-  const home = pictureButton('Home', 'home', 'corner left', () => leave(onHome));
-  home.dataset.back = '';
+  const more = pictureButton('More', 'plus', 'more-choices', () => openMore());
+  const luck = pictureButton('Surprise me!', 'dice', 'surprise', () => {
+    closeOver?.();
+    comeBack(play);
+    void spin();
+  });
+  const back = backButton(input);
   // First in the document is what the menu chooses first.
-  const screen = el('section', { className: 'title arcade-setup', ariaLabel: 'Arcade' }, sweep, play, luck, friend, versus, kind, el('div', { className: 'tiles' }, ...tiles), shelf, home);
+  const screen = el('section', { className: 'title arcade-setup', ariaLabel: 'Arcade' }, sweep, play, versus, middle, more, back);
   menu.replaceChildren(screen);
 
-  /** Which of the parts has its pictures out. */
-  let open: Part | undefined;
-  let cards: HTMLButtonElement[] = [];
-  let lastTile = tiles[0];
   let reels: ReturnType<typeof spinReels> | undefined;
   let isLeaving = false;
   let closeMenu: (() => void) | undefined;
-  let closeTwo: (() => void) | undefined;
+  /** Whatever is open over the page: the choices of a card, or More. */
+  let closeOver: (() => void) | undefined;
 
   const scene = createArcadeScene(stage, {
     quality, plan: planNow(), mood: all.level.indexOf(choice.level),
@@ -100,7 +114,8 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
 
   function showNames(land: boolean) {
     takeLettersOut(versus);
-    const [me, them] = [chosenOf(parts[0]!), chosenOf(parts[1]!)];
+    const { cast, mine, people: [, second], teams: [ours = seen.team, theirs = seen.against] } = planNow();
+    const nameOf = (id?: string) => cast.find((each) => each.id === id)?.name ?? '';
     const named = (name: string, color: string, className: string) => {
       const lettering = createLettering([{ text: name, tone: 'own' }], { edge: color, pixelsPerEm: 100 });
       lettering.element.style.fontSize = `${Math.min(1, FULL_SIZE_LETTERS / name.length)}em`;
@@ -108,146 +123,125 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
       return el('span', { className }, lettering.element);
     };
     const vs = createLettering([{ text: 'vs', tone: 'gold' }], { edge: '#8a2be2', pixelsPerEm: 100 });
-    const { people: [mine = ''] } = choice;
-    // With two people it says who each of them is, instead of only her and a team.
-    const second = secondOf(twoNow());
-    const both = twoNow() === 'together' && second ? `${me?.name} + ${second.name}` : me?.name ?? '';
-    const across = twoNow() === 'against' && second ? second.name : them?.name ?? '';
-    const ours = all.people.find(({ id }) => id === mine)?.team ?? '';
+    // Somebody with a team of their own is that team. Two people on one side are named, so that both of them are in it.
+    const both = twoNow() === 'together' ? `${nameOf(mine)} + ${nameOf(second)}` : isOwnTeam(ours) ? team(ours).label : nameOf(mine);
+    const across = twoNow() === 'against' && !isOwnTeam(theirs) ? nameOf(second) : team(theirs).label;
     versus.replaceChildren(
-      named(both, ours ? colorOf(ours) : '#1f5fe0', 'mine'), el('span', { className: 'vs' }, vs.element), named(across, colorOf(choice.against), 'theirs'));
+      named(both, colorOf(ours), 'mine'), el('span', { className: 'vs' }, vs.element), named(across, colorOf(theirs), 'theirs'));
     versus.ariaLabel = `${both} against ${across}`;
   }
 
-  function dress(button: HTMLElement, { picture, color }: Option) {
-    button.innerHTML = picture;
-    if (color) button.style.setProperty('--team', color);
+  function showCard(part: Part) {
+    const option = chosenOf(part);
+    if (!option) return;
+    // Every card says equally much. The words are there when it is open.
+    const { name, picture, color, wide } = option;
+    const look = { name: WAYS.find(({ id }) => id === option.id)?.short ?? name, picture, color, wide };
+    const card = cards.get(part);
+    card?.show(look);
+    card?.element.style.setProperty('--letters', String(look.name.length));
   }
-  function showTile(i: number) {
-    const [part, tile] = [parts[i], tiles[i]];
-    const option = part && chosenOf(part);
-    if (!part || !tile || !option) return;
-    dress(tile, option);
-    tile.ariaLabel = `${part.label}: ${option.name}`;
+  function showCards() {
+    partsNow().forEach(showCard);
+    middle.replaceChildren(...partsNow().filter((part) => part.isMain()).map((part) => cards.get(part)!.element));
   }
-  function showKind(changes: boolean) {
-    const option = chosenOf(parts[3]!);
-    const two = twoNow();
-    kind.textContent = `${option?.name ?? ''}${two ? ` · ${two === 'against' ? 'Against each other' : 'Together'}` : ''}`;
-    if (changes) replay(kind, 'changes');
-  }
+  const steer = () => reels !== undefined;
 
-  /** Whoever a second person would be. */
-  function secondOf(two: TwoPeople | undefined) {
-    const { cast, people: [, id] } = planArcade(choice, address, two);
-    return cast.find((each) => each.id === id);
-  }
-  function showPeople() {
-    friend.lastChild?.replaceWith(twoNow() ? '1 player' : '2 players');
-    showTile(parts.findIndex(({ id }) => id === 'kind'));
-    showKind(false);
-    showNames(true);
-  }
-  /** From one to two, by asking them how and with what, or back to one. */
-  function changePeople() {
-    if (reels || isLeaving || closeTwo) return;
-    if (twoNow()) {
-      setTwo(undefined);
-      showPeople();
-      scene.show(planNow());
-      return play.focus();
-    }
+  /** The page itself steps back while something is open over it. */
+  function giveWay() {
     closeMenu?.();
     closeMenu = undefined;
     screen.classList.add('asking');
-    const goOn = () => {
-      closeTwo = undefined;
-      screen.classList.remove('asking');
-      closeMenu = openMenu(screen, { input, back: goBack, steer });
+  }
+  function comeBack(to: HTMLElement) {
+    closeOver = undefined;
+    screen.classList.remove('asking');
+    closeMenu = openMenu(screen, { input, steer, back: () => leave(onBack) });
+    to.focus();
+  }
+  /** Whatever is not one of the three cards, for somebody who wants it. */
+  function openMore(from?: HTMLElement) {
+    if (reels || isLeaving || closeOver) return;
+    giveWay();
+    const shown = partsNow().filter((part) => !part.isMain()).map((part) => cards.get(part)!.element);
+    const toPlay = () => {
+      close();
+      comeBack(more);
     };
-    closeTwo = openTwo(menu, {
-      input, sound,
-      whoFor: (way) => [all.people.find(({ id }) => id === choice.people[0]), secondOf(way)].flatMap((each) => each ?? []),
+    const panel = el('section', { className: 'pick-one more-panel', ariaLabel: 'More' }, el('header', {}, backButton(input), el('h2', {}, 'More')), el('div', { className: 'more-cards' }, ...shown), luck);
+    screen.append(panel);
+    const closePanel = openMenu(panel, { input, back: toPlay });
+    (from ?? shown[0])?.focus();
+    function close() {
+      closePanel();
+      panel.remove();
+    }
+    closeOver = close;
+  }
+
+  /** All there is for one card. The players and the arena behind it change with the ring, and only a press keeps it. */
+  function openPart(part: Part) {
+    if (reels || isLeaving) return;
+    const card = cards.get(part)?.element ?? play;
+    const isInMore = !part.isMain();
+    // Only from More is something open already.
+    if (closeOver && !isInMore) return;
+    closeOver?.();
+    closeOver = undefined;
+    giveWay();
+    const goBack = () => {
+      if (!isInMore) return comeBack(card);
+      closeOver = undefined;
+      openMore(card);
+    };
+    closeOver = openChoices(screen, {
+      input, question: part.question, options: part.options(), picked: part.now(choice),
+      onLook: (id) => look(part, part.with(choice, id)),
       onBack() {
-        goOn();
-        friend.focus();
+        look(part, choice);
+        goBack();
       },
-      onDone(way) {
-        setTwo(way);
-        goOn();
-        showPeople();
-        scene.show(planNow());
-        scene.cheer();
-        sound('crowd-cheer');
+      onPick(id) {
+        if (part.id === 'way') {
+          setTwo(WAYS.find((way) => way.id === id)?.id);
+          showNames(true);
+          scene.show(planNow());
+          sound('dodge');
+        }
+        look(part, part.with(choice, id));
+        if (choice !== seen) {
+          choice = seen;
+          kept.set(choice);
+          sound('dodge');
+        }
+        showCards();
+        goBack();
       },
     });
   }
-
-  function showShelf(part: Part | undefined) {
-    if (part === open) return;
-    open = part;
-    shelf.hidden = !part;
-    screen.classList.toggle('choosing', part !== undefined);
-    tiles.forEach((tile, i) => tile.classList.toggle('open', parts[i] === part));
-    cards = [];
-    if (!part) return shelf.replaceChildren();
-    const rows = Math.ceil(part.options.length / MOST_IN_A_ROW);
-    shelf.style.setProperty('--across', String(Math.ceil(part.options.length / rows)));
-    shelf.style.setProperty('--rows', String(rows));
-    shelf.style.setProperty('--at', String(parts.indexOf(part) - (parts.length - 1) / 2));
-    cards = part.options.map((option) => {
-      const card = el('button', { type: 'button', className: 'card', ariaLabel: option.name });
-      dress(card, option);
-      // With the mouse she may want to look at a few more. Any other press means this one, and Play is next.
-      card.addEventListener('click', ({ detail }) => { if (!detail) play.focus(); });
-      return card;
-    });
-    shelf.replaceChildren(el('p', { className: 'name' }), el('div', { className: 'cards' }, ...cards));
-    showChosen(false);
-    if (!isCalm()) replay(shelf, 'opens');
-  }
-  function showChosen(land = true) {
-    if (!open) return;
-    const now = open.now(choice);
-    const option = chosenOf(open);
-    cards.forEach((card, i) => {
-      const isIt = open?.options[i]?.id === now;
-      card.classList.toggle('chosen', isIt);
-      if (isIt) card.setAttribute('aria-current', 'true');
-      else card.removeAttribute('aria-current');
-    });
-    const name = shelf.querySelector('.name');
-    name?.replaceChildren(option?.name ?? '', ...(option?.words ? [el('small', {}, option.words)] : []));
-    if (land && name) replay(name, 'changes');
-  }
-
-  function pick(part: Part, id: string) {
-    if (part.now(choice) === id || isLeaving) return;
-    choice = part.with(choice, id);
-    kept.set(choice);
-    showTile(parts.indexOf(part));
-    showChosen();
-    sound('dodge');
-    if (part.id === 'people' || part.id === 'against') showNames(true);
-    if (part.id === 'kind') showKind(true);
+  function look(part: Part, next: Choice) {
+    if (part.now(next) === part.now(seen) || isLeaving) return;
+    seen = next;
+    all = choices(seen.team);
+    if (part.id === 'team' || part.id === 'against') showNames(true);
     scene.show(planNow());
-    if (part.id === 'level') scene.setMood(all.level.indexOf(choice.level));
+    if (part.id === 'level') scene.setMood(all.level.indexOf(seen.level));
   }
 
   /** Three reels: whom, where and what kind of match. What comes out is known, and kept, before they begin to turn. */
   async function spin() {
     if (reels || isLeaving) return;
     const before = choice;
-    const to = surprise(before, Math.random, all);
+    const to = surprise(before, Math.random);
     kept.set(to);
     screen.classList.add('spinning');
     sound('perfect');
     let step = 0;
     const setups = REELS.map((reel) => {
-      const part = parts.find(({ id }) => id === reel)!;
-      const last = part.options.find(({ id }) => id === to[reel]);
+      const options = partCalled(reel).options();
+      const last = options.find(({ id }) => id === to[reel]);
       const color = last?.color;
-      return { all: part.options.map(({ picture }) => picture), last: last?.picture ?? '', colors: part.options.map((each) => each.color ?? ''), ...(color ? { lastColor: color } : {}) };
+      return { all: options.map(({ picture }) => picture), last: last?.picture ?? '', colors: options.map((each) => each.color ?? ''), ...(color ? { lastColor: color } : {}) };
     });
     let arenaMayCome = () => {};
     const whenItStops = new Promise<void>((done) => { arenaMayCome = done; });
@@ -256,8 +250,8 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
       onStop(i) {
         const reel: Reel | undefined = REELS[i];
         if (!reel || isLeaving) return;
-        choice = { ...choice, [reel]: to[reel] };
-        showTile(parts.findIndex(({ id }) => id === reel));
+        choice = seen = { ...choice, [reel]: to[reel] };
+        showCard(partCalled(reel));
         sound('combo', { step: step++ * 2 });
         if (reel === 'against') {
           showNames(true);
@@ -265,10 +259,7 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
           scene.show(planNow({ ...choice, place: to.place }), whenItStops);
         }
         if (reel === 'place') arenaMayCome();
-        if (reel === 'kind') {
-          showKind(true);
-          scene.show(planNow());
-        }
+        if (reel === 'kind') scene.show(planNow());
       },
     });
     reels = its;
@@ -281,65 +272,9 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
     await its.putAway();
     reels = undefined;
     screen.classList.remove('spinning');
-    // The same button again plays it.
-    if (!isLeaving && document.activeElement === luck) play.focus();
     if (!isLeaving) replay(play, 'offers');
   }
 
-  screen.addEventListener('focusin', ({ target }) => {
-    if (isLeaving || !(target instanceof HTMLElement)) return;
-    const tile = tiles.findIndex((each) => each === target);
-    const card = cards.findIndex((each) => each === target);
-    if (tile >= 0) {
-      lastTile = tiles[tile];
-      showShelf(parts[tile]);
-    } else if (card >= 0 && open) {
-      const option = open.options[card];
-      if (option) pick(open, option.id);
-    } else showShelf(undefined);
-  });
-  tiles.forEach((tile) => tile.addEventListener('click', ({ detail }) => { if (!detail) chosenCard()?.focus(); }));
-  // Whoever stands there can be clicked on too.
-  screen.addEventListener('click', ({ target, clientX }) => {
-    if (target !== screen) return;
-    const across = clientX / screen.clientWidth;
-    if (across < 0.36) tiles[0]?.focus();
-    else if (across > 0.64) tiles[1]?.focus();
-    else play.focus();
-  });
-
-  const chosenCard = () => cards.find((card) => card.classList.contains('chosen')) ?? cards[0];
-  /** Where each way leads. Not simply the nearest, because looking at a card is choosing it. */
-  function nextFrom(way: Way): HTMLElement | undefined {
-    const from = document.activeElement;
-    const side = way === 'left' ? -1 : way === 'right' ? 1 : 0;
-    const tile = tiles.findIndex((each) => each === from);
-    const card = cards.findIndex((each) => each === from);
-    if (card >= 0) {
-      // Round again at the ends.
-      if (side) return cards[(card + side + cards.length) % cards.length];
-      const across = Number(shelf.style.getPropertyValue('--across'));
-      return cards[card + (way === 'up' ? -across : across)] ?? (way === 'up' ? home : lastTile);
-    }
-    if (tile >= 0) return side ? tiles[tile + side] : way === 'up' ? chosenCard() : play;
-    if (from === play) return way === 'up' ? lastTile : way === 'right' ? luck : way === 'left' ? friend : undefined;
-    if (from === friend) return way === 'up' ? tiles[0] : way === 'right' ? play : undefined;
-    if (from === luck) return way === 'up' ? tiles.at(-1) : way === 'left' ? play : undefined;
-    return way === 'down' || way === 'right' ? play : from === home ? undefined : play;
-  }
-  function steer(way: Way): boolean {
-    const to = reels ? undefined : nextFrom(way);
-    if (!to) return true;
-    to.focus();
-    sound('menu-move');
-    return true;
-  }
-
-  function goBack() {
-    // One step at a time: first the pictures go away.
-    if (open) play.focus();
-    else leave(onHome);
-  }
   function leave(then: () => void) {
     if (isLeaving) return;
     isLeaving = true;
@@ -349,7 +284,7 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
   }
   function start() {
     // In the middle of a spin, she plays what comes out of it.
-    choice = kept.now(all);
+    choice = seen = kept.now();
     leave(() => {
       sound('crowd-cheer');
       scene.cheer();
@@ -358,9 +293,7 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
     });
   }
 
-  friend.lastChild?.replaceWith(twoNow() ? '1 player' : '2 players');
-  parts.forEach((_, i) => showTile(i));
-  showKind(false);
+  showCards();
   showNames(false);
 
   return {
@@ -369,12 +302,12 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
     begin() {
       showNames(true);
       scene.begin();
-      closeMenu = openMenu(screen, { input, back: goBack, steer });
+      closeMenu = openMenu(screen, { input, steer, back: () => leave(onBack) });
     },
     dispose() {
       isLeaving = true;
       closeMenu?.();
-      closeTwo?.();
+      closeOver?.();
       void reels?.putAway(true);
       scene.dispose();
       takeLettersOut(screen);

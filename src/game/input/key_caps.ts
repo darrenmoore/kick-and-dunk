@@ -20,8 +20,11 @@ const ROUND: Readonly<Record<Exclude<PadMake, 'other'>, readonly { color: string
   })),
 };
 
+/** Signs that are only a speck on a key, and cannot be read from the sofa unless they are drawn much bigger than a letter. */
+const SPECKS: ReadonlySet<string> = new Set([',', '.']);
+
 function cap(name: string | undefined, round?: { color: string; sign: string }): HTMLElement {
-  if (!round) return el('kbd', {}, name ?? '?');
+  if (!round) return el('kbd', {}, name !== undefined && SPECKS.has(name) ? el('i', { className: 'speck' }, name) : name ?? '?');
   const made = el('kbd', { className: 'round', title: name ?? '' });
   made.style.setProperty('--sign', round.color);
   made.innerHTML = `<svg viewBox="0 0 24 24" role="img" aria-label="${name}">${round.sign}</svg>`;
@@ -49,3 +52,25 @@ export function capFor(input: Hands, action: ControlAction): HTMLElement {
 /** The keys to run with. */
 export const runCaps = (input: Hands): HTMLElement[] =>
   input.lastUsed() === 'gamepad' ? [cap('Stick')] : WAYS.map((way) => capFor(input, way));
+
+/**
+ * Button pictures for a page that stays a while: they change when she goes from the keys to a gamepad, or takes one of another make.
+ * Call `refresh` for every picture; it does nothing while she uses the same.
+ */
+export function createLiveCaps(input: Hands) {
+  const all: { action: ControlAction; element: HTMLElement }[] = [];
+  const used = () => `${input.lastUsed()} ${input.padMake()}`;
+  let drawn = used();
+  return {
+    cap(action: ControlAction): HTMLElement {
+      const element = el('span', { className: 'live-cap' }, capFor(input, action));
+      all.push({ action, element });
+      return element;
+    },
+    refresh(): void {
+      if (drawn === used()) return;
+      drawn = used();
+      for (const { action, element } of all) element.replaceChildren(capFor(input, action));
+    },
+  };
+}

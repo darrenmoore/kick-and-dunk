@@ -1,4 +1,5 @@
-.play, .picture { position: absolute; inset: 0; overflow: hidden; }
+/* Only the picture of a match: cards in the menus have a .picture too, and this stays loaded after the first match. */
+.play, .play > .picture { position: absolute; inset: 0; overflow: hidden; }
 /* The picture makes room, or the panel would cover a goal. */
 .play:has(.tuning:not([hidden])) .picture { right: 290px; }
 
@@ -45,4 +46,17 @@
 .tuning .yellow { color: var(--ink); background: var(--yellow); }
 .tuning button:disabled { opacity: 0.4; cursor: default; }
 .tuning label { display: flex; margin-top: 12px; align-items: center; gap: 8px; cursor: pointer; }
-.tuning pre { min-height: 7em; margin: 10px 40px 0 0; white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--soft); }
+.tuning pre { flex-shrink: 0; height: 12em; overflow-y: auto; margin: 10px 40px 0 0; white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--soft); }
+
+/* What the computer's players are trying to do, over their heads. */
+.thoughts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.thoughts[hidden] { display: none; }
+.thoughts span {
+  position: absolute;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(20 22 42 / 0.8);
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}

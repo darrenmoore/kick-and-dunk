@@ -8,7 +8,7 @@
   "team": "japan",
   "captain": "haru",
   "match": "first-to-five",
-  "skill": { "reactions": 0.5, "aim": 0.45, "keeper": 0.48, "memory": 0.52 },
+  "skill": { "reactions": 0.32, "aim": 0.3, "keeper": 0.3, "memory": 0.52 },
   "move": "dodge",
   "gold": { "rule": "three-dodges", "move": "sliding-tackle", "words": "Dodge three players!" },
   "shine": 0,

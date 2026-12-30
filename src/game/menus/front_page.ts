@@ -10,6 +10,7 @@ import './title.css';
 const ICONS = {
   campaign: TOUR_ICONS.plane,
   arcade: TOUR_ICONS.bolt,
+  player: TOUR_ICONS.shirt,
   practice: '<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 3.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />',
   how: '<path d="M1 4.5C5 2.5 8.5 3 11 5V21C8.5 19 5 18.5 1 20.5ZM23 4.5C19 2.5 15.5 3 13 5V21C15.5 19 19 18.5 23 20.5Z" />',
   settings: '<path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9L19.2 3 22 5.8 20.1 8.4 21 10.4 24 11v3l-3 .6-.9 2 1.9 2.6L19.2 22 16.6 20.1 14.6 21 14 24H10l-.6-3-2-.9L4.8 22 2 19.2 3.9 16.6 3 14.6 0 14V11l3-.6.9-2L2 5.8 4.8 3 7.4 4.9 9.4 4ZM12 8.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6Z" />',
@@ -35,6 +36,16 @@ function musicButton() {
   return button;
 }
 
+/** Whoever is playing, in the corner. Only to be seen: they are changed in Teams. The name is there at once, and the face has its place already. */
+function whoIsPlaying({ name, color, face }: NonNullable<FrontPage['playing']>) {
+  const place = el('i', { ariaHidden: 'true' });
+  place.style.setProperty('--person', color);
+  void face.then((src) => {
+    if (src !== undefined) place.append(el('img', { src, alt: '' }));
+  }, (error: unknown) => console.warn('The face of who is playing would not come:', error));
+  return el('p', { className: 'playing', title: 'Playing now' }, place, el('b', {}, name));
+}
+
 /** When the logo hits, in milliseconds after it is added. The same moment is in title.css. */
 const LANDS_AT = 420;
 
@@ -44,22 +55,25 @@ interface FrontPage {
   note?: string;
   /** The flag of the country that comes next on the tour, or the cup she won, as SVG, once it is known. */
   nextPrize?: Promise<string | undefined>;
+  /** Whoever is playing: the name of their team, and later the face of its star. Nobody until there is a profile. */
+  playing?: { name: string; color: string; face: Promise<string | undefined> };
   onCampaign(): void;
   onArcade(): void;
   onPractice(): void;
+  onProfiles(): void;
   onHowToPlay(): void;
   onSettings(): void;
   onControls(): void;
 }
 
 /** Shows the logo and the big buttons in `root` until one of them is chosen. */
-export function openFrontPage(root: HTMLElement, { input, note = '', nextPrize, ...choices }: FrontPage) {
+export function openFrontPage(root: HTMLElement, { input, note = '', nextPrize, playing, ...choices }: FrontPage) {
   // The page stays on the screen for a moment after she has chosen. A second press then would start another match on top of the first.
   let isChosen = false;
-  const button = (name: string, icon: keyof typeof ICONS, onPress: () => void, className = '') => {
+  const button = (name: string, icon: keyof typeof ICONS, onPress: () => void, className = '', words?: string) => {
     const made = el('button', { type: 'button', className });
     made.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`;
-    made.append(name);
+    made.append(words ? el('span', { className: 'says' }, name, el('small', {}, words)) : name);
     made.addEventListener('click', () => {
       if (isChosen) return;
       isChosen = true;
@@ -68,7 +82,7 @@ export function openFrontPage(root: HTMLElement, { input, note = '', nextPrize, 
     });
     return made;
   };
-  const campaign = button('Campaign', 'campaign', choices.onCampaign, 'start');
+  const campaign = button('Campaign', 'campaign', choices.onCampaign, 'start', 'Travel the world');
   void nextPrize?.then((prize) => {
     if (prize) campaign.insertAdjacentHTML('beforeend', `<i class="next-prize" aria-hidden="true">${prize}</i>`);
   }, (error: unknown) => console.warn('What is next on the tour would not come:', error));
@@ -81,11 +95,13 @@ export function openFrontPage(root: HTMLElement, { input, note = '', nextPrize, 
     el('p', { className: 'message', textContent: note }),
     el('div', { className: 'more' },
       button('Practice', 'practice', choices.onPractice),
+      button('Teams', 'player', choices.onProfiles),
       button('How to Play', 'how', choices.onHowToPlay),
       button('Settings', 'settings', choices.onSettings)),
     // After Campaign, which has to be the first thing to choose.
     controls,
-    musicButton()));
+    musicButton(),
+    ...(playing ? [whoIsPlaying(playing)] : [])));
 
   const closeMenu = openMenu(root, { input });
   // Browsers allow no sound before the first press, so the first time the page opens it lands quietly.

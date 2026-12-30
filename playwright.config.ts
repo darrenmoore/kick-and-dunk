@@ -29,6 +29,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5290',
     viewport: { width: 1280, height: 800 },
+    // As if she had been asked already whether she wants to learn the tricks first, or every test would have to answer.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:5290', localStorage: [{ name: 'kick-and-dunk.training', value: '{"one":{"asked":true}}' }, { name: 'kick-and-dunk.arcade', value: '{"team":"blue"}' }] }] },
     screenshot: 'only-on-failure',
     launchOptions: { args: GRAPHICS_CARD },
   },

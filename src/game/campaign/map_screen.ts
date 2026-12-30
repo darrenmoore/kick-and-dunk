@@ -1,18 +1,22 @@
 import { el } from '../../../tools/shared/dom.ts';
 import { cfg } from '../../content/config.ts';
 import type { Country } from '../../content/country.ts';
-import { team, teamIds } from '../../content/lookup.ts';
+import { isOwnTeam, team, teamIds } from '../../content/lookup.ts';
 import type { Quality } from '../../presentation/arena/piece.ts';
 import { createLettering, isCalm, takeLettersOut } from '../../presentation/library/lettering.ts';
 import type { Input } from '../input/input.ts';
+import { colorOf, teamPicture } from '../arcade/pictures.ts';
+import { herTeam } from '../arcade/choice.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { openChoices } from '../menus/pieces/choices.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
-import { pictureButton, replay } from './buttons.ts';
+import { newMark, pictureButton, replay } from './buttons.ts';
 import './campaign.css';
 import { createGlobe } from './globe.ts';
-import { goldRule } from './later.ts';
+import { goldToTry } from './gold.ts';
 import { kindOf } from './match_plan.ts';
+import type { Earned, movesOf } from './moves.ts';
 import { openPassport } from './passport.ts';
 import { placeCalled } from './place.ts';
 import { isChampion, nextPlace, openPlaces, type Progress } from './progress.ts';
@@ -26,22 +30,33 @@ interface MapOptions {
   mute: boolean;
   countries: readonly Country[];
   progress: Progress;
+  /** What she can do, and what the captains teach. */
+  moves: ReturnType<typeof movesOf>;
   /** Won just now for the first time: the way on opens while she looks. */
   fresh?: string;
   /** `fresh` was the final: the passport opens first, and the medal lands in it. */
   crowned?: boolean;
+  /** The stamp that turns to gold in the passport, which opens first for it. */
+  gilded?: string;
+  /** Opens with the passport on top, because she comes back from what she chose in there. */
+  passport?: boolean;
   /** Where the map opens. Left out, it is the next place, or the last she was at. */
   chosen?: string;
   onPlay(country: Country): void;
+  onLearn(earned: Earned): void;
   onHome(): void;
   onFlewTo(id: string): void;
+  /** Asks which team is hers before anything else. */
+  asksTeam: boolean;
+  /** Which one she says, also when it is the same. */
+  onTeam(id: string): void;
 }
 
 /** Letters this long still fit at the full size. */
 const FULL_SIZE_LETTERS = 9;
 
 /** The world with every place of the tour. One button plays, and left and right go somewhere else. */
-export function createMap({ stage, menu, input, quality, mute, countries, progress, fresh, crowned = false, chosen: wanted, onPlay, onHome, onFlewTo }: MapOptions) {
+export function createMap({ stage, menu, input, quality, mute, countries, progress, moves, fresh, crowned = false, gilded, passport: withPassport = false, chosen: wanted, onPlay, onLearn, onHome, onFlewTo, asksTeam, onTeam }: MapOptions) {
   const order = countries.map(({ id }) => id);
   const sound = (id: string, options?: { strength?: number; step?: number }) => mute || gameAudio().play(id, options);
   const next = nextPlace(order, progress);
@@ -55,7 +70,7 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
 
   const container = el('div', { className: 'scene shown space' });
   stage.append(container);
-  const [mine = ''] = teamIds();
+  const mine = herTeam();
   const globe = createGlobe(container, {
     countries, quality, color: team(mine).player.shirt, champion: isChampion(countries, progress),
     at: countryOf(progress.at ?? '') ? progress.at ?? '' : cfg('tour.home'),
@@ -77,10 +92,13 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
   }));
   const play = pictureButton('Play', 'play', 'start', () => start());
   let putPassportAway: (() => void) | undefined;
-  function showPassport(focusAfter: HTMLElement, last?: Country) {
+  function showPassport(focusAfter: HTMLElement, { last, gilded }: { last?: Country; gilded?: Country } = {}) {
     closeMenu?.();
     screen.inert = true;
-    putPassportAway = openPassport(menu, { input, countries, progress, last, sound, onClose() {
+    putPassportAway = openPassport(menu, { input, countries, progress, last, gilded, earned: moves.earned, sound, onLearn(earned) {
+      putPassportAway = undefined;
+      leave(() => onLearn(earned));
+    }, onClose() {
       putPassportAway = undefined;
       screen.inert = false;
       closeMenu = listen();
@@ -88,9 +106,36 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     } });
   }
   const passport = pictureButton('Passport', 'passport', 'corner right', () => showPassport(passport));
+  // A captain still has something to show her.
+  if (moves.earned.some(({ isNew }) => isNew)) passport.append(newMark());
+  let closeTeams: (() => void) | undefined;
+  /** Which team is hers. Back keeps the one it is. */
+  function chooseTeam() {
+    if (isLeaving) return;
+    closeMenu?.();
+    screen.classList.add('asking');
+    const done = (id: string, to: HTMLElement) => {
+      closeTeams = undefined;
+      screen.classList.remove('asking');
+      closeMenu = listen();
+      to.focus();
+      onTeam(id);
+    };
+    closeTeams = openChoices(screen, {
+      input, question: 'Which team is yours?', picked: mine, onLook() {},
+      options: teamIds().map((id) => ({ id, name: team(id).label, picture: teamPicture(id), color: colorOf(id) })),
+      onPick: (id) => done(id, play),
+      onBack: () => done(mine, ourTeam),
+    });
+  }
+  const ourTeam = el('button', { type: 'button', className: 'corner left our-team', ariaLabel: `Our team: ${team(mine).label}` });
+  ourTeam.innerHTML = `<span class="badge-round">${teamPicture(mine)}</span>`;
+  ourTeam.style.setProperty('--team', colorOf(mine));
+  ourTeam.append('Our team');
+  ourTeam.addEventListener('click', chooseTeam);
   const back = pictureButton('Home', 'home', 'corner left', () => goHome());
   back.dataset.back = '';
-  const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, words, el('ol', { className: 'route' }, ...stops.values()), play, kind, passport, back);
+  const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, words, el('ol', { className: 'route' }, ...stops.values()), play, kind, passport, back, ...(isOwnTeam(mine) ? [] : [ourTeam]));
   menu.replaceChildren(screen);
   // What stands on the world does the same as its stop in the row: the first click goes there, and one on where she is plays.
   screen.addEventListener('click', ({ target, clientX, clientY }) => {
@@ -128,8 +173,7 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     kind.textContent = isCup ? 'World Champions!' : kindOf(chosen);
     kind.classList.toggle('won', isCup);
     if (land) replay(kind, 'changes');
-    const { gold } = chosen;
-    words.textContent = gold && goldRule(gold.rule) && progress.stamps.includes(chosen.id) && !progress.gold.includes(chosen.id) ? gold.words : '';
+    words.textContent = goldToTry(chosen, progress, moves.knows) ?? '';
   }
 
   function go(id: string) {
@@ -191,8 +235,13 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     begin() {
       showName(true);
       const last = crowned ? countryOf(fresh ?? '') : undefined;
-      if (last) showPassport(play, last);
-      else closeMenu = listen();
+      const golden = countryOf(gilded ?? '');
+      if (last ?? golden) showPassport(play, { last, gilded: golden });
+      else if (withPassport) showPassport(passport);
+      else {
+        closeMenu = listen();
+        if (asksTeam) chooseTeam();
+      }
       if (!chosen) return;
       const { id } = chosen;
       const isNew = opening === id;
@@ -209,6 +258,7 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     },
     dispose() {
       putPassportAway?.();
+      closeTeams?.();
       closeMenu?.();
       globe.dispose();
       container.remove();

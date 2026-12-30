@@ -5,6 +5,7 @@ import countdown from '../../presentation/graphics/countdown.ts';
 import scoreboard from '../../presentation/graphics/scoreboard.ts';
 import { addGraphic } from '../../presentation/library/graphic.ts';
 import { momentCalled } from '../../simulation/moves/moments.ts';
+import { steeredBy } from '../../simulation/steering.ts';
 import type { Clock, Match, MatchEvent, MatchRules, MatchSetup, MatchState, Side } from '../../simulation/types.ts';
 import { countOf } from '../countdown.ts';
 import type { Hands } from '../input/input.ts';
@@ -34,7 +35,15 @@ const saved = (text: string): BigWords => ({ text, color: SAVE_COLOR, small: tru
 
 const pointsOf = (score: Readonly<Record<string, number>>, id: string) => score[id] ?? 0;
 
-export interface HudPerson { id: string; team: string; name: string; color: string; hands: Hands }
+export interface HudPerson {
+  id: string;
+  team: string;
+  name: string;
+  color: string;
+  hands: Hands;
+  /** May take over a teammate. */
+  changes?: boolean;
+}
 
 interface HudOptions {
   /** One for practice, or two: hers first, on the left. */
@@ -61,7 +70,7 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
   /** Whose scores are good news: hers, and those of whoever plays against her. */
   const cheered = [...new Set([left, ...people.map((each) => each.team)])];
   const isCheered = (id: string) => cheered.includes(id);
-  const panels = people.map(({ id, name, color, hands }) => ({ id, steady: createSteadyHints(), panel: createHintsPanel(hands, isShared ? { name, color } : undefined) }));
+  const panels = people.map(({ id, name, color, hands, changes }) => ({ id, steady: createSteadyHints(), panel: createHintsPanel(hands, isShared ? { name, color } : undefined, { changes }) }));
   const pause = el('button', { type: 'button', ariaLabel: 'Pause', title: 'Pause' });
   pause.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14" /></svg>';
   const mute = el('button', { type: 'button' });
@@ -79,7 +88,7 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
   /** One for each team with a person in it, at their own side of the picture. */
   const hypes = cheered.flatMap((id) => {
     const its = moves[id] ?? [];
-    return its.length ? [{ team: id, hype: createHype(element, { team: id, scoresIn: id === left ? goal : awayFrom(goal), hasSuper: its.some(isSuper), isLeft: cheered.length > 1 && id === left }) }] : [];
+    return its.length ? [{ team: id, hype: createHype(element, { team: id, scoresIn: id === left ? goal : awayFrom(goal), supers: its.filter(isSuper), isLeft: cheered.length > 1 && id === left }) }] : [];
   });
   const shirtOf = (id: string) => team(id).player.shirt;
   const scoredBy = (id: string, of: string, text: string, points?: number): BigWords => ({ text, points, color: isSuper(id) ? SUPER_COLOR : shirtOf(of) });
@@ -194,7 +203,8 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
         if (isCheered(event.team)) toTell.add(event.team);
       } else if (event.type === 'move' && event.stage === 'start') {
         const theirTeam = last?.players.find(({ id }) => id === event.player)?.team;
-        if (!people.some(({ id }) => id === event.player) && theirTeam !== undefined && isSuper(event.move)) words.show(theySuper(theirTeam, event.move));
+        const isPerson = last !== undefined && people.some(({ id }) => last !== undefined && steeredBy(last, id) === event.player);
+        if (!isPerson && theirTeam !== undefined && isSuper(event.move)) words.show(theySuper(theirTeam, event.move));
       } else if (event.type === 'whistle') {
         if (event.why !== 'kick-off') words.show({ text: CALLS[event.why], color: CALL_COLOR });
         else if (counted) count.show({ left: 0 });
@@ -208,13 +218,14 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
       if (state.clock) countDown(state.clock);
       const supersNow = new Set<string>();
       for (const { id, steady, panel } of panels) {
-        const now = steady(state, id, passNow(id), seconds);
+        const mine = steeredBy(state, id);
+        const now = steady(state, mine, passNow(mine), seconds);
         panel.show(now);
         if (now.special?.tone === 'super') supersNow.add(id);
       }
       for (const { team: of, hype } of hypes) {
         const ids = people.filter((each) => each.team === of).map(({ id }) => id);
-        hype.update(state, ids, ids.some((id) => supersNow.has(id)));
+        hype.update(state, ids.map((id) => steeredBy(state, id)), ids.some((id) => supersNow.has(id)));
       }
       const [full] = toTell;
       if (full !== undefined && (state.clock === null || state.clock.phase === 'play') && !isTalking()) {

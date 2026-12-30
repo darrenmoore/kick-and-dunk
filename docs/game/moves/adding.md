@@ -40,4 +40,6 @@ Start with the first list. It is enough whenever a rule that is there already do
 3. `bots` and `seeks` say what the computer's players make of it: [ai](../ai/README.md).
 4. **A scene in `scenes.ts`**: where she, the ball and somebody else stand, and what is pressed before. The page, the tests and learning a move all use
    it. Without one the page says that it cannot show the move.
-5. Look at [the balance](../ai/README.md) again. A move that scores changes every level.
+5. **Words in `moves` in `content/config/training.json`**, for the coach: what it is called and what she says while it is learnt. Without them it has
+   no lesson. [How lessons work](../training/README.md).
+6. Look at [the balance](../ai/README.md) again. A move that scores changes every level.

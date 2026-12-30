@@ -6,6 +6,7 @@ import { bestMoment } from '../shot.ts';
 import { createFlair } from './flair.ts';
 import { between, type Intent, type Mind } from './mind.ts';
 import { apart, type Sight } from './sight.ts';
+import { isWayClear, secondsTo } from './team.ts';
 import type { Tricks } from './tricks.ts';
 
 /** How it means to use the ball, made up afresh each time it gets it. */
@@ -51,6 +52,10 @@ export function createOutfield(arena: Arena, mind: Mind, tricks: Tricks) {
   let willJump = false;
   /** Has just played it off the wall or to a friend, so there is nothing to think about when it comes back. */
   let hasPassed = false;
+  /** Somebody of theirs other than the keeper had it last, so it may well be a pass to them, and no surprise. */
+  let isOurs = false;
+  /** How far beside its place it stands to be free for a pass, and until when. */
+  let aside = { x: 0, z: 0, until: 0 };
 
   function plan({ now, me }: Sight): Attack {
     const { goalFrom, quickShots } = cfg('ai.play');
@@ -164,6 +169,28 @@ export function createOutfield(arena: Arena, mind: Mind, tricks: Tricks) {
     };
   }
 
+  /** Near its place, but where the one with the ball can reach it. Kept for a moment, or it would run to and fro. */
+  function space(sight: Sight): Point {
+    const { ball, foes, theirs, now } = sight;
+    const { x, z } = place(sight);
+    // Up the pitch, or whoever has it would have nobody in front of them.
+    const at = { x: x + theirs.direction * cfg('ai.play.space.up'), z };
+    const [half, wide] = [arena.pitch.length / 2 - 1.5, arena.pitch.width / 2 - 1];
+    const moved = ({ x, z }: Point) => ({ x: Math.max(-half, Math.min(half, at.x + x)), z: Math.max(-wide, Math.min(wide, at.z + z)) });
+    if (now >= aside.until) {
+      const { step, room, clear, seconds } = cfg('ai.play.space');
+      const others = foes.map(({ position }) => position);
+      const good = (by: Point) => {
+        const to = moved(by);
+        return Math.min(room, ...others.map((other) => apart(other, to))) + (isWayClear(ball.position, to, others) ? clear : 0) - Math.hypot(by.x, by.z) * 0.3;
+      };
+      const [best] = [0, 1].flatMap((ahead) => [0, -1, 1].map((beside) => ({ x: ahead * theirs.direction * step, z: beside * step })))
+        .map((by) => ({ by, good: good(by) })).sort((one, two) => two.good - one.good);
+      aside = { x: best?.by.x ?? 0, z: best?.by.z ?? 0, until: now + seconds };
+    }
+    return moved(aside);
+  }
+
   /** Up the pitch from their own keeper, on the emptier side, where a throw can reach them. */
   function open(sight: Sight): Intent {
     const { ball, foes, mates, theirs } = sight;
@@ -235,11 +262,11 @@ export function createOutfield(arena: Arena, mind: Mind, tricks: Tricks) {
     const { me, ball, now } = sight;
     if (!loose) {
       loose = true;
-      chaseFrom = now + (hasPassed ? 0 : random() * mind.skill.reactions.hesitateSeconds * 0.5);
+      chaseFrom = now + (hasPassed || isOurs ? 0 : random() * mind.skill.reactions.hesitateSeconds * 0.5);
       willJump = random() < 0.4;
     }
     const { position, velocity } = ball;
-    const waits = !hasPassed && now < chaseFrom + cfg('ai.play.standingSeconds') / 2 ? waitsFor(sight) : undefined;
+    const waits = !hasPassed && !isOurs && now < chaseFrom + cfg('ai.play.standingSeconds') / 2 ? waitsFor(sight) : undefined;
     if (waits) return waits;
     if (now < chaseFrom) return { note: 'watching it', to: position, pace: 0.3, wait: true };
     const { length, width } = arena.pitch;
@@ -269,16 +296,26 @@ export function createOutfield(arena: Arena, mind: Mind, tricks: Tricks) {
     const mine = apart(me.position, ball.position);
     const closest = helpers.every(({ id, position }) => apart(position, ball.position) > mine || (apart(position, ball.position) === mine && id > me.id));
     const carrier = foes.find(({ id }) => id === ball.holder);
+    if (ball.holder !== null) isOurs = helpers.some(({ id }) => id === ball.holder);
     if (carrier) {
       loose = false;
       hasPassed = false;
-      return closest ? defend(sight, carrier) : { note: 'cover', to: place(sight), wait: true };
+      // The next one comes to help from close by, never all of them.
+      const before = helpers.filter(({ position }) => apart(position, ball.position) < mine).length;
+      const comesToo = before === 1 && carrier.role === 'player' && mine < mind.skill.reactions.helpsWithin;
+      return closest || comesToo ? defend(sight, carrier) : { note: 'cover', to: place(sight), wait: true };
     }
     foe = null;
     if (ball.holder !== null) {
       loose = false;
-      return isKeepers ? open(sight) : { note: 'find space', to: place(sight), wait: true };
+      return isKeepers ? open(sight) : { note: 'find space', to: helpers.length ? space(sight) : place(sight), wait: true };
     }
-    return closest && ball.live ? chase(sight) : { note: 'keep my place', to: place(sight), wait: true };
+    // Whoever gets to it first goes: closest is the one who has just passed it.
+    const mySeconds = secondsTo(ball, me.position);
+    const first = helpers.every(({ id, position }) => {
+      const seconds = secondsTo(ball, position);
+      return seconds > mySeconds || (seconds === mySeconds && (apart(position, ball.position) > mine || (apart(position, ball.position) === mine && id > me.id)));
+    });
+    return first && ball.live ? chase(sight) : { note: 'keep my place', to: place(sight), wait: true };
   };
 }

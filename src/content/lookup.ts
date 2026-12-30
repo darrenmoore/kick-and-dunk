@@ -9,23 +9,53 @@ function pick<T>(what: string, table: Readonly<Record<string, T>>, id: string): 
   return found;
 }
 
-export const teamIds = (): string[] => Object.keys(cfg('teams'));
-export const team = (id: string) => pick('team', cfg('teams'), id);
-/** The light round the end that a team defends, and behind its score. The first two have none, and take the arena's and their shirt's. */
-export const glowOf = (id: string): string | undefined => {
-  const its = team(id);
-  return 'glow' in its ? its.glow : undefined;
-};
+interface Kit { readonly shirt: string; readonly shorts: string; readonly socks: string; readonly trim: string; readonly number: string; readonly shoes: string }
+export interface Team {
+  readonly label: string;
+  readonly badge: string;
+  readonly star: string;
+  readonly looksLike: readonly string[];
+  readonly glow?: string;
+  readonly end?: string;
+  readonly player: Kit;
+  readonly keeper: Kit;
+  /** Only a team that somebody made: which of the ones in teams.json its other players come from. */
+  readonly mates?: string;
+}
 
-/** Every team that another can play. Not the ones that look like it: `looksLike` in teams.json, on either of the two. */
+/** Teams that people made, by id. They are not in `teamIds()`, which are the ones to play against. */
+const own = new Map<string, Team>();
+/** From now on `team()` knows it, also when it was there already and looks different now. */
+export const enrol = (id: string, made: Team): string => {
+  if (Object.hasOwn(cfg('teams'), id)) throw new Error(`There is a team "${id}" already`);
+  own.set(id, made);
+  return id;
+};
+export const isOwnTeam = (id: string): boolean => own.has(id);
+
+export const teamIds = (): string[] => Object.keys(cfg('teams'));
+export const isTeam = (id: string): boolean => own.has(id) || teamIds().includes(id);
+export const team = (id: string): Team => own.get(id) ?? pick<Team>('team', cfg('teams'), id);
+/** The light round the end that a team defends, and behind its score. The first two have none: see `endOf()`, and the score takes their shirt's. */
+export const glowOf = (id: string): string | undefined => team(id).glow;
+
+/** The colour of the end that a team defends, on either side. A team without a light of its own has one of the arena's two, which are blue and pink. */
+export const endOf = (id: string, colors: { left: string; right: string }): string =>
+  glowOf(id) ?? colors[team(id).end === 'right' ? 'right' : 'left'];
+
+/** Every team that another can play. Not the ones that look like it (`looksLike`, on either of the two), nor the one its own players come from. */
 export function rivalsOf(id: string): string[] {
   const alike = (one: string): readonly string[] => team(one).looksLike;
-  return teamIds().filter((other) => other !== id && !alike(id).includes(other) && !alike(other).includes(id));
+  return teamIds().filter((other) => other !== id && other !== team(id).mates && !alike(id).includes(other) && !alike(other).includes(id));
 }
 
 export const matchTypeIds = (): string[] => Object.keys(cfg('matchTypes.types'));
 export const matchType = (id: string = cfg('matchTypes.default')) =>
   pick('match type', cfg('matchTypes.types'), id);
+
+/** How big a pitch can be, as a number of times what the arena's file says. */
+export const pitchSizeIds = (): string[] => Object.keys(cfg('arenas.sizes'));
+export const pitchSize = (id: string = cfg('arenas.usualSize')) => pick('size of pitch', cfg('arenas.sizes'), id);
 
 export const keyboardPresetIds = (): string[] => Object.keys(cfg('controls.keyboard'));
 export const keyboardPreset = (id: string = cfg('controls.defaultKeyboard')) =>

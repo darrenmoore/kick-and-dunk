@@ -1,6 +1,6 @@
 import { perSide, type TwoPeople } from '../setup.ts';
 import type { Arena } from '../../content/arena.ts';
-import { glowOf, matchType, team } from '../../content/lookup.ts';
+import { glowOf, matchType, pitchSize, pitchSizeIds, type Team, team } from '../../content/lookup.ts';
 import type { Level } from '../../simulation/ai/numbers.ts';
 import { pieces, settingsFor } from '../../presentation/arena/registry.ts';
 import { badge } from '../../presentation/library/badge.ts';
@@ -18,11 +18,19 @@ const picture = (viewBox: string, inside: string) => `<svg viewBox="${viewBox}" 
 export const colorOf = (of: string): string => glowOf(of) ?? team(of).player.shirt;
 
 /** Its animal on its own two colours, because two teams may both be more or less red. */
-export function teamPicture(of: string): string {
-  const { shirt, shorts, trim } = team(of).player;
+export function teamPicture(of: string | Team): string {
+  const { badge: animal, player: { shirt, shorts, trim } } = typeof of === 'string' ? team(of) : of;
   const other = shorts === shirt ? trim : shorts;
   return picture('-68 -68 136 136', `<path d="M-68-68H68V68H-68Z" fill="${shirt}" /><path d="M68-68V68H-68Z" fill="${other}" /><circle r="58" fill="#fff" opacity=".3" />
-    <g class="badge" transform="scale(.94)" stroke="#fff" stroke-width="9" stroke-linejoin="round">${badge(team(of).badge)}</g><g class="badge" transform="scale(.94)">${badge(team(of).badge)}</g>`);
+    <g class="badge" transform="scale(.94)" stroke="#fff" stroke-width="9" stroke-linejoin="round">${badge(animal)}</g><g class="badge" transform="scale(.94)">${badge(animal)}</g>`);
+}
+
+/** What a team wears, with its badge on it. */
+export function kitPicture({ badge: animal, player: { shirt, shorts, trim } }: Team): string {
+  return picture('-52 -52 104 104', `<g stroke="#2a1259" stroke-width="4" stroke-linejoin="round">
+    <path d="M-24 14H24L30 46H5L0 28-5 46H-30Z" fill="${shorts}" /><path d="M-15-46Q0-34 15-46L46-32 36-6 25-11V20H-25V-11L-36-6-46-32Z" fill="${shirt}" /></g>
+    <path d="M-15-46Q0-34 15-46L10-48Q0-41-10-48ZM43-25 38-11 34-13 39-27ZM-43-25-38-11-34-13-39-27Z" fill="${trim}" />
+    <g class="badge" transform="translate(0 -9) scale(.34)" stroke="#fff" stroke-width="12" stroke-linejoin="round">${badge(animal)}</g><g class="badge" transform="translate(0 -9) scale(.34)">${badge(animal)}</g>`);
 }
 
 /** What an arena file says about its sky, with the usual for the rest. */
@@ -67,6 +75,14 @@ export function kindPicture(id: string, all: readonly string[], two?: TwoPeople)
   const heads = Array.from({ length: perSide(playersPerSide, two) }, (_, i) => [-1, 1].map((side) =>
     `<circle cx="${side * (6 + i * 9)}" cy="37" r="4" fill="${side < 0 ? '#1f5fe0' : '#ff2f5f'}" stroke="#fff" stroke-width="1.600" />`).join('')).join('');
   return picture('-52 -52 104 104', `<rect x="-52" y="-52" width="104" height="104" fill="${KINDS[all.indexOf(id) % KINDS.length] ?? '#4aa8ff'}" /><circle cy="-4" r="60" fill="#fff" opacity=".16" />${main}${heads}`);
+}
+
+/** A pitch from above, beside the outline of the biggest there is. */
+export function sizePicture(id: string): string {
+  const most = Math.max(...pitchSizeIds().map((each) => pitchSize(each).times));
+  const share = (pitchSize(id).times / most) ** 1.6;
+  return picture('-52 -52 104 104', `<rect x="-52" y="-52" width="104" height="104" fill="#2fb6a0" /><rect x="-40" y="-27" width="80" height="54" rx="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity=".7" />
+    <g transform="scale(${share.toFixed(2)})"><rect x="-40" y="-27" width="80" height="54" rx="7" fill="#5fb53f" stroke="#fff" stroke-width="5" /><path d="M0-27V27M-40-10h11v20h-11M40-10h-11v20h11" fill="none" stroke="#fff" stroke-width="4" /><circle r="9" fill="none" stroke="#fff" stroke-width="4" /></g>`);
 }
 
 const FLAME = '<path d="M0-30C4-16 20-10 20 8A20 20 0 0 1-20 8C-20-2-14-7-11-14-8-8-5-7-4-8-7-16-4-24 0-30Z" fill="#ff5a1f" stroke="#2a1259" stroke-width="4" stroke-linejoin="round" /><path d="M1-7C3 0 11 3 11 12A11 11 0 0 1-11 12C-11 5-6 4-5-1-2 2 0 0 1-7Z" fill="#ffd23f" />';

@@ -40,4 +40,5 @@
 
 /* Nothing on the feet of whoever is shown from close by, and there is nothing to press. */
 .picture .hints { transition: opacity 0.25s; }
-.picture:is([data-moment='kick-off'], [data-moment='score'], [data-moment='fooled']) .hints { opacity: 0; }
+.picture:is([data-moment='kick-off'], [data-moment='score'], [data-moment='fooled'], [data-moment='replay']) .hints { opacity: 0; }
+.picture[data-moment='replay'] :is(.hype-bar, .combo) { visibility: hidden; }

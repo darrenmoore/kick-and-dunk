@@ -46,6 +46,6 @@ Her reactions are the best design input this project has. Suggest the owner:
 - watches for what she repeats for fun, and when she looks away;
 - asks "what was the best bit?" rather than "did you like it?".
 
-Write what happened, dated, in `docs/build/active/initial/PROGRESS.md` under "Play sessions", as what
+Write what happened, dated, in `docs/build/done/initial/PROGRESS.md` under "Play sessions", as what
 she did rather than what we think it means. Fix the biggest frustration before adding anything new.
 Try a number in `content/config/` first: many frustrations are only a speed or a timing.

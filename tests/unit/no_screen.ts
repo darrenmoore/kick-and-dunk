@@ -8,7 +8,7 @@ const pen: object = new Proxy({}, {
 
 /** For a test file that makes a show without a browser. */
 export function withoutScreen(): void {
-  beforeAll(() => void vi.stubGlobal('Path2D', class {}).stubGlobal('document', {
+  beforeAll(() => void vi.stubGlobal('HTMLCanvasElement', class {}).stubGlobal('Path2D', class { constructor() { return pen; } }).stubGlobal('document', {
     createElement: () => ({ getContext: () => pen }), documentElement: { dataset: { calm: 'no' } }, fonts: { load: () => Promise.resolve([]) },
   }));
   afterAll(() => void vi.unstubAllGlobals());

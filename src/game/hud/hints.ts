@@ -3,6 +3,7 @@ import { move } from '../../content/lookup.ts';
 import { gives, helpOf } from '../../simulation/assist.ts';
 import { bestMoment, wildness } from '../../simulation/shot.ts';
 import { momentCalled } from '../../simulation/moves/moments.ts';
+import { personOf } from '../../simulation/steering.ts';
 import type { AnyButton, MatchState, PassKind } from '../../simulation/types.ts';
 
 export interface Hint {
@@ -11,8 +12,8 @@ export interface Hint {
   tone?: 'move' | 'super';
 }
 /** By button. One that is missing has nothing useful to do. */
-export type Hints = Partial<Record<AnyButton, Hint>>;
-type Seen = Pick<MatchState, 'balls' | 'players' | 'help'>;
+export type Hints = Partial<Record<AnyButton | 'switch', Hint>>;
+type Seen = Pick<MatchState, 'balls' | 'players' | 'help'> & Partial<Pick<MatchState, 'plays' | 'next'>>;
 
 /** Nothing for `keep`: the ball only gets a little touch, so there is no reason to press it. */
 const PASSES: Readonly<Record<PassKind, string | undefined>> = { mate: 'Pass', wall: 'Wall pass', long: 'Kick it long', keep: undefined };
@@ -33,11 +34,11 @@ const RUN = 'Run faster (hold)';
 const has = ({ balls }: Seen, mine: string) => balls.find(({ holder }) => holder === mine)?.held;
 
 function situationOf(state: Seen, mine: string): keyof typeof ALWAYS {
-  const { players, help } = state;
+  const { players, help, plays = {} } = state;
   const held = has(state, mine);
   const me = players.find(({ id }) => id === mine);
   if (held === 'feet' && me && me.charge > bestMoment().from / 2) {
-    return wildness(me.charge, gives(helpOf({ help }, mine)).stripe) > 0 ? 'tooLong' : 'charging';
+    return wildness(me.charge, gives(helpOf({ help }, personOf({ plays }, mine))).stripe) > 0 ? 'tooLong' : 'charging';
   }
   if (held === 'feet' || held === 'hands') return held;
   return players.some(({ team }) => team !== me?.team) ? 'without' : 'alone';
@@ -50,7 +51,7 @@ function hintOf(id: string): Hint {
   return hint.endsWith('!') ? { does: hint, tone: 'move' } : { does: hint };
 }
 
-/** What her buttons do now: the move that each would start, and otherwise what it always does. `pass` is from `match.passNow()`. */
+/** What her buttons do now, `mine` being whomever she plays: the move that each would start, and otherwise what it always does. `pass` is from `match.passNow()`. */
 export function hintsFor(state: Seen, mine: string, pass: PassKind | null): Hints {
   const situation = situationOf(state, mine);
   const hints: Hints = { run: { does: RUN } };
@@ -61,13 +62,14 @@ export function hintsFor(state: Seen, mine: string, pass: PassKind | null): Hint
   }
   // Nothing else to read while she aims.
   if (situation === 'charging' || situation === 'tooLong') return hints;
+  if (state.next?.[personOf({ plays: state.plays ?? {} }, mine) ?? '']) hints.switch = { does: 'Change player' };
   const passes = pass && PASSES[pass];
   if (passes && has(state, mine)) hints.pass = { does: passes };
   for (const [button, id] of Object.entries(state.players.find((each) => each.id === mine)?.can ?? {})) hints[button as AnyButton] = hintOf(id);
   return hints;
 }
 
-const BUTTONS = ['shoot', 'special', 'pass', 'run'] as const;
+const BUTTONS = ['shoot', 'special', 'pass', 'run', 'switch'] as const;
 const areSame = (one: Hint | undefined, other: Hint | undefined) => one?.does === other?.does && one?.tone === other?.tone;
 
 /**
@@ -77,7 +79,7 @@ const areSame = (one: Hint | undefined, other: Hint | undefined) => one?.does ==
  */
 export function createSteadyHints() {
   /** Seconds that something else has been true. */
-  const waited: Partial<Record<AnyButton, number>> = {};
+  const waited: Partial<Record<(typeof BUTTONS)[number], number>> = {};
   let shown: Hints = {};
   let last: string | undefined;
   return (state: Seen, mine: string, pass: PassKind | null, seconds: number): Hints => {

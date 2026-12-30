@@ -41,6 +41,8 @@
       "headSize": 1
     }
   },
+  "lowDetail": 0.7,
+  "coachKit": { "shirt": "#7a2fd6", "shorts": "#22264f", "socks": "#ffffff", "trim": "#ffd21f", "number": "#ffd21f", "shoes": "#ffd21f" },
   "swatches": {
     "skin": [
       "#f7d3b5",
@@ -61,7 +63,14 @@
       "#6b2fd0",
       "#2f7bff",
       "#22b573"
-    ]
+    ],
+    "hairMixes": [
+      { "name": "Rainbow", "color": "#ff5fa2", "more": ["#ff9a3d", "#ffd84a", "#4fd67c", "#3fb4ff", "#9a5cf0"] }
+    ],
+    "names": {
+      "#2b2230": "Black", "#6a3f24": "Brown", "#b5502a": "Ginger", "#f2c53d": "Blonde", "#e9ecf5": "Silver",
+      "#e2284f": "Red", "#ff77b7": "Pink", "#6b2fd0": "Purple", "#2f7bff": "Blue", "#22b573": "Green"
+    }
   },
   "proportions": {
     "ankle": 0.07,
@@ -94,6 +103,15 @@
     "headphones": "#2b2440",
     "soles": "#f1effa",
     "lens": "#7fd4ff",
-    "star": "#ffc928"
+    "whistle": "#ffd84a",
+    "star": "#ffc928",
+    "bunny": { "fur": "#f7f4ff", "inside": "#ff9ccb" },
+    "flowers": { "petals": ["#ff6fb5", "#ffd84a", "#ff7d5c", "#b58bff", "#ffffff"], "middle": "#ffb01f", "leaves": "#3fa552" },
+    "crown": { "gold": "#ffca2b", "gems": ["#ff3f7f", "#36b7ff", "#44d47f"] },
+    "starGlasses": "#ff4fa8",
+    "whiskers": "#2b1a33",
+    "catNose": "#ff7fae",
+    "rainbow": ["#ff5470", "#ff9d3d", "#ffe04a", "#4fd67c", "#46a8ff"],
+    "wings": { "edge": "#3b1d6e", "inner": "#ffd36b", "outer": "#ff5fb0", "spots": "#8fe9ff" }
   }
 }

@@ -1,6 +1,6 @@
 # 057 Excitement
 
-**Finished 2026-12-29.** What only the owner can say is in `../../active/initial/PROGRESS.md`.
+**Finished 2026-12-29.** What only the owner can say is in `../initial/PROGRESS.md`.
 
 Weaving past somebody should look and sound as good as it feels, as when a car just misses another in Burnout.
 

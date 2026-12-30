@@ -21,6 +21,7 @@ test('a changed key is remembered after a reload, and runs in the game', async (
   await expect(right).toHaveText('RightG');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Practice' }).click();
+  await page.getByRole('button', { name: 'Just play' }).click();
 
   await expect.poll(speed).toBe(0);
   await page.keyboard.down('ArrowRight');

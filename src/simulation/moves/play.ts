@@ -47,6 +47,7 @@ export function createMoves(field: Field) {
   const { setup, state, world, runners, balls, random } = field;
   const movesOf = ({ state: { team } }: Runner): readonly string[] => setup.moves?.[team] ?? [];
   for (const team of Object.keys(setup.attacks)) if (setup.moves?.[team]?.length) state.hype[team] = newHype();
+  const isSuper = (id: string) => momentCalled(moveCalled(id)?.moment ?? '')?.super === true;
   const isPlaying = () => state.clock === null || state.clock.phase === 'play';
   const moveCalled = (id: string): Move | undefined => {
     const all = cfg('moves');
@@ -199,8 +200,8 @@ export function createMoves(field: Field) {
   function worked(me: Runner, id: string): void {
     const { team, id: player, position } = me.state;
     const [hype, move] = [state.hype[team], moveCalled(id)];
-    if (!hype || !move || momentCalled(move.moment)?.super) return;
-    const { points, isNowFull } = countMove(hype, id, move.points);
+    if (!hype || !move || isSuper(id)) return;
+    const { points, isNowFull } = countMove(hype, id, move.points, movesOf(me).some(isSuper));
     field.emit({ type: 'trick', move: id, player, team, count: hype.count, points, at: { ...position } });
     if (isNowFull) field.emit({ type: 'hype-full', team });
   }

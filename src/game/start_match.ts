@@ -17,13 +17,18 @@ export interface Recipe {
 export interface Running {
   recipe: Recipe;
   match: Match;
-  /** What everybody but the people does this step. Once for each step. */
+  /**
+   * What everybody who is not played by a person does this step. Once for each step. Presses go by person, and are saved like that: `handedOver()` in
+   * the simulation gives them to whomever each person is playing now.
+   */
   others(state: MatchState): Record<string, Command>;
+  /** What each of them is trying to do, in a few words, for whoever is tuning the game. */
+  notes(): Record<string, string>;
 }
 
 /** The only way a match is started, for playing and for playing a saved one again. */
 export function startMatch(recipe: Recipe): Running {
   const { setup, people, computer } = recipe;
   const bots = computer && createBots(setup, { people, ...computer });
-  return { recipe, match: createMatch(setup), others: (state) => bots?.commands(state) ?? {} };
+  return { recipe, match: createMatch(setup), others: (state) => bots?.commands(state) ?? {}, notes: () => bots?.notes() ?? {} };
 }

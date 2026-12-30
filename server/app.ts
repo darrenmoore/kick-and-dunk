@@ -1,6 +1,8 @@
+import { join } from 'node:path';
 import express from 'express';
 import { contentRoutes } from './content.ts';
 import { gameRoutes } from './games.ts';
+import { progressRoutes } from './progress.ts';
 import { recordingRoutes } from './recordings.ts';
 
 export interface AppOptions {
@@ -21,6 +23,7 @@ export function createApp({ contentDir, assetsDir, gamesDir, distDir }: AppOptio
     res.json({ ok: true });
   });
   app.use('/api/content', contentRoutes(contentDir));
+  app.use('/api/progress', progressRoutes(join(contentDir, 'progress')));
   app.use('/api/recordings', recordingRoutes(assetsDir));
   app.use('/api/games', gameRoutes(gamesDir));
   app.use('/api', (_req, res) => {

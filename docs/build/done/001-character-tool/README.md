@@ -32,7 +32,7 @@ collider editing. Speed and other stats wait for 020, where they can be felt.
 
 ## Pictures
 
-`../../active/initial/intro.png` and `win-loose.png` for faces, hair and proportions; `sprites.png` for poses.
+`../initial/intro.png` and `win-loose.png` for faces, hair and proportions; `sprites.png` for poses.
 
 ## Decisions
 
@@ -43,4 +43,4 @@ collider editing. Speed and other stats wait for 020, where they can be felt.
 
 - [x] A saved player looks the same after a reload
 - [x] Blue and red, and players and keepers, are easy to tell apart in Game view
-- [ ] She has made a player herself (owner). On the list in `../../active/initial/PROGRESS.md`
+- [ ] She has made a player herself (owner). On the list in `../initial/PROGRESS.md`

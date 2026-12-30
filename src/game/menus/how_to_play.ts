@@ -41,7 +41,7 @@ const STEPS: readonly { title: string; does: readonly (string | ((input: Input) 
   },
   {
     // Not a list of ten moves: the hints at the bottom left say which one it is.
-    title: 'Yellow? Trick!', does: ['Press what turns yellow'], caps: (input) => [capFor(input, 'special'), capFor(input, 'shoot')],
+    title: 'Yellow? Trick!', does: ['Learn them in Practice'], caps: (input) => [capFor(input, 'special'), capFor(input, 'shoot')],
     drawing: `${kid(60, 'blue', 'M-10-46-26-56M10-46 26-56', 'M-6-18-10 0M8-20 26-22')}${kid(160, 'red', 'M-10-46-24-72M10-46 24-72', 'M-6-18-12 0M8-18 14 0')}${path('M88 118Q120 6 196 48T236 128')}${ball(150, 28)}`,
   },
   {
@@ -51,7 +51,7 @@ const STEPS: readonly { title: string; does: readonly (string | ((input: Input) 
 ];
 
 /** She starts on the left in blue, by the blue goal, which is the one that she must not score in. */
-const SCORE_THIS_WAY = `<svg viewBox="0 0 700 100" aria-hidden="true"><path class="grass" d="M-300 68H1000V100H-300Z" />
+const SCORE_THIS_WAY = `<svg viewBox="0 0 700 100" aria-hidden="true"><path class="grass" d="M-1000 68H1700V100H-1000Z" />
   <g transform="translate(18 -21) scale(.72)">${kid(76, 'blue', 'M-10-46-24-34M10-46 26-40', RUN)}${ball(142, 137)}</g>
   ${[190, 270, 350, 430, 510].map((x) => `<path class="run" d="M${x} 62h18l22 18-22 18h-18l22-18Z" />`).join('')}
   <g transform="translate(388 -46) scale(.92)">${GOAL}</g></svg>`;
@@ -59,11 +59,10 @@ const SCORE_THIS_WAY = `<svg viewBox="0 0 700 100" aria-hidden="true"><path clas
 /** What to do and which of her keys does it, in a few pictures. */
 export function openHowToPlay(root: HTMLElement, { input, onClose }: { input: Input; onClose: () => void }) {
   const done = el('button', { type: 'button', className: 'yellow' }, 'Got it!');
-  done.dataset.back = '';
   const aim = el('div', { className: 'aim' }, el('h2', {}, 'Score this way!'));
   aim.insertAdjacentHTML('beforeend', SCORE_THIS_WAY);
   root.replaceChildren(el('section', { className: 'controls how-to', ariaLabel: 'How to play' },
-    el('h1', {}, 'How to play'),
+    el('h1', { className: 'dialog-title' }, 'How to play'),
     aim,
     el('ol', {}, ...STEPS.map(({ title, does, drawing, caps }) => {
       const step = el('li', {}, el('div', {}, el('h2', {}, title), el('p', {}, ...caps(input)), el('p', { className: 'does' }, ...does.map((part) => (typeof part === 'string' ? part : part(input))))));
@@ -72,12 +71,11 @@ export function openHowToPlay(root: HTMLElement, { input, onClose }: { input: In
     })),
     el('footer', {}, done)));
 
-  const closeMenu = openMenu(root, {
-    input,
-    back() {
-      closeMenu();
-      root.replaceChildren();
-      onClose();
-    },
-  });
+  const close = () => {
+    closeMenu();
+    root.replaceChildren();
+    onClose();
+  };
+  done.addEventListener('click', close, { once: true });
+  const closeMenu = openMenu(root, { input, back: close });
 }

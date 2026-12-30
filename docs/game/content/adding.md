@@ -38,6 +38,7 @@ new test. Text in a settings file is only ever `string` to TypeScript, so nothin
    ([a file in `src/presentation/badges/`](../library/adding.md)), a `star` and both kits, `player` and `keeper`, with the
    same parts as the others. The key is the id saved in each player's file. `glow` may be left out: it is the light round the end
    that they defend and behind their score. Without it that end keeps the arena's colour. A dark or white shirt needs one.
+   `end` is for a team without a `glow`: which of the arena's two lights is theirs, `left` (blue) or `right` (pink). `endOf()` in `lookup.ts`.
 2. Put it after the existing teams. The order is the order in menus, and the arena tool sends out the first
    two, so a later team does not show there.
 3. In the character tool, pick the team and check both kits: the number must stand out from the shirt. The colour of `player.shirt`
@@ -48,8 +49,8 @@ new test. Text in a settings file is only ever `string` to TypeScript, so nothin
      (`Rendering`, "Emulate vision deficiencies" in the browser's tools).
    - `looksLike` names the teams that nobody could tell it from. They never meet, whichever of the two says so, as USA's dark red and
      Red's red. Usually it is an empty list.
-4. The `star` is the id of one of its players, who is not a keeper. She plays the star of the first team, against the star of
-   the other, so they should also be the two at the front of the title (`PLACES` in `src/game/menus/title_scene.ts`).
+4. The `star` is the id of one of its players, who is not a keeper. Until she says who she is, she is the star of
+   her team, against the star of the other, and those two are at the front of the title (`src/game/menus/title_cast.ts`).
 5. Make it four players and a keeper, each with another number. `tests/unit/setup.test.ts` checks that, the star and the badge.
    Make them different in size, hair and what they wear: from the game's camera nobody sees a face.
 
@@ -59,8 +60,11 @@ An entry in `match-types.json`: [../match/adding.md](../match/adding.md#a-match-
 
 ## A controls preset
 
-1. Add an entry under `keyboard` or `gamepad` in `content/config/controls.json`, with a label a child can
-   read that says which keys they are.
+1. Add an entry in `content/config/controls.json`, with a label a child can read that says which keys they are:
+   - under `keyboard` for somebody who has a whole keyboard, or `gamepad` for a gamepad. Everybody can pick from these;
+   - under `sharedKeyboard` for one of **two people at one keyboard**, with `side` as well: `left` or `right`. All of its keys have to be on that half
+     (`sideOf()` in `names.ts`), because the half that somebody presses first is theirs. The first of each side is the usual one. A second one for a side shows
+     as a choice in the Controls screen by itself.
 2. Bind every action in `actions`, with no key used twice. The test checks both.
 3. Keys are browser `code` names (`KeyZ`, `ArrowUp`), which mean a place on the keyboard, not a letter.
    Gamepad numbers are the browser's standard layout. Each needs a name to show in
@@ -68,6 +72,9 @@ An entry in `match-types.json`: [../match/adding.md](../match/adding.md#a-match-
    sees only hers. The pictures on the four round buttons are in `key_caps.ts`. Show a key or button with its `capFor()`.
 4. A new action goes in `actions` and in every preset. The controls screen shows it by itself. For it to do
    something, follow "Another button" in [../engine/adding.md](../engine/adding.md#another-button).
+
+Pick keys for half a keyboard so that hands do not cross, and so that few are held at once: a direction, `run` and one more. No Shift: pressing it five times
+opens a window of Windows. Many keyboards miss keys when several are held, and the Controls screen shows it: hold them all, and count what lights up at the bottom.
 
 `menuButtons` is what a gamepad does in menus. Players cannot change it, so they can always get back out.
 

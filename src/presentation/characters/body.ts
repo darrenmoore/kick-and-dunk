@@ -63,14 +63,14 @@ function trainerPoint(turn: number, v: number, ankle: number, wrap: number, out:
 function sculptTrainer(ankle: Sculpt, { shoes, soles, laces, socks, girth }: Look) {
   const wrap = (turn: number, v: number, out: Vector3) => trainerPoint(turn, v, girth, 1, out);
   ankle.ball(socks, [0, 0.016, -0.002], [0.042 * girth, 0.034, 0.042 * girth], { around: 8, along: 3 });
-  ankle.add(shoes, (u, v, out) => wrap(u * Math.PI * 2, v, out), { around: 16, along: 6 });
+  ankle.add(shoes, (u, v, out) => wrap(u * Math.PI * 2, v, out), { around: 16, along: 6, exact: true });
   ankle.add(laces, (u, v, out) => wrap(lerp(-1.1, 1.1, u), lerp(0.58 + 0.3 * (2 * u - 1) ** 2, 1, v), out),
     { around: 10, along: 2, lift: 0.004 });
 
   const sole = { height: [-0.02, -0.027, -0.033, -0.05, -0.067, -0.07, -0.07], wrap: [0.96, 1.06, 1.1, 1.12, 1.12, 1.04, 0] };
   ankle.add((_, v) => (v < 0.2 ? laces : soles), (u, v, out) => {
     trainerPoint(u * Math.PI * 2, 1, girth, along(sole.wrap, v), out).y = along(sole.height, v);
-  }, { around: 16, along: 6 });
+  }, { around: 16, along: 6, exact: true });
 
   const at = new Vector3();
   for (const v of [0.24, 0.38, 0.52]) {

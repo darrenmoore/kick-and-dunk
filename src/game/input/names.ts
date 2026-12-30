@@ -23,6 +23,10 @@ export function keyName(code: string): string | undefined {
   return kind === 'Numpad' ? `Pad ${name}` : name;
 }
 
+/** The half of the keyboard that a key is on, with the space bar at the left, because that is where it is used to run with. */
+export const sideOf = (code: string): 'left' | 'right' =>
+  /^(Escape|Backquote|Digit[1-5]|Key[QWERTASDFGHZXCVB]|Space|ShiftLeft|CapsLock|Tab|IntlBackslash|F[1-6])$/.test(code) ? 'left' : 'right';
+
 /** The browser's standard layout, as PlayStation / Xbox. The button that opens the console's own menu is left out. */
 const BUTTONS: readonly string[] = [
   'Cross / A', 'Circle / B', 'Square / X', 'Triangle / Y',

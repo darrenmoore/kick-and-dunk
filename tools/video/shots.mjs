@@ -64,7 +64,7 @@ const pad = (pressed) => ({ page }) => page.evaluate((down) => {
 const country = (id, moment, turn) => match(`country-${id}`, moment, 3, { view: 'whole', clean: true, glide: { far: [1.16, 0.96], high: [1.05, 0.9], turn } });
 
 export const shots = [
-  match('opening', 'opening-396', 11, { from: 215 }),
+  match('opening', 'opening-396', 11, { from: 215, view: 'close' }),
   // The logo lands while the players are still on their way, so it is put there once more, to land in the picture.
   menu('title', '/', '.title.front', 0.5, 6, { before: ({ page }) => page.evaluate(() => { const logo = document.querySelector('.title.front > :first-child'); logo?.replaceWith(logo.cloneNode(true)); }) }),
   match('dunk', 'dunk-100', 7, { from: 365 }),
@@ -76,8 +76,8 @@ export const shots = [
   menu('cup', '/?campaign=crowned&at=final', '.title', 0, 6),
   menu('arcade', '/?arcade', '.arcade-setup', 1.2, 6.5, { each: inTurn([0.3, ({ page }) => page.getByRole('button', { name: /surprise/i }).click()]) }),
   menu('join', '/?arcade', '.arcade-setup', 1.2, 5, { keep: { 'kick-and-dunk.arcade': { people: ['flash'], against: 'usa', place: 'skyline-court', kind: 'quick', level: 'medium' } }, each: inTurn([0.1, click('.friend')], [0.7, click('.way')], [1.65, press('KeyD')], [2.15, pad(true)], [2.35, pad(false)]) }),
-  match('duel', 'duel-130', 8),
-  match('mega', 'mega-152', 7.5, { from: 1085 }),
+  match('duel', 'duel-130', 8, { css: '.hud .hype-bar { visibility: hidden !important }' }),
+  match('mega', 'mega-152', 7.5, { from: 1085, view: 'close' }),
   {
     name: 'overlay', url: '/tools/video/overlay.html', transparent: true,
     async act({ page, until, roll }) {

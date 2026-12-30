@@ -1,13 +1,13 @@
 import type { Character } from '../../src/content/character.ts';
 import { type ClipId, clips } from '../../src/presentation/animation/clips.ts';
+import { surprise } from '../../src/presentation/characters/surprise.ts';
+import { createPlayerStand } from '../../src/presentation/player_stand.ts';
 import { byId, el } from '../shared/dom.ts';
 import { isUnsaved } from '../shared/files.ts';
 import { createSaveBar, stopTelling, tell } from '../shared/save_bar.ts';
 import { createCards } from './cards.ts';
 import { createPanel } from './panel.ts';
 import { characterFiles, copyEntry, isUntouched, loadPlayers, newEntry, type PlayerEntry } from './players.ts';
-import { createStage } from './stage.ts';
-import { surprise } from './surprise.ts';
 
 const gameView = byId('game-view', HTMLButtonElement);
 
@@ -15,7 +15,7 @@ let entries: PlayerEntry[] = [newEntry()];
 let selected: PlayerEntry = entries[0] ?? newEntry();
 let serverMissing = false;
 
-const stage = createStage(byId('stage', HTMLElement), showClip);
+const stage = createPlayerStand(byId('stage', HTMLElement), showClip);
 const panel = createPanel(byId('controls', HTMLElement), edit);
 const showCards = createCards(byId('cards', HTMLElement), select);
 const saveBar = createSaveBar<Character, PlayerEntry>({

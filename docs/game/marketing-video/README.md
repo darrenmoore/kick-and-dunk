@@ -12,15 +12,17 @@ tools/video/
   shots.mjs          every clip that can be filmed: a moment of a match, or a page of the game
   make.mjs           what `npm run video` runs
   edit.mjs           puts the clips, words, sounds and music together
-  moments.find.ts    plays many matches without a screen, and writes down the goals, moves and presses
-  best.mjs           lists the best of those
+  scenes.ts          WHAT TO LOOK FOR: a small story in one shot, which matches to look in, and how well a match tells it
+  scenes.find.ts     plays the start of many matches without a screen, and keeps the ones that tell a scene best
+  moments.find.ts    the same for whole matches, for single goals and moves. best.mjs lists them
+  showman.ts         the hands that play in both: somebody who does what the hints say
   match.html, .ts    the real game, playing one of those matches again
   overlay.html, .ts  the words and wipes, on nothing, to lay over the film
   recorder.mjs       our clock, our sound machine, the pictures. Seldom needs a change
   beat.py            finds the beat of a tune
 ```
 
-It films **a copy of the game**, in `temp/video/game/`, made by `find`. So work on the real game can go on meanwhile, and the moments keep
+It films **a copy of the game**, in `temp/video/game/`, made by `copy` or `find`. So work on the real game can go on meanwhile, and the moments keep
 fitting the game they were found in. It starts and stops its own server (5390).
 
 ## Write the script first
@@ -36,12 +38,14 @@ the game: what do they learn next, and have they seen it before? The owner also 
 
 `npm run video` lists the commands. Python with numpy is only for `tune`, and `ffmpeg` has to be installed.
 
-1. `npm run video -- find` copies the game as it is now and plays matches for a minute. **It throws away the last copy and its moments,** so the
-   numbers of matches and steps in `shots.mjs` have to be chosen again. Leave it out to change something in the last film.
-2. `npm run video -- best`, or `best mega-dunk`. Put the match and the step into `shots.mjs`.
-3. `npm run video -- film j-rocket win-` films the clips with those names. Without names, only what is missing: after a `find`, empty
-   `temp/video/clips/` first, or old clips get mixed in. About a minute a clip, half an hour for all, so in the background.
-4. `npm run video -- sheet j-rocket` makes one picture of many small ones. Look at it before cutting the clip.
+1. `npm run video -- copy` copies the game as it is now. **It throws away the last copy and what was found in it,** so everything has to be searched
+   again. Leave it out to change something in the last film.
+2. `npm run video -- search opening` plays matches for a minute and lists the best, second by second: who had the ball, who took it, what was saved. Read
+   them as a story, and put the name of the best into `shots.mjs`. A new kind of scene is an entry in `scenes.ts`. If nothing is found, it asks for
+   too much: about one match in a hundred has a loss, a win back, a save and a goal in ten seconds. For one single goal or move there are `find` and `best`.
+3. `npm run video -- film duel country-` films the clips with those names. Without names, only what is missing: after a `copy`, empty
+   `temp/video/clips/` first, or old clips get mixed in. About a minute a clip, a quarter of an hour for all, so in the background.
+4. `npm run video -- sheet duel` makes one picture of many small ones. Look at it before cutting the clip.
 5. Cut in `film.mjs`, then `film overlay` for the words (3 to 4 minutes), then `look` for a quick one in `temp/video/quick.mp4`. It says if a clip is silent.
 6. `npm run video -- cut` writes the real one. Look at a `sheet` of that as well, and check its sound: `ffmpeg -i <file> -af ebur128 -f null -`
    should say about -14 LUFS.
@@ -51,8 +55,8 @@ Changed only a word? `film overlay`, and `cut`. Changed how long a cut is? The s
 ## Do
 
 - **Count in bars of the music** (`BAR`), whole and half ones. A cut on the beat feels right, and the same cut a little off feels broken.
-- **Let the best part of the music meet the best part of the film.** `music.from` is the bar it starts with: a quiet stretch under the opening, and
-  the drop under the logo. For another tune, `npm run video -- tune <file>` gives its beats a minute and its quiet and loud bars.
+- **One tune, from its own beginning,** and never turned down by itself at a goal. In `film.mjs` it is soft and muffled until bar `opens`, as if from
+  another room, and then all of it comes with the logo. Each cut has its own `volume` for the game's sounds: loud for a match, low for a menu. For another tune, `npm run video -- tune <file>` gives its beats a minute and its quiet and loud bars.
 - **Show play, not endings.** Start long before the ball goes in, with somebody losing it, winning it back or being saved, so that people wonder. One shot of
   nine seconds without a cut is worth more than five goals.
 - **Few scores,** four or so in a whole film, each one different.
@@ -60,8 +64,10 @@ Changed only a word? `film overlay`, and `cut`. Changed how long a cut is? The s
 - **Show different things next to each other:** another arena, another move, near after far, day after night.
 - **Few words,** three to five at a time, and one idea each. The game already shouts the name of each move, so do not say it twice.
 - **Keep the words out of the game's way:** its own are in the middle and at the top, ours are at the bottom. The Hype bar is at the bottom right, so
-  words over a match are on the left, or in the middle where the bar does not matter.
-- **Hide what is only for playing** (key hints, the corner buttons), and show it where it says something: `hints: true` for a super move.
+  words over a match are on the left. With two players there is one on each side: hide them (`css`).
+- **Come close:** `view: 'close'` for a match that has to be exciting, and `glide` with `clean` to show a whole arena from far away.
+- **Let one shot fit the next:** whoever joins on the Arcade screen is who plays in the match after it (`keep`).
+- **Hide what is only for playing** (key hints, the corner buttons), and show it only where it says something (`hints: true`).
 - **Say only what is true.** No made-up reviews, prizes, numbers or shops.
 
 ## Don't
@@ -73,7 +79,7 @@ Changed only a word? `film overlay`, and `cut`. Changed how long a cut is? The s
 - **Only music and sounds from `assets/CREDITS.md`,** where the licence of each is. A tune from anywhere else gets a video taken down.
 - **Don't record the screen,** and don't film with the computer's own clock: a slow picture is then a jerk in the film, and the owner cannot use the
   computer meanwhile.
-- **Don't change the game for a film,** such as fuller Hype or a slower keeper. Look for a better moment: ninety matches have hundreds.
+- **Don't change the game for a film,** such as fuller Hype or a slower keeper. Search longer, or for something else.
 - **Don't film on 5280,** and one browser at a time.
 - **Don't publish it.** Making it is the job. Where it goes is up to the owner.
 
@@ -89,6 +95,9 @@ started twice. Or somebody's controller was pressing buttons: a browser that nob
 makes the same presses play out differently, so a new copy of the game needs new moments. `film` says "this is not the match that was found" when the score is not what it was then.
 
 **The first pictures of a page are a purple loading screen.** `menu()` in `shots.mjs` waits for something on the page (`ready`) and until the wipe has gone.
+
+**Two players** are two lists of presses, and `match.ts` says that nobody's controller is missing. A menu that asks for a controller gets a made-up one from
+`window.pads`.
 
 **No sound at the start of a clip.** The game makes its sound machine at the first sound, so before that there is silence. That is right.
 

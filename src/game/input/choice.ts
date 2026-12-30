@@ -69,6 +69,8 @@ export function createChoice<Key>(storageKey: string, set: ControlSet<Key>) {
     pick: (id: string) => keep({ ...choice, preset: id }),
     /** Swaps if the key was taken. */
     change: (action: ControlAction, key: Key) => keepChanges(changesFrom(preset(), rebind(bindings, action, key))),
+    /** All of them at once, as somebody else at the same keyboard has made them. */
+    set: (all: Bindings<Key>) => keepChanges(changesFrom(preset(), all)),
     putBack: () => keepChanges({}),
   };
 }

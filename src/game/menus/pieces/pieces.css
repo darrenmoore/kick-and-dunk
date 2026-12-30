@@ -1,0 +1,55 @@
+/*
+ * The cards and buttons that menus are made of. They lie over .title in title.css, so 1em is a hundredth of a 16:9 picture's width, and nothing is
+ * smaller than 1.42em: 18 pixels at 1280 by 720, which can be read from the sofa.
+ */
+#menu .title .piece { justify-content: flex-start; color: #fff; font-size: 1em; text-align: left; text-transform: none; }
+#menu .title .piece:is(.setting, .choice) {
+  gap: 1em;
+  padding: 0.8em 1em;
+  border: 0.24em solid #6d5ce0;
+  border-radius: 1.4em;
+  background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%));
+  box-shadow: 0 0.4em 0 rgb(14 4 50 / 75%);
+}
+#menu .title .piece:is(.setting, .choice):is(:focus, [data-chosen]) { z-index: 1; outline: 0.42em solid #fff; outline-offset: 0.16em; scale: 1.04; }
+.piece .picture { flex: none; display: block; width: var(--picture, 8em); height: var(--picture, 8em); border-radius: 1em; background: radial-gradient(circle at 50% 28%, #fff, #a8dcff 72%, #7cc0f8); overflow: hidden; }
+#menu .title .piece .picture :is(svg, img) { display: block; width: 100%; height: 100%; }
+.piece .picture[style*='--team'] { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--team) 18%, #fff), color-mix(in srgb, var(--team) 58%, #fff)); }
+.piece .text { flex: 1; min-width: 0; display: grid; gap: 0.35em; }
+.piece .text b { font-size: 2.15em; line-height: 1.02; text-wrap: balance; }
+.piece .text small { color: #cfc8ff; font-size: 1.45em; line-height: 1.12; text-wrap: balance; }
+.piece .text .label { color: #ffe14d; font-size: 1.45em; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* The same colours for a team's animal as in graphics.css. */
+:is(.piece, .machine, .badge-round) .badge { .d { fill: #0b0a2c; } .a { fill: color-mix(in srgb, var(--team) 82%, #fff); } .b { fill: color-mix(in srgb, var(--team) 58%, #fff); } .c { fill: color-mix(in srgb, var(--team) 72%, #000); } :is(.w, .fang) { fill: #f2f7ff; } :is(.eye, .gold) { fill: #ffd23f; } .tongue { fill: #ff5a78; } }
+
+/* All there is to pick from. */
+.title .pick-one { display: grid; grid-template-rows: auto 1fr; gap: 1.6em; padding: 1.3em 1.5em 1.7em; border: 0.32em solid #c99bff; border-radius: 2em; background: linear-gradient(rgb(72 34 160 / 96%), rgb(38 14 104 / 96%)); box-shadow: 0 0.6em 0 rgb(20 4 60 / 45%); animation: pick-one-opens 180ms cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes pick-one-opens { from { transform: scale(0.85); opacity: 0; } }
+.pick-one header { display: grid; grid-template-columns: 9.5em 1fr 9.5em; align-items: center; min-height: 4.6em; }
+.pick-one h2 { margin: 0; font: inherit; font-size: 2.7em; text-align: center; text-wrap: balance; }
+.pick-one .grid { --gap: 1.6em; display: grid; grid-template-columns: repeat(var(--columns), 1fr); grid-template-rows: repeat(var(--rows), minmax(0, 27em)); align-content: center; gap: var(--gap); min-height: 0; }
+#menu .title .choice { flex-direction: column; justify-content: center; gap: 0.6em; padding: 0.7em 0.6em; min-width: 0; min-height: 0; }
+.choice .picture { --picture: calc((36em - var(--rows) * 1em) / var(--rows) - 9.6em); max-width: 100%; max-height: 14em; min-height: 3em; aspect-ratio: 1; width: auto; }
+.choice .picture.wide { width: 100%; aspect-ratio: auto; }
+/* A view is cut off at the top and the bottom, and not at the sides. */
+#menu .title .choice .picture.wide svg { height: auto; margin-top: calc(var(--picture) / 2 - 7.8em); }
+.choice .text { flex: none; width: 100%; gap: 0.25em; text-align: center; }
+#menu .title .choice[aria-current] { border-color: #ffd21f; box-shadow: 0 0.4em 0 #a65a00, 0 0 1em rgb(255 200 60 / 55%); }
+#menu .title .choice .tick { position: absolute; top: -1.1em; right: -1em; width: 4em; }
+
+/* The pink arrow. */
+#menu .title .piece.back { position: relative; justify-content: center; width: 9.5em; height: 4.4em; }
+#menu .title .piece.back svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #ff3fb4; stroke: #fff; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0.25em 0 #7a0f60); }
+.piece.back b { position: relative; padding-left: 0.7em; font-size: 2em; text-transform: uppercase; }
+.piece.back kbd { position: absolute; right: -0.7em; bottom: -0.55em; display: grid; place-items: center; min-width: 1.9em; min-height: 1.5em; margin: 0; padding: 0 0.25em; border: 0.12em solid #fff; border-radius: 0.5em; background: #14122e; box-shadow: none; color: #fff; font: inherit; font-size: 1.42em; }
+.piece.back kbd.round { min-width: 0; width: 1.9em; height: 1.9em; padding: 0; border-radius: 50%; }
+#menu .title .piece.back:is(:focus, [data-chosen]) { outline: 0; }
+#menu .title .piece.back:is(:focus, [data-chosen]) svg:first-child { stroke-width: 6; }
+
+/* A name to type. */
+#menu .name-box { box-sizing: border-box; height: 2.1em; margin: 0; padding: 0 0.3em; border: 0.12em solid #6d5ce0; border-radius: 0.6em; background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%)); color: #fff; font: inherit; font-size: 1.95em; text-align: center; cursor: pointer; }
+#menu .name-box:not(:read-only) { border-color: #ffd21f; background: #fff; color: #2a1259; cursor: text; }
+#menu .name-box:is(:focus, [data-chosen]) { outline: 0.2em solid #fff; outline-offset: 0.1em; }
+
+[data-calm='true'] .pick-one { animation: none; }

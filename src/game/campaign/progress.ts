@@ -1,16 +1,23 @@
+import { who as playing } from '../profiles/who.ts';
 /** How far somebody is on the tour. */
 export interface Progress {
   /** Countries she has won, by id, in the order in which she did. */
   stamps: readonly string[];
   gold: readonly string[];
+  /** What she has done with a captain. */
   moves: readonly string[];
+  /**
+   * Moves that came with a stamp and have to be done once before they are hers. Nothing is ever taken out, because two copies of this may be put
+   * together: whatever is in `moves` as well has been learnt. A stamp from before there was anything to learn has nothing in here.
+   */
+  toLearn: readonly string[];
   /** Matches in a row that she did not win, by country. */
   losses: Readonly<Record<string, number>>;
   /** Where her plane is. Nowhere yet before the first match. */
   at?: string;
 }
 
-const NOTHING: Progress = { stamps: [], gold: [], moves: [], losses: {} };
+const NOTHING: Progress = { stamps: [], gold: [], moves: [], toLearn: [], losses: {} };
 const KEY = 'kick-and-dunk.campaign';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -23,7 +30,7 @@ function read(value: unknown): Progress {
   if (!isFields(value)) return NOTHING;
   const losses = Object.entries(isFields(value.losses) ? value.losses : {}).filter((each): each is [string, number] => Number.isInteger(each[1]) && Number(each[1]) > 0);
   return {
-    stamps: names(value.stamps), gold: names(value.gold), moves: names(value.moves),
+    stamps: names(value.stamps), gold: names(value.gold), moves: names(value.moves), toLearn: names(value.toLearn),
     losses: Object.fromEntries(losses),
     ...(typeof value.at === 'string' ? { at: value.at } : {}),
   };
@@ -32,10 +39,10 @@ function read(value: unknown): Progress {
 const withOne = (list: readonly string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 /**
- * Remembers how far she is. Everything that knows where that is kept is in here. `who` is for one set for each person (085): each has
+ * Remembers how far she is. Everything that knows where that is kept is in here. `who` is for one set for each person: each has
  * a place of their own in the same store.
  */
-export function createProgress(store: () => Store, who = 'one') {
+export function createProgress(store: () => Store, who: () => string = () => 'one') {
   // Without a store, or with one that is full, it is remembered until the page is closed.
   let known: Fields | undefined;
 
@@ -50,10 +57,10 @@ export function createProgress(store: () => Store, who = 'one') {
     }
     return known;
   }
-  const now = (): Progress => read(Object.hasOwn(everybody(), who) ? everybody()[who] : undefined);
+  const now = (): Progress => read(Object.hasOwn(everybody(), who()) ? everybody()[who()] : undefined);
 
   function change(to: Partial<Progress>): void {
-    known = { ...everybody(), [who]: { ...now(), ...to } };
+    known = { ...everybody(), [who()]: { ...now(), ...to } };
     try {
       store().setItem(KEY, JSON.stringify(known));
     } catch (error) {
@@ -63,24 +70,31 @@ export function createProgress(store: () => Store, who = 'one') {
 
   return {
     now,
-    /** Answers whether the stamp is new. */
-    won(country: string): boolean {
-      const { stamps, losses } = now();
-      change({ stamps: withOne(stamps, country), losses: { ...losses, [country]: 0 }, at: country });
-      return !stamps.includes(country);
+    /** Answers whether the stamp is new. `teaches` is the move that comes with it, and is still to be learnt. */
+    won(country: string, teaches?: string): boolean {
+      const { stamps, losses, toLearn } = now();
+      const isNew = !stamps.includes(country);
+      change({ ...(isNew && teaches !== undefined ? { toLearn: withOne(toLearn, teaches) } : {}), stamps: withOne(stamps, country), losses: { ...losses, [country]: 0 }, at: country });
+      return isNew;
     },
     notWon(country: string): void {
       const { losses } = now();
       change({ losses: { ...losses, [country]: (losses[country] ?? 0) + 1 }, at: country });
     },
-    goldFor: (country: string) => change({ gold: withOne(now().gold, country) }),
+    /** The same for the gold stamp. */
+    goldFor(country: string, teaches?: string): boolean {
+      const { gold, toLearn } = now();
+      const isNew = !gold.includes(country);
+      if (isNew) change({ gold: withOne(gold, country), ...(teaches === undefined ? {} : { toLearn: withOne(toLearn, teaches) }) });
+      return isNew;
+    },
     learnt: (move: string) => change({ moves: withOne(now().moves, move) }),
     flewTo: (country: string) => change({ at: country }),
   };
 }
 export type KeptProgress = ReturnType<typeof createProgress>;
 
-export const progress = createProgress(() => localStorage);
+export const progress = createProgress(() => localStorage, playing.now);
 
 /** Every place she may go to: those she has won, and the first one she has not. */
 export function openPlaces(order: readonly string[], { stamps }: Pick<Progress, 'stamps'>): string[] {

@@ -23,6 +23,18 @@ export type Now = Pick<MatchState, 'help' | 'sharper'>;
 
 const most = (state: Now, people: readonly string[]) => Math.max(0, ...people.map((id) => helpOf(state, id)));
 
+/**
+ * A person with friends from the computer needs less help, because those friends are as good as the others, and the others also have her to play against.
+ * So the friends aim worse, their keeper is worse, and the others help each other and go after the ball more. `friends` counts no keeper. Without any, nothing changes.
+ */
+export function withFriends(numbers: Numbers, { friends, level, who }: { friends: number; level: Level; who: 'friend' | 'their keeper' | 'the others' }): Numbers {
+  const { keeper, aim, help, strength } = cfg('ai.withFriends');
+  const by = ({ first, next }: { first: number; next: number }) => (friends > 0 ? (first + next * (friends - 1)) * strength[level] : 0);
+  if (who === 'friend') return { ...numbers, aim: share(numbers.aim - by(aim)) };
+  if (who === 'their keeper') return { ...numbers, keeper: share(numbers.keeper - by(keeper)) };
+  return { ...numbers, reactions: share(numbers.reactions + by(help)), chasing: share(numbers.chasing + by(help)) };
+}
+
 /** The keeper behind somebody who gets help. */
 export const behind = (numbers: Numbers, state: Now, people: readonly string[]): Numbers =>
   ({ ...numbers, keeper: share(numbers.keeper + most(state, people) * cfg('difficulty.assist.gives.keeper')) });

@@ -1,7 +1,7 @@
 import { el } from '../../../tools/shared/dom.ts';
 import type { Arena } from '../../content/arena.ts';
 import type { Character } from '../../content/character.ts';
-import { savedCharacters } from '../../content/character_files.ts';
+import { peopleOf } from '../../content/squads.ts';
 import { cfg } from '../../content/config.ts';
 import { team } from '../../content/lookup.ts';
 import { createRandom } from '../../core/random.ts';
@@ -43,7 +43,7 @@ export function createEndingScene(container: HTMLElement, { outcome, plan: { par
   const { mates: mostMates, others: mostOthers } = cfg('ending.players')[quality];
   const played = new Set([mine, ...mates, ...others].map(({ id }) => id));
   // Whoever was not in the match runs on for the end of it.
-  const bench = savedCharacters().filter(({ id, team: of }) => of === mine.team && !played.has(id));
+  const bench = peopleOf(mine.team).filter(({ id }) => !played.has(id));
   const inPlaces = (side: Who['side'], players: readonly Character[], places: readonly Place[], most: number) =>
     places.slice(0, most).flatMap((place, i) => (players[i] ? [{ who: { side, i }, member: { character: players[i], ...place } satisfies CastMember }] : []));
   const cast = [

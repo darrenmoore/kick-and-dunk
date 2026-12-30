@@ -4,12 +4,14 @@ import { savedCharacters } from '../../src/content/character_files.ts';
 import { cfg, resetCfg, setCfg } from '../../src/content/config.ts';
 import { parseCountry } from '../../src/content/country.ts';
 import { tour } from '../../src/content/country_files.ts';
-import { matchTypeIds, teamIds } from '../../src/content/lookup.ts';
+import { matchTypeIds, moveIds, teamIds } from '../../src/content/lookup.ts';
+import { GOLD_RULES } from '../../src/game/campaign/gold.ts';
 import { homeSide, laySkill, planCountry } from '../../src/game/campaign/match_plan.ts';
 import { places } from '../../src/game/campaign/place.ts';
 import { dances } from '../../src/game/ending/dances.ts';
 import { parties } from '../../src/game/ending/party.ts';
 import { replay } from '../../src/game/saved/replay.ts';
+import { lessonCalled } from '../../src/game/training/course.ts';
 import { numbersOf } from '../../src/simulation/ai/numbers.ts';
 import { clips } from '../../src/presentation/animation/clips.ts';
 import { playAndKeep } from '../simulation/saved.ts';
@@ -35,6 +37,11 @@ describe('the files of the tour', () => {
     expect(Object.keys(places)).toContain(country.flag);
     expect(Object.keys(clips)).toContain(country.shows.hello);
     expect(Object.keys(dances)).toContain(country.shows.dance);
+    const taught = [country.move, country.gold?.move].filter((id) => id !== undefined);
+    expect(moveIds()).toEqual(expect.arrayContaining(taught));
+    // Without a lesson nobody could teach it.
+    expect(taught.filter((id) => !lessonCalled(id))).toEqual([]);
+    if (country.gold) expect(Object.keys(GOLD_RULES)).toContain(country.gold.rule);
     expect(Object.keys(parties).filter((id) => parties[id]?.ending === 'won')).toContain(country.shows.party ?? 'cup');
   });
 
@@ -44,6 +51,13 @@ describe('the files of the tour', () => {
     expect([...cfg('tour.order')].sort()).toEqual(ids.sort());
     expect(tour().map(({ id }) => id)).toEqual(cfg('tour.order'));
     expect(cfg('tour.order')).toContain(cfg('tour.home'));
+  });
+
+  it('have each a party, a move and a gold stamp that no other has', () => {
+    const countries = tour();
+    for (const all of [countries.map(({ shows }) => shows.party ?? 'fireworks'), countries.flatMap(({ gold }) => gold?.rule ?? []), countries.flatMap(({ move, gold }) => [move ?? [], gold?.move ?? []].flat())]) {
+      expect(new Set(all).size).toBe(all.length);
+    }
   });
 
   it.each([

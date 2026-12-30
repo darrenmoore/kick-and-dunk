@@ -1,22 +1,29 @@
 // Plays many whole matches without a screen and prints what they were like. Started with tsx, which can read TypeScript:
 //   npx tsx scripts/matches.mjs [how many] [easy|medium|hard|all] [--style=japan|quick|all] [--as=clumsy|masher|owner|green] [--bots] [--side=2]
-//     [--arena=sunset-city] [--seed=1000] [--assist=0.4] [--sharper=0.3] [--help] [--no-moves] [--knows] [--likes=dodge]
+//     [--arena=sunset-city] [--size=big] [--seed=1000] [--set=ai.herKeeper=medium] [--assist=0.4] [--sharper=0.3] [--help] [--no-moves] [--knows] [--likes=dodge]
 // --style=quick is what a quick match is like: one of its styles each time, by luck. Without a style they do what their level says.
 // Blue has a script that plays like a clumsy eight-year-old. --as=masher is the same child who only mashes shoot. --as=owner plays like the owner, --as=green too, but he goes for the green
 // stripe. With --bots the computer plays both sides. Quiet help is off unless --assist or --help is there: --help lets it change during the
 // match as in the game, --assist says how much there is at the start, and without --help it stays that much.
 // Everybody has all moves, as in the game. With --no-moves nobody has any. With --knows whoever plays in blue looks at the hints and now and then
-// does the move that a button would give, as a child does who has learnt them. --likes= is what the first red player likes best.
+// does the move that a button would give, as a child does who has learnt them. --likes= is what the first red player likes best. --set= tries another
+// number for a setting, without changing its file, and can be there more than once.
 import { readFileSync } from 'node:fs';
 import { parseArena } from '../src/content/arena.ts';
-import { cfg } from '../src/content/config.ts';
+import { cfg, setCfg } from '../src/content/config.ts';
 import { isStyle, levelIds, styleIds } from '../src/simulation/ai/numbers.ts';
+import { arenaOfSize } from '../src/presentation/arena/size.ts';
 import { quickStyle } from '../src/game/assist/between.ts';
 import { personIn, playMatch, setUp, withoutMoves } from '../tests/simulation/bots.ts';
 
 const words = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 const option = (name, usual) => process.argv.find((word) => word.startsWith(`--${name}=`))?.split('=')[1] ?? usual;
 const has = (name) => process.argv.includes(`--${name}`);
+for (const word of process.argv.filter((each) => each.startsWith('--set='))) {
+  const [path, value] = word.slice(6).split('=');
+  // Fails for a path that is not there.
+  setCfg(path, typeof cfg(path) === 'number' ? Number(value) : value);
+}
 const count = Number(words[0] ?? 100);
 const levels = !words[1] || words[1] === 'all' ? levelIds() : [words[1]];
 const style = option('style');
@@ -28,7 +35,7 @@ if (who === undefined) throw new Error('--as= wants clumsy, masher, owner or gre
 const side = Number(option('side', 2));
 // Another seed is other luck, so that many matches can be split over several short runs.
 const seed = Number(option('seed', 1000));
-const arena = parseArena(JSON.parse(readFileSync(`content/arenas/${option('arena', cfg('arenas.default'))}.json`, 'utf8')));
+const arena = arenaOfSize(parseArena(JSON.parse(readFileSync(`content/arenas/${option('arena', cfg('arenas.default'))}.json`, 'utf8'))), option('size'));
 const perSecond = cfg('game.simulation.stepsPerSecond');
 /** Metres. A shot at the goal from further away than this is a long one. A hoop from far has a distance of its own. */
 const LONG_KICK = 7;

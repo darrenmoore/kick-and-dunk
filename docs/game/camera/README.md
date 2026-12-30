@@ -16,6 +16,7 @@ cameras of their own, and the tools and the saved games keep the plain one of th
 | Her view, its button, the label with its name, the right stick | `src/game/camera_crew.ts` |
 | Remembering it | `view` in `src/game/settings.ts` |
 | Shaking | `src/presentation/match/nudge.ts` |
+| A replay: which goals, and how it runs. Where its camera stands | `src/game/replay/`. `src/presentation/camera/replay_shot.ts` |
 
 `/?play&view=close` starts with that view without remembering it, until the button is pressed.
 
@@ -60,6 +61,27 @@ When she changes to Whole pitch in the middle of one, it glides back as when she
 **No moment** in a calmer picture or in Whole pitch, none when the others score, none in practice (play goes on there), and no opening
 at a rematch.
 
+## A replay
+
+Now and then a great goal or hoop of a team with a person in it is seen once more from beside the goal, partly in slow motion, with "Replay" in the
+corner. Its numbers are `replay` in `camera.json`, and `mostInMatch` 0 turns it off.
+
+- **Which ones** is in `isGreat()` in `reel.ts`: a super, a move worth `movePoints`, a long hoop, or a hard shot from further than `longGoal`. That is
+  two or three in a match of three minutes. It is a treat, so when you add a reason, count again.
+- **When:** in the last step of `scored`, after the dance and the close-up. So it is the same for a kick-off, half time, golden goal and the end.
+- **The match waits** as for the opening: `play.ts` asks `begins()` before every step, and takes none while `isOn`. Nothing that is shown goes to the score, the
+  words, the sounds, the story or the saved game. Only the sparks of a kick or a move go off again.
+- **It costs next to nothing.** `play.ts` copies the state before every step anyway, and `reel.ts` holds on to the last two seconds of those copies: about a
+  megabyte with ten players. Nothing is played again.
+- **Any press skips it,** of either person, on anything (`src/game/input/any_press.ts`), and does nothing else. Only from when the replay
+  can be seen: she is often still pressing away after her goal.
+- **None** in a calmer picture, in Whole pitch, in practice and in lessons. Only whoever says `replays` to `startGame()` gets them, so a film of the game has none.
+
+`cut()` in `view.ts` and `show.ts` says that the next picture is of another moment. Without it a ring flies across the pitch, and old fireworks hang
+in the replay. A move is done with the same clip as before, or a slam dunk would turn into another one.
+
+To see one: `/?play&debug`, a full bar, and score with the super. `npx vitest run replay` and `npx playwright test replay` try it.
+
 ## What must stay true
 
 - **It slides and never turns during play.** Only a moment turns, when there is nothing to steer. Turning makes people feel sick, "right" on the stick would stop being right, and the
@@ -68,7 +90,7 @@ at a rematch.
 - **It only reads the match.** Real seconds go in, so slow motion does not slow it down, and 0 while paused.
 - **Everything outside play is the whole pitch:** after a score and its close-up, before a kick-off, at the end. Practice has no clock and so no such moments.
 - **Her name and the charge bar stay as big on the screen as in the whole pitch.** `overhead.ts` works that out from `director.home`,
-  a camera that always sees the whole pitch.
+  a camera that always sees the whole pitch. The small names over the others (`names.ts`) do the same, and are away during a big moment.
 - **Fireworks are aimed with `director.home` too,** because the camera is on its way there. In practice it stays, so there they
   are aimed with the camera itself.
 

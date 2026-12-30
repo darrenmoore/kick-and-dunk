@@ -22,8 +22,8 @@
    model code. `show(draft)` only remembers the draft; the next frame builds it. That is what keeps
    dragging smooth. Free the old model when you build a new one (its `dispose`, or `disposeAll`), or every
    drag fills the graphics card. The camera starts at the origin: place it, and call
-   `updateProjectionMatrix` after changing its `fov`. `tools/character/stage.ts` shows one thing close
-   up on the shared stand (`tools/shared/stand.ts`), which does all of that for you;
+   `updateProjectionMatrix` after changing its `fov`. `src/presentation/player_stand.ts` shows one thing close
+   up on the shared stand (`src/presentation/stand.ts`), which does all of that for you;
    `tools/arena/stage.ts` a whole pitch.
 6. **`tools/<name>/panel.ts`.** Build the controls once with `createControls`. Each reads the current draft
    and hands back a changed copy; `show` swaps the draft and calls `refresh`. For a line with a label, a

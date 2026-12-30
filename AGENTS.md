@@ -4,10 +4,9 @@ A 3D browser arcade game mixing football and basketball, built by the owner for 
 daughter. It is a family project, and its code and docs are public on GitHub. When fun and polish-for-its-own-sake pull
 apart, pick fun; when simple and clever pull apart, pick simple.
 
-**The plan** is the numbered folders in `docs/build/active/` (`030-moves-tool`, `040-teams-and-ai`…).
-Work on the lowest number, unless `PROGRESS.md` says that another comes
-next, and read its README before writing code for it. `docs/build/active/initial/`
-holds what they are based on:
+**The plan** is the folders in `docs/build/active/` (such as `teams`).
+Work on what `PROGRESS.md` says comes next, and read its README before writing code for it. `docs/build/active/qa-1/` lists what is built and
+still has to be tried. `docs/build/done/initial/` holds what they are based on:
 
 - The pictures: roughly what the finished game should look like. `game-screen.png` is the main target;
   `PROGRESS.md` says what each of the others is for. Look at the ones for your folder before starting.
@@ -31,6 +30,7 @@ page there wrong, fix the page in the same piece of work.
 | `npm run test:e2e` | Browser tests, on their own ports with their own players from `tests/fixtures/` |
 | `node scripts/screenshot.mjs tools/character/ <name>` | Picture of a page on the running dev server, in `temp/screenshots/`. No leading slash on the path |
 | `node scripts/game.mjs 12` | What happened in game 12 that somebody played: who scored, how and from where. The last one without a number |
+| `node scripts/passes.mjs 12` | How many passes got to each person in game 12 |
 | `npm run video` | Makes a trailer from the real game: says what it can do. `docs/game/marketing-video/` |
 | `npm run typecheck` | TypeScript, no output files |
 | `npm run build` then `npm start` | Built game, served by the server at http://localhost:3280 |
@@ -50,7 +50,7 @@ src/
   game/           match flow and menus
 tools/<name>/     one dev tool per folder, each with its own index.html, at /tools/<name>/
 server/           the thin local server
-content/config/   settings: game, controls, match-types, teams, characters, animation, arenas, audio, effects, hud, tricks
+content/config/   settings: game, controls, match-types, teams, characters, animation, arenas, audio, effects, hud, tricks, training
 content/<kind>/   things made in the tools, one JSON file each: characters, arenas, moves…
 assets/           models, textures, fonts, audio; served from the site root (assets/audio/x.ogg is /audio/x.ogg)
 tests/            unit/ simulation/ e2e/ fixtures/
@@ -99,8 +99,9 @@ docs/game/        how each part works and how to add to it, for agents
 
 | When | Skill |
 |---|---|
-| Starting, pausing, finishing or checking on a piece of work | `work` |
+| Seeing, adding, starting, pausing, finishing or checking on a piece of work: `/work`, `/work start 085`, `/work progress` | `work` |
 | Moves, controls, camera, effects, sound, anything about how it feels | `game-feel` |
+| Any menu, button, card or text on the screen: how it looks, what goes on it | `style` |
 | Writing a test, or wondering if one is needed | `test` |
 | Seeing a change run in the browser, or setting up a play session | `playtest` |
 | Committing | `commit` |

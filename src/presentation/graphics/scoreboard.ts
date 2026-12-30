@@ -17,6 +17,8 @@ export interface Scoreboard {
 }
 
 const LATE_SECONDS = 10;
+/** Letters. Every team in teams.json fits on one line. */
+const LONG_NAME = 8;
 const WIDTH = 710;
 /** As far as one side reaches. */
 const ONE_SIDE = 290;
@@ -115,10 +117,19 @@ export default defineGraphic<Scoreboard>({
         for (const part of element.querySelectorAll<SVGElement>(where)) part.style.setProperty('--light', glowOf(now.team) ?? player.shirt);
         find(`${where} .badge`).innerHTML = badge(animal);
         const nameplate = find(`${where} .name`);
-        nameplate.textContent = label;
-        // Only a long name is made smaller and squeezed. The attribute would also stretch a short one.
-        nameplate.setAttribute('font-size', `${Math.min(25, 150 / label.length)}`);
-        if (label.length > 5) nameplate.setAttribute('textLength', '70');
+        // Two long words go under each other, or they would be too small to read.
+        const [, one = label, two] = label.length > LONG_NAME ? /^(\S+)\s+(.+)$/.exec(label) ?? [] : [];
+        const lines = two === undefined ? [one] : [one, two];
+        nameplate.setAttribute('font-size', `${two === undefined ? Math.min(25, 150 / label.length) : Math.min(17, 125 / Math.max(...lines.map(({ length }) => length)))}`);
+        nameplate.replaceChildren(...lines.map((line, i) => {
+          const part = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+          part.textContent = line;
+          part.setAttribute('x', nameplate.getAttribute('x') ?? '0');
+          part.setAttribute('y', `${lines.length > 1 ? 56 + i * 17 : 67}`);
+          return part;
+        }));
+        // Only a long name on one line is made smaller and squeezed. The attribute would also stretch a short one.
+        if (two === undefined && label.length > 5) nameplate.setAttribute('textLength', '70');
         else nameplate.removeAttribute('textLength');
         nameplate.setAttribute('lengthAdjust', 'spacingAndGlyphs');
       }

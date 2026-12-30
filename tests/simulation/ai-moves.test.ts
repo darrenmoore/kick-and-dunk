@@ -73,14 +73,17 @@ describe('the moves of the computer', () => {
   });
 
   it('use a super that they have earned, but her friends leave hers to her', { timeout: 60_000 }, () => {
-    const setup = setUp(arena, 5, 3, { secondsPerHalf: 90 });
-    const match = createMatch(setup);
-    const bots = createBots(setup, { people: ['blue-1'], difficulty: 'hard', seed: 2 });
     const supers: string[] = [];
-    while (match.state.clock?.phase !== 'over' && match.state.tick < 60 * 60) {
-      for (const hype of Object.values(match.state.hype)) hype.full = 1;
-      for (const event of match.step(bots.commands(match.state))) {
-        if (event.type === 'move' && event.stage === 'start' && buttonOf(event.move)?.super) supers.push(event.player.split('-')[0] ?? '');
+    // They have to be near enough to the goal for it, which is luck.
+    for (let seed = 1; seed <= 3; seed++) {
+      const setup = setUp(arena, seed, 3, { secondsPerHalf: 90 });
+      const match = createMatch(setup);
+      const bots = createBots(setup, { people: ['blue-1'], difficulty: 'hard', seed });
+      while (match.state.clock?.phase !== 'over' && match.state.tick < 60 * 60) {
+        for (const hype of Object.values(match.state.hype)) hype.full = 1;
+        for (const event of match.step(bots.commands(match.state))) {
+          if (event.type === 'move' && event.stage === 'start' && buttonOf(event.move)?.super) supers.push(event.player.split('-')[0] ?? '');
+        }
       }
     }
     expect(supers.length).toBeGreaterThan(0);

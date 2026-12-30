@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "coach-pip",
+  "name": "Coach Pip",
+  "number": 1,
+  "team": "blue",
+  "role": "coach",
+  "hair": {
+    "style": "bun",
+    "color": "#b5502a"
+  },
+  "skin": "#cf8f62",
+  "extras": [
+    "cap",
+    "whistle"
+  ],
+  "body": {
+    "height": 1.68,
+    "build": 1.05,
+    "headSize": 0.9
+  }
+}

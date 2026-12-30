@@ -1,4 +1,5 @@
 import { cfg } from '../../content/config.ts';
+import { creditedTo, steeredBy } from '../../simulation/steering.ts';
 import type { MatchEvent, MatchRules, MatchState, Vec3 } from '../../simulation/types.ts';
 
 /** One goal or hoop, as it was when it went in. */
@@ -43,7 +44,10 @@ export interface Story {
 /** Further than this in one step is not running: everybody is put back in place for a kick-off. */
 const LONGEST_STEP = 0.5;
 
-/** Listens to a match from the first step. It only writes things down. */
+/**
+ * Listens to a match from the first step. It only writes things down. What somebody does while they play a teammate counts as theirs, and `mine` is the
+ * person, whomever they play.
+ */
 export function createStory({ mine, players, rules }: {
   mine: string; players: readonly { id: string; team: string }[]; rules?: MatchRules;
 }) {
@@ -55,25 +59,32 @@ export function createStory({ mine, players, rules }: {
   const saves: Record<string, number> = {};
   const won: Record<string, number> = {};
   /** The last kick or throw of each ball that nobody has touched since. */
-  const sent = new Map<number, { player: string; at: Vec3 }>();
+  const sent = new Map<number, { player: string; name: string; at: Vec3 }>();
   let passes = 0;
   let metres = 0;
   let seconds = 0;
   let played = 0;
   let last: { x: number; z: number } | undefined;
 
-  const more = (counts: Record<string, number>, id: string) => {
-    if (teamOf.get(id) === team) counts[id] = (counts[id] ?? 0) + 1;
+  /** Whom the people were playing during the step that is told now. They change at the end of one. */
+  let plays: MatchState['plays'] = {};
+  const by = (player: string) => creditedTo({ plays }, player);
+
+  const more = (counts: Record<string, number>, player: string) => {
+    if (teamOf.get(player) === team) counts[by(player)] = (counts[by(player)] ?? 0) + 1;
   };
 
   function onScore(event: Extract<MatchEvent, { type: 'goal' | 'hoop' }>, { clock }: MatchState): void {
     const from = sent.get(event.ball);
+    const isTheirs = from !== undefined && from.player === event.player;
+    // Whoever they were when they shot, not when it went in.
+    const scorer = isTheirs ? from.name : by(event.player ?? '');
     const before = points.ours - points.theirs;
     points[event.team === team ? 'ours' : 'theirs'] += event.points;
     const timed = clock !== null && rules !== undefined && rules.secondsPerHalf > 0 && !clock.golden && clock.half === rules.halves;
     scores.push({
-      team: event.team, player: teamOf.get(event.player ?? '') === event.team ? event.player : null, type: event.type, points: event.points, long: event.long, at: played,
-      metres: from && from.player === event.player ? Math.hypot(event.at.x - from.at.x, event.at.z - from.at.z) : undefined,
+      team: event.team, player: teamOf.get(event.player ?? '') === event.team ? scorer : null, type: event.type, points: event.points, long: event.long, at: played,
+      metres: isTheirs ? Math.hypot(event.at.x - from.at.x, event.at.z - from.at.z) : undefined,
       left: timed ? clock.seconds : undefined,
       golden: clock?.golden ?? false,
       before, after: points.ours - points.theirs,
@@ -88,13 +99,13 @@ export function createStory({ mine, players, rules }: {
           case 'kick':
           case 'throw':
           case 'pass':
-            sent.set(event.ball, event);
+            sent.set(event.ball, { player: event.player, name: by(event.player), at: event.at });
             break;
           case 'control':
           case 'catch':
           case 'flick': {
             const from = sent.get(event.ball);
-            if (from?.player === mine && event.player !== mine && teamOf.get(event.player) === team) passes++;
+            if (from?.name === mine && event.player !== from.player && teamOf.get(event.player) === team) passes++;
             sent.delete(event.ball);
             break;
           }
@@ -114,7 +125,9 @@ export function createStory({ mine, players, rules }: {
             break;
         }
       }
-      const her = state.players.find(({ id }) => id === mine);
+      const her = state.players.find(({ id }) => id === steeredBy({ plays }, mine));
+      if (steeredBy(state, mine) !== her?.id) last = undefined;
+      plays = { ...state.plays };
       if (state.clock && state.clock.phase !== 'play') {
         last = undefined;
         return;

@@ -41,7 +41,7 @@ const wetness = (arena: Arena): number => tour().find((each) => each.arena === a
 /** Who of one team is seen: whoever is in front, and as many of the rest as there are places. The keeper comes last. */
 function inPlaces(side: Side, { cast, mine, people, teams: [hers] }: Plan, quality: Quality): CastMember[] {
   const own = cast.filter(({ team: of }) => (of === hers) === (side === 'mine'));
-  const front = side === 'mine' ? mine : own[0] && team(own[0].team).star;
+  const front = side === 'mine' ? mine : own.find(({ id }) => people.includes(id))?.id ?? (own[0] && team(own[0].team).star);
   const rank = ({ id, role }: Character) => (id === front ? 0 : people.includes(id) ? 1 : role === 'keeper' ? 3 : 2);
   const across = side === 'mine' ? 1 : -1;
   // A second person on her side takes the second place, beside her, and one on the other side is the first of the others.

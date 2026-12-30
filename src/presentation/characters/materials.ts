@@ -12,13 +12,16 @@ ramp.magFilter = LinearFilter;
 
 const rim = { rimLeft: { value: new Color() }, rimRight: { value: new Color() }, rimStrength: { value: 0 } };
 
+const lineLook = {
+  line: { value: new Color() }, tint: { value: 0 }, width: { value: 0 }, minScreen: { value: 0 }, sink: { value: 0 },
+};
+
 /** Pushes the back of every shape out a little, so it shows as a line around the front. */
-const outline = new ShaderMaterial({
+const createOutline = () => new ShaderMaterial({
   side: BackSide,
-  uniforms: {
-    line: { value: new Color() }, tint: { value: 0 }, width: { value: 0 }, minScreen: { value: 0 }, sink: { value: 0 },
-  },
+  uniforms: lineLook,
   vertexShader: `
+    #include <skinning_pars_vertex>
     attribute vec3 color;
     uniform float width;
     uniform float minScreen;
@@ -26,9 +29,14 @@ const outline = new ShaderMaterial({
     varying vec3 vColor;
     void main() {
       vColor = color;
-      vec4 at = modelViewMatrix * vec4(position, 1.0);
+      vec3 transformed = position;
+      vec3 objectNormal = normal;
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <skinning_vertex>
+      vec4 at = modelViewMatrix * vec4(transformed, 1.0);
       float screenHeight = 2.0 * (projectionMatrix * at).w / projectionMatrix[1][1];
-      at.xyz += normalize(normalMatrix * normal) * max(width, minScreen * screenHeight);
+      at.xyz += normalize(normalMatrix * objectNormal) * max(width, minScreen * screenHeight);
       gl_Position = projectionMatrix * at;
       // Without this, a line lying almost on the skin comes and goes as a row of dots.
       vec4 deeper = projectionMatrix * vec4(at.xy, at.z - sink, 1.0);
@@ -44,6 +52,9 @@ const outline = new ShaderMaterial({
       #include <colorspace_fragment>
     }`,
 });
+const outline = createOutline();
+/** For bodies in one piece. With one for both, the card would have to change shaders for every ball between the players. */
+const outlineInOne = createOutline();
 
 // Taken back when a model goes, because a new material costs a shader compile: the character tool
 // rebuilds the model on every slider step.
@@ -93,12 +104,11 @@ function readLook() {
   }
   ramp.needsUpdate = true;
   setRim(look.rim);
-  const { line, tint, width, minScreen, sink } = outline.uniforms;
-  line?.value.set(look.outline.color);
-  if (tint) tint.value = look.outline.tint;
-  if (width) width.value = look.outline.width;
-  if (minScreen) minScreen.value = look.outline.minScreen;
-  if (sink) sink.value = look.outline.sink;
+  lineLook.line.value.set(look.outline.color);
+  lineLook.tint.value = look.outline.tint;
+  lineLook.width.value = look.outline.width;
+  lineLook.minScreen.value = look.outline.minScreen;
+  lineLook.sink.value = look.outline.sink;
 }
 
 export interface Materials {
@@ -108,8 +118,8 @@ export interface Materials {
   release(): void;
 }
 
-/** `map` stays the caller's to dispose. Puts the light along the edges back to the usual, so call setRim() afterwards. */
-export function takeMaterials(map: Texture): Materials {
+/** `map` stays the caller's to dispose. Puts the light along the edges back to the usual, so call setRim() afterwards. `inOne`: for a body in one piece. */
+export function takeMaterials(map: Texture, inOne = false): Materials {
   readLook();
   const taken = spare.pop() ?? createToon();
   const { toon, face } = taken;
@@ -117,7 +127,7 @@ export function takeMaterials(map: Texture): Materials {
   face.value.set(0, 0);
   return {
     toon,
-    outline,
+    outline: inOne ? outlineInOne : outline,
     setFace: (id) => void face.value.set(...faceShift(id)),
     release() {
       toon.map = null;

@@ -8,10 +8,10 @@
   "team": "thailand",
   "captain": "mali",
   "match": "warm-up",
-  "skill": { "reactions": 0.15, "aim": 0.15, "keeper": 0.15, "memory": 0.3, "hoops": 0.5 },
+  "skill": { "reactions": 0.05, "aim": 0.05, "keeper": 0.05, "memory": 0.3, "hoops": 0.5 },
   "move": "wall-run",
   "gold": { "rule": "wall-pass-goal", "move": "bicycle-kick", "words": "Score after a wall pass!" },
   "shine": 0.7,
-  "shows": { "hello": "juggle", "dance": "star-jumps" },
+  "shows": { "hello": "juggle", "dance": "star-jumps", "party": "lanterns" },
   "lines": { "hello": "Sawasdee! Let's play!", "won": "Wow! You are good!", "lost": "You play so well!" }
 }

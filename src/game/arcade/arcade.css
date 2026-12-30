@@ -1,8 +1,8 @@
 /*
- * The set-up screen of Arcade. It lies over .title in title.css, so 1em is a hundredth of a 16:9 picture's width here too. Buttons in a corner and
- * .kind are the tour's: see campaign.css. Everything at the bottom stays between the two in front, who stand at the sides.
+ * The set-up screen of Arcade. It lies over .title in title.css, so 1em is a hundredth of a 16:9 picture's width here too. Buttons in a corner are
+ * the tour's: see campaign.css. The cards are in menus/pieces/. The two in front stand at the sides, so whatever is big stays in the middle.
  */
-.arcade-setup { display: block; --size: 6.6em; }
+.arcade-setup { display: block; }
 .arcade-setup > * { position: absolute; }
 #menu .arcade-setup > button { position: absolute; }
 
@@ -12,73 +12,38 @@
 .arcade-setup .versus .mine { justify-self: end; rotate: -3deg; }
 .arcade-setup .versus .theirs { justify-self: start; rotate: 3deg; }
 .arcade-setup .versus .vs { font-size: 1.12em; rotate: -6deg; }
-.arcade-setup > .kind { top: 4.3em; left: 50%; padding: 0.18em 1.6em 0.28em; border: 0; background: linear-gradient(90deg, transparent, rgb(20 8 60 / 82%) 18% 82%, transparent); font-size: 2.1em; translate: -50% 0; transition: opacity 120ms; pointer-events: none; }
-.arcade-setup > .kind.changes { animation: slide-out 300ms cubic-bezier(.2, 1, .4, 1) both; }
 
-#menu .arcade-setup > .start { bottom: 0.42em; left: 50%; margin-left: -2.5em; font-size: 4.6em; animation-delay: 60ms; }
+#menu .arcade-setup > .start { bottom: 2.15em; left: 50%; width: 4.7em; margin-left: -2.35em; font-size: 4.1em; animation-delay: 60ms; }
 #menu .arcade-setup > .start.offers { animation: offers 520ms cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes offers { from { transform: scale(0.8); } 45% { transform: scale(1.13); } }
-#menu .arcade-setup > .surprise {
-  bottom: 1.25em;
-  left: calc(50% + 5.75em);
-  width: 9.1em;
-  height: 2.2em;
-  gap: 0.35em;
-  border: 0.08em solid #ffd9f4;
-  border-radius: 0.55em;
-  background: linear-gradient(#ff8fe0, #ff4fc0 45%, #e02aa8 55%, #b81a9a);
-  box-shadow: 0 0 0 0.07em #8a2be2, 0 0.14em 0 0.07em #4c1080;
-  text-shadow: 0 0.05em 0 rgb(90 0 90 / 70%);
-  font-size: 2.3em;
-  letter-spacing: 0;
-  white-space: nowrap;
-  animation: arrive 380ms 140ms cubic-bezier(.2, 1.6, .4, 1) both;
-}
-#menu .arcade-setup > .surprise:focus { outline-width: 0.1em; outline-offset: 0.16em; }
-#menu .arcade-setup > .surprise svg { flex: none; width: 1.25em; }
-.spinning .surprise svg { animation: turn-round 500ms linear infinite; }
+#menu .arcade-setup > .more-choices { bottom: 1.75em; left: 50%; width: 8em; height: 2.4em; margin-left: -4em; gap: 0.4em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.6em; }
+#menu .arcade-setup > .more-choices svg { width: 0.8em; }
+#menu .title.arcade-setup > .piece.back { position: absolute; top: 1.8em; left: 2em; }
 
-/* One round picture for each thing that can be changed. */
-.arcade-setup .tiles { bottom: 10.6em; left: 50%; display: flex; gap: 2em; translate: -50% 0; }
-#menu .arcade-setup :is(.tile, .card) { flex: none; width: var(--size); height: var(--size); padding: 0; border: 0.42em solid #fff; background: radial-gradient(circle at 50% 28%, #fff, #a8dcff 72%, #7cc0f8); box-shadow: 0 0.35em 0 #250a63, 0 0.5em 1em rgb(10 0 50 / 60%); overflow: hidden; transition: scale 200ms cubic-bezier(.2, 1.7, .4, 1), border-color 120ms; }
-#menu .arcade-setup .tile { border-radius: 50%; }
-#menu .arcade-setup :is(.tile, .card) :is(svg, img) { display: block; width: 100%; height: 100%; }
-#menu .arcade-setup :is(.tile, .card) b { color: #2a1259; font-size: 3em; }
-#menu .arcade-setup :is(.tile, .card)[style*='--team'], .reel span[style*='--team'] { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--team) 18%, #fff), color-mix(in srgb, var(--team) 58%, #fff)); }
-#menu .arcade-setup .tile:hover { scale: 1.08; }
-#menu .arcade-setup .tile.open { border-color: #ffd23f; box-shadow: 0 0.35em 0 #a63c00, 0 0 0 0.25em #ff7a00, 0 0 1.8em 0.3em rgb(255 200 60 / 75%); scale: 1.12; }
-#menu .arcade-setup .tile:focus { scale: 1.24; outline: 0; }
+/* Three cards that say equally much. */
+.arcade-setup .settings-middle { top: calc(50% - 13.5em); left: 50%; display: grid; grid-template-columns: repeat(3, 15.6em); gap: 1.6em; translate: -50% 0; }
+#menu .arcade-setup .settings-middle .setting { --picture: 11.4em; flex-direction: column; justify-content: center; gap: 0.8em; height: 23em; padding: 0.8em 0.6em; }
+.arcade-setup .setting .picture.wide { width: 100%; }
+#menu .arcade-setup .setting .picture.wide svg { height: auto; margin-top: calc(var(--picture) / 2 - 7.6em); }
+.arcade-setup .settings-middle .text { flex: none; width: 100%; text-align: center; }
+.arcade-setup .settings-middle .text b { font-size: clamp(1.42em, calc(14em / var(--letters, 8) * 1.75), 2.3em); white-space: nowrap; }
+.arcade-setup .pick-one { z-index: 2; top: calc(50% - 19.2em); left: 50%; width: 54em; height: 46.6em; box-sizing: border-box; translate: -50% 0; }
+/* Four in a row, each with its line of words. As wide as it can be with nothing over the faces at the sides, and smaller pictures and names for the rest. */
+.arcade-setup .pick-one.four { width: 57em; }
+.arcade-setup .pick-one.four .grid { --gap: 1.3em; }
+#menu .arcade-setup .pick-one.four .choice { gap: 0.5em; padding: 0.5em 0.3em; }
+.arcade-setup .pick-one.four .choice .picture { max-height: 6.4em; }
+.arcade-setup .pick-one.four .choice .text b { font-size: 1.75em; }
 
-/* What there is to pick for one of them, all at once. It points at its round picture. */
-.arcade-setup .shelf {
-  bottom: 19.4em;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 0.9em;
-  padding: 0.7em 1.5em 1.5em;
-  border: 0.32em solid #c99bff;
-  border-radius: 2em;
-  background: linear-gradient(rgb(72 34 160 / 95%), rgb(38 14 104 / 95%));
-  box-shadow: 0 0.6em 0 rgb(20 4 60 / 45%);
-  translate: -50% 0;
-}
-.arcade-setup .shelf[hidden] { display: none; }
-.arcade-setup .shelf::after { content: ''; position: absolute; top: calc(100% + 0.2em); left: calc(50% + var(--at) * 8.6em); border: solid transparent; border-width: 1.3em 1.5em 0; border-top-color: #c99bff; translate: -50% 0; }
-.arcade-setup .shelf.opens { animation: shelf-opens 200ms cubic-bezier(.2, 1.4, .4, 1); }
-@keyframes shelf-opens { from { transform: translateY(2.5em) scale(0.75, 0.5); opacity: 0; } }
-.shelf .name { margin: 0; font-size: 3em; line-height: 1.05; text-align: center; text-transform: uppercase; white-space: nowrap; }
-.shelf .name.changes { animation: name-changes 220ms cubic-bezier(.2, 1.6, .4, 1); }
-@keyframes name-changes { from { transform: scale(0.8); } }
-.shelf .name small { display: block; color: #ffe37a; font-size: 0.6em; text-transform: none; }
-.shelf .cards { display: grid; grid-template-columns: repeat(var(--across), auto); gap: 1em 1.1em; }
-/* As big as fits beside each other, and two rows are lower. */
-#menu .arcade-setup .card { --size: min(8em, (47em - var(--across) * 1.1em) / var(--across), 15em / var(--rows)); position: relative; border-width: 0.34em; border-radius: 1.3em; }
-#menu .arcade-setup .card.chosen { z-index: 1; border-color: #ffd23f; box-shadow: 0 0.3em 0 #a63c00, 0 0 0 0.22em #ff7a00; scale: 1.13; }
-#menu .arcade-setup .card:focus { outline: 0; filter: none; }
+/* Two people's way of playing is a plain icon. */
+#menu .arcade-setup .picture > svg.way { box-sizing: border-box; padding: 14%; fill: #5a2ad0; }
 
-/* The same colours for a team's animal as in graphics.css. */
-:is(.arcade-setup, .machine) .badge { .d { fill: #0b0a2c; } .a { fill: color-mix(in srgb, var(--team) 82%, #fff); } .b { fill: color-mix(in srgb, var(--team) 58%, #fff); } .c { fill: color-mix(in srgb, var(--team) 72%, #000); } :is(.w, .fang) { fill: #f2f7ff; } :is(.eye, .gold) { fill: #ffd23f; } .tongue { fill: #ff5a78; } }
+/* Everything else. */
+.arcade-setup .more-panel { top: calc(50% - 17em); width: 62em; height: auto; justify-items: center; }
+.more-panel header { width: 100%; }
+.more-panel .more-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8em; }
+#menu .arcade-setup .more-panel .setting { --picture: 7em; width: 27em; height: 9.4em; }
+#menu .arcade-setup .more-panel .surprise { height: 2.4em; padding: 0 0.9em; gap: 0.4em; border: 0.1em solid #ffd9f4; border-radius: 0.6em; background: linear-gradient(#ff8fe0, #ff4fc0 45%, #e02aa8 55%, #b81a9a); font-size: 1.8em; }
 
 /* A band of light that goes over the picture as it becomes another place. */
 .arcade-setup .sweep { inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 85%) 48% 52%, transparent 68%); transform: translateX(-100%); pointer-events: none; }
@@ -86,7 +51,7 @@
 @keyframes sweep { to { transform: translateX(100%); } }
 
 /* The fruit machine. */
-.arcade-setup .machine { --cell: 13em; bottom: 19em; left: 50%; display: flex; gap: 1em; padding: 1.3em; border: 0.5em solid #fff3b0; border-radius: 2.4em; background: linear-gradient(#ffd21f, #ff9500); box-shadow: 0 0 0 0.35em #ff7a00, 0 0.9em 0 0.35em #a63c00, 0 0 3em 0.6em rgb(255 170 40 / 70%); translate: -50% 0; animation: machine-comes 240ms cubic-bezier(.2, 1.5, .4, 1); }
+.arcade-setup .machine { --cell: 13em; z-index: 2; top: calc(50% - 13em); left: 50%; display: flex; gap: 1em; padding: 1.3em; border: 0.5em solid #fff3b0; border-radius: 2.4em; background: linear-gradient(#ffd21f, #ff9500); box-shadow: 0 0 0 0.35em #ff7a00, 0 0.9em 0 0.35em #a63c00, 0 0 3em 0.6em rgb(255 170 40 / 70%); translate: -50% 0; animation: machine-comes 240ms cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes machine-comes { from { transform: scale(0.3); opacity: 0; } }
 .machine .reel { width: var(--cell); height: var(--cell); border: 0.4em solid #2a1259; border-radius: 1.4em; background: #fff; overflow: hidden; }
 .machine .reel.stopped { border-color: #ff3fb4; animation: clunk 240ms cubic-bezier(.2, 1.7, .4, 1); }
@@ -94,46 +59,9 @@
 .machine .strip { will-change: transform; }
 .machine .strip span { display: block; height: calc(var(--cell) - 0.8em); }
 .machine .strip svg { display: block; width: 100%; height: 100%; }
-.arcade-setup.spinning :is(.tiles, .shelf) { pointer-events: none; }
+.arcade-setup.spinning .setting { pointer-events: none; }
 
-[data-calm='true'] .arcade-setup :is(.kind, .shelf, .name, .machine, .reel, .sweep, .surprise svg) { animation: none !important; }
+[data-calm='true'] .arcade-setup :is(.machine, .reel, .sweep) { animation: none !important; }
 
-/* Its twin at the other side of Play. */
-#menu .arcade-setup > .friend { left: auto; right: calc(50% + 5.75em); background: linear-gradient(#7fe6ff, #2bb6ff 45%, #0f8bea 55%, #0a63c4); border-color: #d9f6ff; box-shadow: 0 0 0 0.07em #1b4fc4, 0 0.14em 0 0.07em #0c2470; text-shadow: 0 0.05em 0 rgb(0 20 90 / 70%); }
-
-/* Two people: how, and who has what in their hands. Everything else waits behind it. */
-.arcade-setup.asking > :not(.sweep) { visibility: hidden; }
-.two-card {
-  position: absolute;
-  z-index: 5;
-  inset: 0;
-  margin: auto;
-  width: min(1000px, 92vw);
-  height: max-content;
-  display: grid;
-  justify-items: center;
-  gap: min(2.4vw, 22px);
-  padding: min(3vw, 28px);
-  border: 5px solid #c99bff;
-  border-radius: 32px;
-  background: linear-gradient(rgb(72 34 160 / 96%), rgb(38 14 104 / 96%));
-  text-align: center;
-}
-.two-card h2 { margin: 0; font: italic 900 min(5vw, 46px)/1.1 var(--comic); }
-.two-card :is(.ways, .slots) { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; }
-.two-card :is(.way, .slot) { display: grid; justify-items: center; align-content: start; gap: 10px; padding: 20px 14px; border: 5px solid #fff; border-radius: 24px; color: #fff; background: rgb(15 12 48 / 70%); font: italic 900 min(3.2vw, 30px)/1.1 var(--comic); }
-.two-card .way { cursor: pointer; }
-.two-card .way small { font-size: 0.7em; font-style: normal; }
-.two-card .faces { display: flex; gap: 12px; }
-.two-card .face { display: block; width: min(13vw, 120px); aspect-ratio: 1; border: 6px solid var(--person); border-radius: 50%; background: radial-gradient(circle at 50% 28%, #fff, #a8dcff 72%, #7cc0f8); overflow: hidden; }
-.two-card .face img { display: block; width: 100%; height: 100%; }
-.two-card .slot { border-color: rgb(255 255 255 / 30%); }
-.two-card .slot > b { color: var(--person); }
-.two-card .slot p { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 92px; margin: 0; }
-.two-card .slot.asked { border-color: #ffe14d; }
-.two-card .slot.asked p { color: #ffe14d; }
-.two-card .slot.joined { border-color: var(--person); }
-.two-card .slot svg { width: 96px; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.two-card .line { min-height: 1.3em; margin: 0; font-size: min(2.6vw, 22px); }
-.two-card .back { padding: 10px 34px; border: 3px solid #46dcff; border-radius: 16px; color: #fff; background: rgb(15 12 48 / 94%); font: italic 900 21px/1.1 var(--comic); cursor: pointer; }
-.two-card button:focus { outline: 6px solid var(--cyan); outline-offset: 4px; }
+/* Everything waits behind what is open. */
+.arcade-setup.asking > :not(.sweep, .pick-one, .versus) { visibility: hidden; }

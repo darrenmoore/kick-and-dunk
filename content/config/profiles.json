@@ -1,0 +1,44 @@
+{
+  "most": 5,
+  "looks": ["flash", "ruby", "sky", "ziggy", "bia", "blaze", "mali", "pixel", "maya", "yuki"],
+  "badges": [
+    { "id": "wolf", "label": "Wolf" }, { "id": "dragon", "label": "Dragon" }, { "id": "cat", "label": "Cat" }, { "id": "eagle", "label": "Eagle" },
+    { "id": "toucan", "label": "Toucan" }, { "id": "elephant", "label": "Elephant" }, { "id": "bolt", "label": "Lightning" }, { "id": "star", "label": "Star" },
+    { "id": "crane", "label": "Crane" }, { "id": "heart", "label": "Heart" }, { "id": "crown", "label": "Crown" }, { "id": "paw", "label": "Paw" }
+  ],
+  "teamNames": ["Thunder Cats", "Super Stars", "Rockets", "Wild Wolves", "Comets", "Dream Team", "Dragons", "Lucky Lions", "Galaxy FC", "Tornadoes"],
+  "teamColors": {
+    "blue": { "label": "Blue", "mates": "blue", "near": ["sky"] },
+    "red": { "label": "Red", "mates": "red", "near": ["crimson", "pink", "orange"] },
+    "green": { "label": "Green", "mates": "brazil", "near": ["teal"] },
+    "yellow": { "label": "Yellow", "mates": "sunset", "near": ["orange"] },
+    "purple": {
+      "label": "Purple", "mates": "blue", "looksLike": [], "near": ["pink"], "glow": "#a45bff",
+      "player": {"shirt": "#7a2fd6", "shorts": "#f6f0ff", "socks": "#7a2fd6", "trim": "#ffd84a", "number": "#ffffff", "shoes": "#ffd84a"},
+      "keeper": {"shirt": "#3ddc97", "shorts": "#2b2140", "socks": "#3ddc97", "trim": "#2b2140", "number": "#2b2140", "shoes": "#2b2140"}
+    },
+    "orange": { "label": "Orange", "mates": "thailand", "near": ["yellow", "red"] },
+    "white": { "label": "White", "mates": "japan", "near": [] },
+    "pink": {
+      "label": "Pink", "mates": "red", "looksLike": ["red", "usa"], "near": ["red", "crimson", "purple"], "glow": "#ff6fb8",
+      "player": {"shirt": "#ff5fae", "shorts": "#5a1a5e", "socks": "#ff5fae", "trim": "#fff0f8", "number": "#ffffff", "shoes": "#fff0f8"},
+      "keeper": {"shirt": "#2fb8a6", "shorts": "#173c4a", "socks": "#2fb8a6", "trim": "#fff0f8", "number": "#fff0f8", "shoes": "#173c4a"}
+    },
+    "sky": {
+      "label": "Sky blue", "mates": "blue", "looksLike": ["blue"], "near": ["blue", "teal"], "glow": "#6fd8ff",
+      "player": {"shirt": "#5cc8f7", "shorts": "#ffffff", "socks": "#5cc8f7", "trim": "#1d4f7c", "number": "#1d4f7c", "shoes": "#ffffff"},
+      "keeper": {"shirt": "#ff8a3c", "shorts": "#1d4f7c", "socks": "#ff8a3c", "trim": "#1d4f7c", "number": "#1d4f7c", "shoes": "#1d4f7c"}
+    },
+    "black": {
+      "label": "Black", "mates": "red", "looksLike": [], "near": [], "glow": "#b9c4de",
+      "player": {"shirt": "#23232f", "shorts": "#23232f", "socks": "#23232f", "trim": "#ffd23f", "number": "#ffd23f", "shoes": "#ffd23f"},
+      "keeper": {"shirt": "#b6e84a", "shorts": "#23232f", "socks": "#b6e84a", "trim": "#23232f", "number": "#23232f", "shoes": "#23232f"}
+    },
+    "teal": {
+      "label": "Turquoise", "mates": "blue", "looksLike": ["brazil"], "near": ["green", "sky"], "glow": "#35e0d0",
+      "player": {"shirt": "#12a99c", "shorts": "#0f3b4a", "socks": "#12a99c", "trim": "#eafffb", "number": "#ffffff", "shoes": "#eafffb"},
+      "keeper": {"shirt": "#ff6f59", "shorts": "#0f3b4a", "socks": "#ff6f59", "trim": "#eafffb", "number": "#eafffb", "shoes": "#0f3b4a"}
+    },
+    "crimson": { "label": "Dark red", "mates": "usa", "near": ["red", "pink"] }
+  }
+}

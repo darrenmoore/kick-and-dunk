@@ -1,6 +1,7 @@
 import { AdditiveBlending, Color, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Shape, ShapeGeometry } from 'three';
 import type { Arena } from '../../content/arena.ts';
 import { cfg } from '../../content/config.ts';
+import { steeredBy } from '../../simulation/steering.ts';
 import type { MatchState, Side } from '../../simulation/types.ts';
 import { disposeAll } from '../arena/dispose.ts';
 
@@ -29,7 +30,7 @@ function arrow(): ShapeGeometry {
 
 /**
  * Arrows on the ground that run from her into the goal she scores in. They are there before each kick-off, and when she
- * stands still with the ball, because that is when she does not know where to go.
+ * stands still with the ball, whomever she plays, because that is when she does not know where to go.
  */
 export function createWay({ arena, goal, mine, settings, color: bright = cfg('game.cues.way.color') }: {
   arena: Arena; goal: Side; mine: string; settings(): { calm: boolean }; color?: string;
@@ -47,8 +48,9 @@ export function createWay({ arena, goal, mine, settings, color: bright = cfg('ga
 
   return {
     object,
-    draw({ players, clock }: MatchState, seconds: number) {
-      const me = players.find(({ id }) => id === mine);
+    draw(state: MatchState, seconds: number) {
+      const { players, clock } = state;
+      const me = players.find(({ id }) => id === steeredBy(state, mine));
       if (!me) return;
       const { spacing, size, speed, afterSeconds, fadeSeconds } = cfg('game.cues.way');
       const { position, velocity, ball } = me;

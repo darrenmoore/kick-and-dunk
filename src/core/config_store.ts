@@ -50,12 +50,18 @@ function locate(root: Node, path: string): { parent: Node; key: string } {
 
 export function createConfigStore<T extends object>(files: T): ConfigStore<T> {
   let values = structuredClone(files) as Node;
+  /** What was found before. A match asks for hundreds of values in every step, and finding them took more time than anything else in it. */
+  const found = new Map<string, unknown>();
 
   return {
     get(path) {
-      const { parent, key } = locate(values, path);
+      let value = found.get(path);
+      if (value === undefined) {
+        const { parent, key } = locate(values, path);
+        found.set(path, value = parent[key]);
+      }
       // The path type is worked out from the same object, so the value has the type it promises.
-      return parent[key] as never;
+      return value as never;
     },
     set(path, value) {
       const { parent, key } = locate(values, path);
@@ -63,8 +69,10 @@ export function createConfigStore<T extends object>(files: T): ConfigStore<T> {
         throw new Error(`Config "${path}" is ${kindOf(parent[key])}, not ${String(value)}`);
       }
       parent[key] = structuredClone(value);
+      found.clear();
     },
     reset() {
+      found.clear();
       values = structuredClone(files) as Node;
     },
   };

@@ -14,6 +14,8 @@ export interface Look {
   girth: number;
   skin: Color;
   hair: Color;
+  /** The colours that hair goes through across the head, or none when it has only the one. */
+  hairMix: readonly Color[];
   shirt: Color;
   shorts: Color;
   socks: Color;
@@ -36,8 +38,11 @@ export type Parts = Record<JointName | 'hips', Sculpt>;
 
 export const sides = [['left', 1], ['right', -1]] as const;
 
+/** What somebody wears. A coach belongs to no team. */
+export const kitOf = ({ team: of, role }: Pick<Character, 'team' | 'role'>) => (role === 'coach' ? cfg('characters.coachKit') : team(of)[role]);
+
 export function lookOf(character: Character): Look {
-  const kit = team(character.team)[character.role];
+  const kit = kitOf(character);
   const { build } = character.body;
   const soles = new Color(cfg('characters.look.soles'));
   const { usual, withHair } = cfg('characters.look.face.eyes');
@@ -49,6 +54,7 @@ export function lookOf(character: Character): Look {
     girth: 1 + (build - 1) * 0.75,
     skin: new Color(character.skin),
     hair: new Color(character.hair.color),
+    hairMix: character.hair.more?.length ? [character.hair.color, ...character.hair.more].map((each) => new Color(each)) : [],
     shirt: new Color(kit.shirt),
     shorts: new Color(kit.shorts),
     socks: new Color(kit.socks),

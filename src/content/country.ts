@@ -24,9 +24,9 @@ export interface Country {
    * same name as this country, if there is one.
    */
   skill: Partial<Record<SkillName, number>>;
-  /** What winning teaches her. She hears nothing of it until the game has it: see src/game/campaign/later.ts. */
+  /** What winning teaches her, and what their captain likes to do: a move with a lesson. */
   move?: string;
-  /** One more thing to do in the match, and what that teaches her. Waits in the same way. */
+  /** One more thing to do in the match, by its rule in src/game/campaign/gold.ts, and what that teaches her. */
   gold?: { rule: string; move?: string; words: string };
   /** Winning here wins the whole tour, so there is a cup. */
   cup?: true;

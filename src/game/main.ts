@@ -1,18 +1,23 @@
 import { byId } from '../../tools/shared/dom.ts';
 import { cfg } from '../content/config.ts';
 import { onAnyPress } from '../presentation/audio/presses.ts';
+import type { Step } from './arcade/people.ts';
+import { playAlone } from './arcade/two.ts';
 import type { Ending, OwnEnding } from './ending/ending.ts';
 import type { Outcome } from './ending/outcome.ts';
 import { createInput } from './input/input.ts';
 import { openControls } from './menus/controls_screen.ts';
 import { openFrontPage } from './menus/front_page.ts';
 import { openHowToPlay } from './menus/how_to_play.ts';
+import { askToLearn } from './menus/learn_first.ts';
 import { openSettings } from './menus/settings_card.ts';
 import type { TitleScene } from './menus/title_scene.ts';
 import { createWipe } from './menus/wipe.ts';
+import { type Profile, profiles } from './profiles/profiles.ts';
 import { settings } from './settings.ts';
 import type { Mode, Plan } from './setup.ts';
 import { gameAudio } from './sound.ts';
+import { learnt } from './training/kept.ts';
 
 const menu = byId('menu', HTMLElement);
 const stage = byId('game', HTMLElement);
@@ -37,7 +42,7 @@ async function showScene() {
     drawnFor = quality();
     scene = createTitleScene(stage, drawnFor);
     // While the players are still on their way, so that nothing is seen to stop. Whatever she chooses then has less to wait for.
-    await Promise.all([import('./play.ts'), import('./ending/ending.ts'), import('./campaign/campaign.ts'), import('./arcade/arcade.ts')]);
+    await Promise.all([import('./play.ts'), import('./ending/ending.ts'), import('./campaign/campaign.ts'), import('./arcade/arcade.ts'), import('./arcade/people.ts'), import('./training/training.ts')]);
   } catch (error) {
     // She can still press a button.
     console.error('The players on the title would not come:', error);
@@ -72,17 +77,27 @@ onAnyPress(() => {
 
 function showFrontPage(note?: string) {
   const back = () => showFrontPage();
+  const now = profiles.now();
   openFrontPage(menu, {
     input,
     note,
     nextPrize: import('./campaign/next_stop.ts').then(({ nextPrize }) => nextPrize()),
-    onCampaign: () => void leaveTitle(openTour),
-    onArcade: () => void leaveTitle(() => showSetUp()),
-    onPractice: () => void play('practice'),
+    onCampaign: () => learnFirst(() => void leaveTitle(openTour)),
+    onArcade: () => learnFirst(() => void askPeople('many')),
+    onPractice: () => void leaveTitle(() => showPractice()),
+    onProfiles: () => void showProfiles(),
+    ...(now ? { playing: { name: now.club.name, color: now.color, face: import('./profiles/faces.ts').then(({ profileFaces }) => profileFaces([now]).get(now.id)) } } : {}),
     onHowToPlay: () => openHowToPlay(menu, { input, onClose: back }),
     onSettings: () => openSettings(menu, { input, onClose: back }),
     onControls: () => openControls(menu, { input, onClose: back }),
   });
+}
+
+/** Before the first match on this computer she may learn the tricks. It is asked only once. */
+function learnFirst(go: () => void) {
+  if (!learnt.mayAsk()) return go();
+  learnt.asked();
+  askToLearn(menu, { input, onLearn: () => void leaveTitle(() => showPractice()), onPlay: go });
 }
 
 function showTitle(note?: string) {
@@ -136,12 +151,12 @@ async function play(mode: Mode) {
  * `opening` is a look round the arena first. Not for a rematch, because she has just been there. `plan` is what she set up in Arcade, and stopping
  * goes back there. Without one it is the usual match, as the address changes it.
  */
-async function startMatch(mode: Mode, opening = false, plan?: Plan) {
+async function startMatch(mode: Mode, opening = false, plan?: Plan, onExit?: (stop: () => void) => void) {
   isMenuMusicHere = false;
   const { startGame } = await import('./play.ts');
   const game = startGame(stage, {
-    input, mode, opening, plan,
-    onExit: () => (plan ? void showSetUp(() => game.stop()) : change(() => {
+    input, mode, opening, plan, replays: true,
+    onExit: () => (onExit ? onExit(game.stop) : plan ? void showSetUp(() => game.stop()) : change(() => {
       game.stop();
       showTitle();
     })),
@@ -169,10 +184,6 @@ function showEnding(outcome: Outcome, mode: Mode, takeAway?: () => void, ask?: (
         return startMatch(mode, false, plan);
       }),
       onArcade: () => void showSetUp(() => ending?.dispose()),
-      onMainMenu: () => change(() => {
-        ending?.dispose();
-        showTitle();
-      }),
       onMusic() {
         isMenuMusicHere = true;
         playMenuMusic();
@@ -180,6 +191,35 @@ function showEnding(outcome: Outcome, mode: Mode, takeAway?: () => void, ask?: (
     });
     await ending.ready;
   }, () => ending?.begin());
+}
+
+/** The questions of Arcade before the match itself: how many, and who. They lie over the title. */
+async function askPeople(from: Step) {
+  try {
+    const { openPeople } = await import('./arcade/people.ts');
+    openPeople(menu, { input, from, mute: address.has('mute'), onBack: () => showFrontPage(), onDone: () => void leaveTitle(() => showSetUp()) });
+  } catch (error) {
+    console.error('Who plays could not be asked:', error);
+    showFrontPage('Oops, that did not start. Try again!');
+  }
+}
+
+/** Everybody who plays on this computer. Pressing somebody makes it them who plays, and there they can dress up. */
+async function showProfiles() {
+  try {
+    const [{ openWho }, { openNewPlayer }] = await Promise.all([import('./profiles/who_page.ts'), import('./profiles/new_player.ts')]);
+    const open = (id: string) => {
+      playAlone();
+      profiles.play(id);
+      void leaveTitle(() => void showMyPlayer());
+    };
+    const somebodyNew = (onBack: () => void) => openNewPlayer(menu, { input, question: 'Who are you?', onDone: ({ id }) => open(id), onBack });
+    if (!profiles.all().length) return somebodyNew(() => showFrontPage());
+    openWho(menu, { input, question: 'Whose team is playing?', onPick: open, onNew: () => somebodyNew(() => void showProfiles()), onBack: () => showFrontPage() });
+  } catch (error) {
+    console.error('The profiles did not open:', error);
+    showFrontPage('Oops, that did not start. Try again!');
+  }
 }
 
 /** Arcade: the screen where she sets a match up. `takeAway` clears what was there before. What comes next is in arcade/arcade.ts. */
@@ -190,7 +230,10 @@ async function showSetUp(takeAway?: () => void) {
       stage, menu, input, address, quality, change,
       play: (plan) => startMatch('match', true, plan),
       onShown: () => music(true),
-      onHome: () => showTitle(),
+      onBack() {
+        void showScene();
+        void askPeople('who');
+      },
     }, takeAway);
   } catch (error) {
     console.error('Arcade did not open:', error);
@@ -201,14 +244,94 @@ async function showSetUp(takeAway?: () => void) {
   }
 }
 
+/** The coach and the lessons, or one of them at once. What comes next is in training/training.ts. */
+async function showPractice(lesson?: string | null) {
+  playAlone();
+  try {
+    const { openTraining } = await import('./training/training.ts');
+    openTraining({
+      stage, menu, input, address, quality, change, onMusic: music,
+      playFree: (plan, onExit) => startMatch('practice', false, plan, onExit),
+      onHome: () => showTitle(),
+    }, lesson);
+  } catch (error) {
+    console.error('Practice did not open:', error);
+    change(() => showTitle('Oops, that did not start. Try again!'));
+  }
+}
+
+/** Whether to take whoever is playing away. Keeping them is what is chosen already, and nothing of theirs is deleted: see who.ts. */
+async function askTakeAway() {
+  const gone = profiles.now();
+  if (!gone) return showProfiles();
+  const { openYesNo } = await import('./menus/pieces/yes_no.ts');
+  openYesNo(menu, {
+    input, question: `Take ${gone.club.name} away?`, words: 'Their stars and stamps go too.', keep: `Keep ${gone.club.name}`, other: 'Take away',
+    onKeep: () => void showProfiles(),
+    onOther() {
+      profiles.takeAway(gone.id);
+      const [next] = profiles.all();
+      if (next && !profiles.now()) profiles.play(next.id);
+      void showProfiles();
+    },
+  });
+}
+
+/** The colours, badge and name of a team that is there already, over the title. */
+async function changeTeam({ id, club }: Profile) {
+  const { openTeamPages } = await import('./profiles/team_pages.ts');
+  openTeamPages(menu, {
+    input, club, onBack: () => void showMyPlayer(),
+    onDone(to) {
+      profiles.keepTeam(id, to);
+      void showMyPlayer();
+    },
+  });
+}
+
+/** Where whoever is playing dresses their own player up. */
+async function showMyPlayer() {
+  try {
+    const { createMyPlayerScreen } = await import('./my_player/screen.ts');
+    let screen: ReturnType<typeof createMyPlayerScreen> | undefined;
+    change(async () => {
+      menu.replaceChildren();
+      music(true);
+      const now = profiles.now();
+      screen = createMyPlayerScreen({
+        stage, menu, input, mute: address.has('mute'),
+        ...(now ? { onTeam: () => change(() => {
+          screen?.dispose();
+          void showScene();
+          return changeTeam(now);
+        }) } : {}),
+        onHome: () => change(() => {
+          screen?.dispose();
+          void showScene();
+          return showProfiles();
+        }),
+        ...(profiles.all().length > 1 ? { onTakeAway: () => change(() => {
+          screen?.dispose();
+          void showScene();
+          return askTakeAway();
+        }) } : {}),
+      });
+      await screen.ready;
+    }, () => screen?.begin());
+  } catch (error) {
+    console.error('My player did not open:', error);
+    change(() => showTitle('Oops, that did not start. Try again!'));
+  }
+}
+
 /** The tour round the world. What comes after what in it is in campaign/campaign.ts. */
 async function showCampaign() {
   // From the title this is all here already.
   const [{ openCampaign }, { startGame }, { createEnding }] = await Promise.all([import('./campaign/campaign.ts'), import('./play.ts'), import('./ending/ending.ts')]);
   openCampaign({
     stage, menu, input, address, quality, change,
-    async play(plan: Plan, { onExit, onOver }) {
-      const game = startGame(stage, { input, mode: 'match', plan, onExit: () => onExit(game.stop), onOver: (outcome) => onOver(outcome, game.stop) });
+    async play(plan: Plan, { onExit, onOver, onStep }) {
+      const game = startGame(stage, { input, mode: 'match', plan, onStep, replays: true, onExit: () => onExit(game.stop), onOver: (outcome) => onOver(outcome, game.stop) });
       try {
         await game.ready;
       } catch (error) {
@@ -218,7 +341,7 @@ async function showCampaign() {
       input.startFresh();
     },
     async end(outcome: Outcome, own: OwnEnding) {
-      const ending = createEnding({ stage, menu, input, outcome, own, quality: quality(), mute: address.has('mute'), onRematch() {}, onMainMenu() {}, onMusic: () => music(true) });
+      const ending = createEnding({ stage, menu, input, outcome, own, quality: quality(), mute: address.has('mute'), onRematch() {}, onArcade() {}, onMusic: () => music(true) });
       return ending;
     },
     music,
@@ -227,6 +350,7 @@ async function showCampaign() {
 }
 
 function openTour() {
+  playAlone();
   showCampaign().catch((error: unknown) => {
     console.error('The tour did not start:', error);
     showTitle('Oops, that did not start. Try again!');
@@ -247,5 +371,7 @@ async function showSample(wanted: string | null) {
 if (address.has('ending')) void showSample(address.get('ending'));
 else if (address.has('campaign')) openTour();
 else if (address.has('arcade')) void showSetUp();
+else if (address.has('my-player')) void showMyPlayer();
+else if (address.has('practice')) void showPractice(address.get('practice'));
 else if (address.has('play')) void play(address.get('play') === 'practice' ? 'practice' : 'match');
 else showTitle();

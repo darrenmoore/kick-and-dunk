@@ -4,6 +4,7 @@
     "badge": "wolf",
     "star": "flash",
     "looksLike": [],
+    "end": "left",
     "player": { "shirt": "#1f5fe0", "shorts": "#f4f7ff", "socks": "#1f5fe0", "trim": "#ffffff", "number": "#ffffff", "shoes": "#f4f7ff" },
     "keeper": { "shirt": "#9be22d", "shorts": "#26313f", "socks": "#9be22d", "trim": "#26313f", "number": "#26313f", "shoes": "#26313f" }
   },
@@ -12,6 +13,7 @@
     "badge": "dragon",
     "star": "ruby",
     "looksLike": ["usa"],
+    "end": "right",
     "player": { "shirt": "#e0262f", "shorts": "#2a2430", "socks": "#2a2430", "trim": "#ffffff", "number": "#ffffff", "shoes": "#e0262f" },
     "keeper": { "shirt": "#f7b718", "shorts": "#34407a", "socks": "#f7b718", "trim": "#34407a", "number": "#34407a", "shoes": "#f58a1f" }
   },
@@ -19,7 +21,7 @@
     "label": "Thailand",
     "badge": "elephant",
     "star": "mali",
-    "looksLike": [],
+    "looksLike": ["sunset"],
     "glow": "#ff9a2a",
     "player": { "shirt": "#ff7a14", "shorts": "#4a1d52", "socks": "#ff7a14", "trim": "#fff3d6", "number": "#ffffff", "shoes": "#fff3d6" },
     "keeper": { "shirt": "#6b1f4a", "shorts": "#ff9a3c", "socks": "#6b1f4a", "trim": "#ff9a3c", "number": "#fff3d6", "shoes": "#ff9a3c" }

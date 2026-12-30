@@ -58,7 +58,8 @@ Short paths are inside `src/presentation/`.
 ## What must stay true
 
 - What she sees is what the ball hits. Take anything about walls, goals or hoops from `arenaShape()`.
-- Everything fits any size of pitch, goal and camera, because all of them are sliders. Read sizes from the
+- Everything fits any size of pitch, goal and camera, because all of them are sliders, and because she picks a
+  [size](../match/arcade.md#pitch-size) in Arcade. Read sizes from the
   arena you are given.
 - Looks never change play. `update()` and `onScore()` move pictures only: the same match has to come out
   the same with no screen.

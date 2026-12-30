@@ -28,12 +28,14 @@ const FRIENDS: readonly Omit<CastMember, 'character'>[] = [
 ];
 
 /** The captain close up in their own arena, with one line to say. Any press goes on to the match, and so does a little time. Only back is back. */
-export function createHello({ stage, menu, input, quality, mute, country, onGo, onBack }: {
+export function createHello({ stage, menu, input, quality, mute, country, gold, onGo, onBack }: {
   stage: HTMLElement; menu: HTMLElement; input: Input; quality: Quality; mute: boolean; country: Country; onGo(): void;
+  /** What to do for the gold stamp, once she can. */
+  gold?: string;
   /** To the map, if this was the wrong country. */
   onBack(): void;
 }) {
-  const { captain, people, arena } = homeSide(country);
+  const { captain, people, arena, lines } = homeSide(country);
   const { hello } = country.shows;
   const container = el('div', { className: 'scene shown' });
   stage.append(container);
@@ -56,7 +58,7 @@ export function createHello({ stage, menu, input, quality, mute, country, onGo, 
   const heading = el('h1', { className: 'visiting', innerHTML: flagPicture(country) }, country.name);
   const rule = el('p', { className: 'kind' }, kindOf(country));
   const go = pictureButton('Go!', 'play', 'start', () => leave(onGo));
-  const screen = el('section', { className: 'title hello', ariaLabel: `Hello from ${country.name}` }, heading, rule, go);
+  const screen = el('section', { className: 'title hello', ariaLabel: `Hello from ${country.name}` }, heading, rule, ...(gold ? [el('p', { className: 'gold-words' }, gold)] : []), go);
   menu.replaceChildren(screen);
 
   let closeMenu: (() => void) | undefined;
@@ -77,7 +79,7 @@ export function createHello({ stage, menu, input, quality, mute, country, onGo, 
       closeMenu = openMenu(screen, { input, back: () => leave(onBack) });
       showcase.play('waveHello', captain.id);
       timeline.in(bubbleAfterSeconds, () => {
-        screen.append(createBubble(captain, country.lines.hello));
+        screen.append(createBubble(captain, lines.hello));
         sound('combo');
       });
       timeline.in(bubbleAfterSeconds + 1.3, () => {

@@ -1,14 +1,39 @@
 {
+  "coach": "coach-pip",
+  "pace": { "whileWaiting": [0.15, 0.4, 1], "whileShown": 0.35 },
+  "seconds": { "settle": 0.9, "after": 1.4, "missed": 1.2 },
+  "showAgainAfter": 3,
+  "allDone": "That was the last one. You know every trick there is!",
+  "coachStands": { "beside": 1.2, "furthestBack": -1, "aheadAtWall": 5, "fromLine": 2.4 },
+  "screen": {
+    "clip": "armsFolded", "at": { "x": -1.62, "z": 5.4 }, "turn": 0.32,
+    "camera": { "position": { "x": 0.5, "y": 1.15, "z": 10 }, "target": { "x": 0.45, "y": 1.62, "z": 0 }, "fieldOfView": 37 },
+    "inside": { "position": { "x": 0.2, "y": 1.15, "z": 9.93 }, "target": { "x": 0.15, "y": 1.62, "z": 0 }, "fieldOfView": 37 },
+    "enterMs": 380
+  },
+  "groups": {
+    "First steps": { "icon": "ball", "about": "Run, pass and shoot" },
+    "Tricks": { "icon": "again", "about": "Get past somebody" },
+    "Scoring": { "icon": "target", "about": "Dunks and big shots" },
+    "Super": { "icon": "bolt", "about": "When the Hype is full" }
+  },
+  "firstSteps": {
+    "run-fast": { "name": "Run faster", "hint": "Hold and run!", "tell": "Hold it down, and run!", "cheer": "Nobody will catch you now!" },
+    "flick-up": { "name": "Flick it up", "hint": "Up it goes!", "tell": "Feet for goals, hands for hoops. Flick it up!", "cheer": "From feet to hands in one flick!" },
+    "pass": { "name": "Pass", "hint": "Pass!", "tell": "Your friend is waiting. Pass it over!", "cheer": "Right to your friend. Great teamwork!" },
+    "shoot": { "name": "Shoot", "hint": "and hold. Let go in the green!", "tell": "Hold it. Let go when the bar is green!", "cheer": "Perfect timing. Keepers, watch out!" },
+    "tackle": { "name": "Tackle", "hint": "Get close, then press!", "tell": "They have your ball. Get close and take it!", "cheer": "That ball is yours now!" }
+  },
   "moves": {
-    "rainbow-flick": { "group": "Tricks", "when": "Ball at your feet, somebody in your way" },
-    "dodge": { "group": "Tricks", "when": "Ball in your hands, somebody in your way" },
-    "wall-run": { "group": "Tricks", "when": "You passed against the wall: run after it!" },
-    "sliding-tackle": { "group": "Tricks", "when": "They have the ball: run at them, then press" },
-    "slam-dunk": { "group": "Scoring", "when": "Ball in your hands, close to the hoop" },
-    "jump-shot": { "group": "Scoring", "when": "Ball in your hands, further from the hoop" },
-    "header": { "group": "Scoring", "when": "The ball is up in the air near you" },
-    "bicycle-kick": { "group": "Scoring", "when": "The ball bounces up near their goal" },
-    "rocket-kick": { "group": "Super", "when": "Hype is full, ball at your feet" },
-    "mega-dunk": { "group": "Super", "when": "Hype is full, you have the ball near the hoop" }
+    "rainbow-flick": { "group": "Tricks", "tell": "Somebody in your way? Flick it over them!", "cheer": "Right over their head!" },
+    "dodge": { "group": "Tricks", "tell": "Ball in your hands? Spin right past them!", "cheer": "They never saw you go!" },
+    "wall-run": { "group": "Tricks", "tell": "Pass against the wall, then run and get it back!", "cheer": "Now the wall is on your team!" },
+    "sliding-tackle": { "group": "Tricks", "tell": "They are running off with it. Slide in!", "cheer": "What a slide! That ball is yours." },
+    "slam-dunk": { "group": "Scoring", "tell": "Ball in your hands, close to the hoop? Dunk it!", "cheer": "The hoop is still shaking!" },
+    "jump-shot": { "group": "Scoring", "tell": "Too far to dunk? Jump and throw!", "cheer": "No hoop is too far for you!" },
+    "header": { "group": "Scoring", "tell": "A high ball! Use your head!", "cheer": "Now that is using your head!" },
+    "bicycle-kick": { "group": "Scoring", "tell": "It bounces up near the goal? Go upside down!", "cheer": "Upside down, and still cool!" },
+    "rocket-kick": { "group": "Super", "tell": "Mix your tricks to fill the Hype. Then... BOOM!", "cheer": "Three, two, one... BOOM!" },
+    "mega-dunk": { "group": "Super", "tell": "Hype is full, and the hoop is near. Fly!", "cheer": "So you really can fly!" }
   }
 }

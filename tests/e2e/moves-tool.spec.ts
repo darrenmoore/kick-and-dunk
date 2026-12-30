@@ -42,3 +42,13 @@ test('she can press the button herself', async ({ page }) => {
   await expect(line).toContainText('Yes!');
   await expect(line).toContainText('★☆☆');
 });
+
+test('a friend at the same keyboard has the right half of it, as in the game', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/tools/moves/?mute&quality=low&seed=1&move=slam-dunk');
+  await expect(page.getByRole('button', { name: 'Slam Dunk' }).locator('kbd')).toHaveText('X');
+  await page.getByRole('radio', { name: 'A friend' }).check({ timeout: 10_000 });
+  await expect(page.locator('body')).toContainText('WASD + F G H');
+  await expect(page.locator('body')).toContainText('Arrows + , . /');
+  await expect(page.getByRole('button', { name: 'Slam Dunk' }).locator('kbd')).toHaveText('G');
+});

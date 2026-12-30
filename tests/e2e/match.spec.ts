@@ -8,56 +8,112 @@ test('a match ends, Rematch starts again from nothing, and there is a way back t
   const score = page.getByRole('status').filter({ hasText: 'Blue' });
   const result = page.getByRole('img', { name: /^(You win|Try again|So close)/ });
   const rematch = page.getByRole('button', { name: 'Rematch' });
+  const back = page.getByRole('button', { name: 'Back to Arcade' });
 
   // She does nothing at all, so whoever scores first against her keeper wins it soon after time is up.
   // Without the quiet help, which would make them slower each time she loses.
-  await page.goto('/?minutes=0.05&difficulty=hard&seed=8&assist=0&quality=low');
-  await page.getByRole('button', { name: 'Arcade' }).click();
+  await page.goto('/?arcade&minutes=0.05&difficulty=hard&seed=8&assist=0&quality=low');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(score).toHaveText('Blue 0, Red 0');
   await expect(result).toBeVisible({ timeout: 60_000 });
   await expect(result).not.toHaveAccessibleName(/Blue 0, Red 0/);
   await expect(score).toHaveCount(0);
 
+  await expect(back).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(rematch).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(score).toHaveText('Blue 0, Red 0');
   await expect(result).toHaveCount(0);
+  // A whole match again, and not the golden goal that the last one ended in.
+  await expect(page.locator('.scoreboard .period')).toHaveText('Time left');
+  await expect(page.locator('.scoreboard .time')).toHaveText('00:03');
 
   await expect(result).toBeVisible({ timeout: 60_000 });
-  // Space is for running too, and she has not noticed yet that it is over. It is a rematch only after a rest.
+  // Space is for running too, and she has not noticed yet that it is over. It presses a button only after a rest.
   for (let tap = 0; tap < 15; tap++) {
     await page.keyboard.press('Space', { delay: 60 });
     await page.waitForTimeout(140);
   }
-  await expect(rematch).toBeFocused();
+  await expect(back).toBeFocused();
   await page.waitForTimeout(1500);
   await expect(rematch).toBeEnabled();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Space');
   await expect(score).toHaveText('Blue 0, Red 0');
 
   await expect(result).toBeVisible({ timeout: 60_000 });
-  await expect(rematch).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
+  await expect(back).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Campaign' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeFocused({ timeout: 30_000 });
+  // The styles of the match stay loaded. They once put every card's picture on top of its words.
+  const where = page.getByRole('button', { name: /^Where/ });
+  const [picture, words] = await Promise.all([where.locator('.picture').boundingBox(), where.getByText('Where', { exact: true }).boundingBox()]);
+  expect(picture && words && picture.y + picture.height <= words.y + 1).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible({ timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 
-test('two quick presses of Arcade open one screen and two of Play start one match, and nothing else can be chosen meanwhile', async ({ page }) => {
+test('while it is paused the clock and the score stand still, and go on from there, in golden goal too', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => { navigator.getGamepads = () => []; });
+  await page.goto('/?play&mute&debug&minutes=0.1&difficulty=easy&style=none&seed=8&assist=0&quality=low');
+  const state = page.locator('.tuning pre');
+  const clock = async () => {
+    const [, phase, seconds, golden, score] = /^clock: (\S+) +([\d.]+) s( +golden)? +(\S+)/.exec(await state.innerText()) ?? [];
+    return { phase, seconds: Number(seconds), isGolden: golden !== undefined, score };
+  };
+  const rest = page.getByRole('heading', { name: 'Having a rest' });
+  const pauseAndGoOn = async (way: 1 | -1) => {
+    await page.keyboard.press('Escape');
+    await expect(rest).toBeVisible();
+    // The text is written only a few times a second.
+    await page.waitForTimeout(500);
+    const stopped = await clock();
+    expect(stopped.phase).toBe('play');
+    await page.waitForTimeout(3000);
+    expect(await clock()).toEqual(stopped);
+    await page.keyboard.press('Escape');
+    await expect(rest).toHaveCount(0);
+    const gone = async () => ((await clock()).seconds - stopped.seconds) * way;
+    await expect.poll(gone).toBeGreaterThan(0);
+    // Had it gone on behind the card, more than the three seconds would be missing.
+    expect(await gone()).toBeLessThan(2);
+    expect(await clock()).toMatchObject({ isGolden: stopped.isGolden, score: stopped.score });
+  };
+
+  await expect.poll(async () => (await clock()).phase, { timeout: 40_000, intervals: [100] }).toBe('play');
+  await pauseAndGoOn(-1);
+  await expect.poll(async () => { const { phase, isGolden } = await clock(); return isGolden && phase === 'play'; }, { timeout: 30_000, intervals: [100] }).toBe(true);
+  await pauseAndGoOn(1);
+});
+
+test('two quick presses of Arcade open one page and two of Play start one match, and nothing else can be chosen meanwhile', async ({ page }) => {
   await page.goto('/?mute&quality=low&seed=1');
   const arcade = page.getByRole('button', { name: 'Arcade' });
-  await arcade.dblclick();
-  // By script, because it has to happen before the page is swept away.
-  await page.getByRole('button', { name: 'Settings' }).evaluate((button: HTMLButtonElement) => button.click());
+  await arcade.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+    document.querySelectorAll<HTMLButtonElement>('.front .more button').forEach((each) => each.click());
+  });
+  await expect(page.getByRole('button', { name: '1 player' })).toBeFocused();
+  await expect(page.locator('#menu > section')).toHaveCount(1);
+  await page.getByRole('button', { name: '1 player' }).click();
+  await page.getByRole('button', { name: 'That is me!' }).dblclick();
+  // The second click is not an answer to the next question.
+  await expect(page.getByRole('heading', { name: 'Pick your colours' })).toBeVisible();
+  await page.getByRole('button', { name: 'Blue', exact: true }).dblclick();
+  await expect(page.getByRole('heading', { name: 'Pick your badge' })).toBeVisible();
+  await page.getByRole('button', { name: 'Wolf' }).dblclick();
+  await page.getByRole('button', { name: 'That is us!' }).dblclick();
   const play = page.getByRole('button', { name: 'Play', exact: true });
   await expect(play).toBeFocused({ timeout: 30_000 });
   await expect(page.locator('.arcade-setup')).toHaveCount(1);
   await expect(arcade).toHaveCount(0);
 
   await play.dblclick();
-  await expect(page.getByRole('status').filter({ hasText: 'Blue' }).first()).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Flash FC' }).first()).toBeAttached({ timeout: 30_000 });
   // Another one would come behind a wipe of its own.
   await page.waitForTimeout(3000);
   await expect(page.locator('.play')).toHaveCount(1);
@@ -67,15 +123,6 @@ test('two quick presses of Arcade open one screen and two of Play start one matc
   await page.getByRole('heading', { name: 'Having a rest' }).waitFor();
   await page.getByRole('button', { name: 'Stop playing' }).click();
   await expect(play).toBeFocused({ timeout: 30_000 });
-});
-
-test('Enter again during the sweep is straight on to the match she had last', async ({ page }) => {
-  await page.goto('/?mute&quality=low&seed=1');
-  await page.getByRole('button', { name: 'Arcade' }).press('Enter');
-  await expect(page.locator('.wipe')).toBeAttached();
-  await page.waitForTimeout(400);
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'Blue' }).first()).toBeVisible({ timeout: 30_000 });
 });
 
 test('Space held down from running does not press the button of a card that opens', async ({ page }) => {

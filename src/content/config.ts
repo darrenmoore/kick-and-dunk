@@ -13,6 +13,7 @@ import excitement from '../../content/config/excitement.json';
 import game from '../../content/config/game.json';
 import hud from '../../content/config/hud.json';
 import matchTypes from '../../content/config/match-types.json';
+import profiles from '../../content/config/profiles.json';
 import showcase from '../../content/config/showcase.json';
 import teams from '../../content/config/teams.json';
 import tour from '../../content/config/tour.json';
@@ -21,7 +22,7 @@ import tricks from '../../content/config/tricks.json';
 import { createConfigStore } from '../core/config_store.ts';
 import { moves } from './moves.ts';
 
-const store = createConfigStore({ ai, animation, arcade, arenas, audio, camera, characters, controls, difficulty, effects, ending, excitement, game, hud, matchTypes, showcase, teams, tour, training, tricks, moves });
+const store = createConfigStore({ ai, animation, arcade, arenas, audio, camera, characters, controls, difficulty, effects, ending, excitement, game, hud, matchTypes, profiles, showcase, teams, tour, training, tricks, moves });
 
 /**
  * Reads a setting from content/config/: `cfg('game.player.runSpeed')`. The first part is the file.

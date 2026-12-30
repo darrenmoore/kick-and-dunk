@@ -58,16 +58,16 @@ export function passTo<T extends Pick<PlayerState, 'position' | 'role'>>(from: V
 }
 
 /** A throw that comes down at a teammate's feet or a little in front. By their own goal it always goes away from it. */
-export function throwVelocity(from: Vec3, { position, velocity }: { position: Vec3; velocity: Vec3 }, own?: End): Vec3 {
+export function throwVelocity(from: Vec3, { position, velocity }: { position: Vec3; velocity: Vec3 }, own?: End, lead: number = cfg('game.keeper.throwLead')): Vec3 {
   const { gravity, radius } = cfg('game.ball');
-  const { throwLead, throwSpeed } = cfg('game.keeper');
+  const { throwSpeed } = cfg('game.keeper');
   const seconds = Math.max(0.3, Math.hypot(position.x - from.x, position.z - from.z) / throwSpeed);
   // Only part of the way they are running: somebody waiting for the ball turns towards it.
-  const x = (position.x - from.x) / seconds + velocity.x * throwLead;
+  const x = (position.x - from.x) / seconds + velocity.x * lead;
   return {
     x: own ? -own.direction * Math.max(0, -own.direction * x) : x,
     y: (radius - from.y) / seconds + (gravity * seconds) / 2,
-    z: (position.z - from.z) / seconds + velocity.z * throwLead,
+    z: (position.z - from.z) / seconds + velocity.z * lead,
   };
 }
 

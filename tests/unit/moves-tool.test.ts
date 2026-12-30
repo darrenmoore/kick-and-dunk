@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { savedArenas } from '../../src/content/arena_files.ts';
 import { cfg, resetCfg, setCfg } from '../../src/content/config.ts';
-import { type Circumstances, createAttempt, type Defender, tryOften } from '../../tools/moves/attempt.ts';
+import { type Circumstances, createAttempt, type Defender, tryOften } from '../../src/game/training/attempt.ts';
 
 const [arena] = savedArenas();
 if (!arena) throw new Error('No arena');

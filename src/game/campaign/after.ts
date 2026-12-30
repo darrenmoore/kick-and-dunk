@@ -1,6 +1,7 @@
 import { el } from '../../../tools/shared/dom.ts';
 import { cfg } from '../../content/config.ts';
 import type { Country } from '../../content/country.ts';
+import { move } from '../../content/lookup.ts';
 import { isCalm } from '../../presentation/library/lettering.ts';
 import { dances, type Dance } from '../ending/dances.ts';
 import type { OwnEnding } from '../ending/ending.ts';
@@ -11,8 +12,7 @@ import { gameAudio } from '../sound.ts';
 import { createBubble } from './bubble.ts';
 import { replay } from './buttons.ts';
 import { ICONS } from './icons.ts';
-import { moveCalled } from './later.ts';
-import { homeSide } from './match_plan.ts';
+import { homeSide, othersMet } from './match_plan.ts';
 import { createStampPage } from './passport.ts';
 import type { Progress } from './progress.ts';
 
@@ -52,7 +52,7 @@ function crowning(countries: readonly Country[]): Party {
         if (stage.effects > 0 && !stage.calm) stage.effect('floor-rings', { ...this.places.mine.at, y: 0 }, gold);
       });
       setOffFireworks(stage, 0);
-      const captains = stage.others.map((id) => ({ id, ...danceCalled(countries.find(({ captain }) => captain === id)?.shows.dance ?? '') }));
+      const captains = stage.others.map((id) => ({ id, ...danceCalled(countries.find((each) => homeSide(each).captain.id === id)?.shows.dance ?? '') }));
       // Each does their own, and by the end of the first round everybody is dancing.
       captains.forEach(({ id, clip, face }, i) => stage.in(2.4 + i * cfg('tour.after.captainsDanceEverySeconds'), () => {
         stage.play(clip, id);
@@ -107,7 +107,7 @@ function winning({ shows }: Country): Party {
  * What comes after a match of the campaign, for `createEnding()`: the stamp in her passport and the captain's kind words, or the captain
  * who runs over for a high five and "Again?".
  */
-export function afterMatch({ country, countries, outcome, progress, isNew, mute, onAgain, onMap }: {
+export function afterMatch({ country, countries, outcome, progress, isNew, isGold, mute, onAgain, onMap, onLearn }: {
   country: Country;
   countries: readonly Country[];
   outcome: Outcome;
@@ -115,18 +115,22 @@ export function afterMatch({ country, countries, outcome, progress, isNew, mute,
   progress: Progress;
   /** The stamp was not there yet. */
   isNew: boolean;
+  /** The gold one was not there yet. */
+  isGold: boolean;
   mute: boolean;
   onAgain(): void;
   onMap(): void;
+  /** The captain has a move for her. Left out when there is nothing to learn. */
+  onLearn?(): void;
 }): { own: OwnEnding; outcome: Outcome } {
-  const { captain, arena } = homeSide(country);
+  const { captain, arena, lines } = homeSide(country);
   const won = outcome.result.ending === 'won';
   const cup = won && country.cup === true;
-  const met = cup ? countries.filter((each) => each.id !== country.id && progress.stamps.includes(each.id)).map((each) => homeSide(each).captain) : [];
+  const met = cup ? othersMet(countries.filter(({ id }) => progress.stamps.includes(id)), country).map((each) => each.captain) : [];
   const sound = (id: string) => mute || gameAudio().play(id);
   const times = cfg('tour.after');
   const again = { name: won ? 'Again' : 'Again!', icon: ICONS.again, onPress: onAgain };
-  const map = { name: won ? 'Next' : 'Map', icon: ICONS.plane, onPress: onMap };
+  const map = { name: onLearn ? 'Later' : won ? 'Next' : 'Map', icon: ICONS.plane, onPress: onMap };
   const goodGame = parties['good-game'];
   if (!goodGame) throw new Error('The party "good-game" has gone, and losing on the tour needs it');
 
@@ -143,13 +147,13 @@ export function afterMatch({ country, countries, outcome, progress, isNew, mute,
       party: cup ? crowning(countries) : won ? winning(country) : { ...goodGame, street: undefined },
       ...(won ? cup ? { words: 'Champions!' } : {} : { words: 'So close!' }),
       others: cup ? CAPTAINS.length : won ? 1 : 2,
-      choices: won ? [map, again] : [again, map],
+      choices: onLearn ? [{ name: 'Learn it!', icon: ICONS.star, onPress: onLearn }, map] : won ? [map, again] : [again, map],
       listenAfterSeconds: won ? times.listenAfterSeconds : times.lostListenAfterSeconds,
       begin(screen, later) {
         screen.classList.add('after');
         screen.style.setProperty('--shake', String(times.shake));
         later(won ? times.bubbleAfterSeconds : times.lostBubbleAfterSeconds, () => {
-          const bubble = createBubble(captain, won ? country.lines.won : country.lines.lost);
+          const bubble = createBubble(captain, won ? lines.won : lines.lost);
           screen.append(bubble);
           sound('combo');
           // Out of the way of everybody who came. The stamp is on the next page.
@@ -157,10 +161,12 @@ export function afterMatch({ country, countries, outcome, progress, isNew, mute,
         });
         if (cup) screen.classList.add('cup');
         if (!won || cup) return;
-        const page = createStampPage(countries, progress, { without: country.id });
-        const move = isNew ? moveCalled(country.move) : undefined;
+        const page = createStampPage(countries, isGold ? { ...progress, gold: progress.gold.filter((id) => id !== country.id) } : progress, { without: country.id });
+        // The gold one is worth more words, and what comes with it is on the button.
+        const name = isNew && !isGold && onLearn && country.move !== undefined ? move(country.move).name : undefined;
+        const says = isGold ? 'Gold stamp!' : name && `New move: ${name}`;
         later(times.passportAfterSeconds, () => {
-          screen.append(el('div', { className: 'passport one-page' }, page.element, ...(move ? [el('p', { className: 'new-move' }, `New move: ${move.name}`)] : [])));
+          screen.append(el('div', { className: 'passport one-page' }, page.element, ...(says ? [el('p', { className: `new-move${isGold ? ' golden' : ''}` }, says)] : [])));
           sound('dodge');
         });
         later(times.stampAfterSeconds, () => {
@@ -168,6 +174,11 @@ export function afterMatch({ country, countries, outcome, progress, isNew, mute,
           if (!isCalm()) replay(screen, 'shaken');
           sound('dunk');
           sound('big-shot');
+        });
+        if (isGold) later(times.goldAfterSeconds, () => {
+          page.gild(country);
+          sound('perfect');
+          sound('crowd-wow');
         });
       },
     },

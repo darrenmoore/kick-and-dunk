@@ -2,10 +2,11 @@ import { cfg } from '../../content/config.ts';
 import { createRandom } from '../../core/random.ts';
 import { arenaShape, type Point } from '../arena_shape.ts';
 import { BUTTONS } from '../player.ts';
+import { steeredBy } from '../steering.ts';
 import type { Command, MatchSetup, MatchState } from '../types.ts';
 import { createGoalkeeper } from './goalkeeper.ts';
 import type { Intent } from './mind.ts';
-import { against, behind, isLevel, type Level, type Now, type Numbers, numbersOf, skillOf, type Style } from './numbers.ts';
+import { against, behind, isLevel, type Level, type Now, type Numbers, numbersOf, skillOf, type Style, withFriends } from './numbers.ts';
 import { createOutfield } from './outfield.ts';
 import { apart, createEyes } from './sight.ts';
 import { createTricks, newTogether, type Together } from './tricks.ts';
@@ -28,7 +29,7 @@ const LOOKS_UP_EVERY = 15;
 const TURNING = 0.01;
 
 /** A player steered by the computer. It only ever gives the same commands as a person can. */
-export function createBot({ setup, player, numbers, seed, isHers = false, together = newTogether(), hasSupers = true }: {
+export function createBot({ setup, player, numbers, seed, isHers = false, together = newTogether(), hasSupers = true, people = () => [] }: {
   setup: MatchSetup; player: string; seed: number;
   /** How good it is now. Asked again and again, because help changes during a match, and so do sliders. */
   numbers(state: Now): Numbers;
@@ -37,12 +38,14 @@ export function createBot({ setup, player, numbers, seed, isHers = false, togeth
   /** The same one for a whole team. */
   together?: Together;
   hasSupers?: boolean;
+  /** Whoever is played by a person now. */
+  people?: () => readonly string[];
 }): Bot {
   const [left, right] = arenaShape(setup.arena).ends;
   const { team, role } = setup.players.find(({ id }) => id === player) ?? { team: '', role: 'player' };
   const attacksRight = setup.attacks[team]?.includes('right') ?? true;
   const look = createEyes(player, attacksRight ? { own: left, theirs: right } : { own: right, theirs: left });
-  const mind = { random: createRandom(seed), skill: skillOf(numbers({ help: {}, sharper: 0 })) };
+  const mind = { random: createRandom(seed), skill: skillOf(numbers({ help: {}, sharper: 0 })), people };
   const keeper = role === 'keeper' ? createGoalkeeper(setup.arena, mind, isHers) : undefined;
   const tricks = createTricks({ setup, player, mind, seed, together, hasSupers });
   const decide = keeper?.decide ?? createOutfield(setup.arena, mind, tricks);
@@ -126,18 +129,42 @@ export interface Computer { difficulty: Level; style?: Style; seed: number }
 export function createBots(setup: MatchSetup, { people, difficulty, style, seed }: Computer & { people: readonly string[] }) {
   const teams = new Set(setup.players.filter(({ id }) => people.includes(id)).map(({ team }) => team));
   const together = new Map(setup.players.map(({ team }) => [team, newTogether()]));
-  const level = cfg('ai.herKeeper');
-  if (!isLevel(level)) throw new Error(`Unknown difficulty "${level}"`);
-  const bots = setup.players.filter(({ id }) => !people.includes(id)).map(({ id, team, role }, i) => {
+  const asked = cfg('ai.herKeeper');
+  if (!isLevel(asked)) throw new Error(`Unknown difficulty "${asked}"`);
+  const level: Level = asked;
+  let steered: readonly string[] = people;
+  /** Players from the computer beside a person: in their team, or for the others, in the team of the people they play against. */
+  const friendsOf = (team = [...teams][0]) => setup.players.filter((each) => each.team === team && each.role === 'player' && !people.includes(each.id)).length;
+
+  function make({ id, team, role }: MatchSetup['players'][number], luck: number): Bot {
     const isOurs = teams.has(team);
     const isHers = isOurs && role === 'keeper';
-    const numbers = isHers ? (state: Now) => behind(numbersOf(level), state, people)
-      : isOurs ? () => numbersOf(difficulty)
-        : (state: Now) => against(numbersOf(difficulty, style), state, people);
-    return { id, bot: createBot({ setup, player: id, numbers, seed: seed + i * 7919, isHers, together: together.get(team), hasSupers: !isOurs }) };
-  });
+    const friends = friendsOf(isOurs ? team : undefined);
+    const numbers = isHers ? (state: Now) => behind(withFriends(numbersOf(level), { friends, level: difficulty, who: 'their keeper' }), state, people)
+      : isOurs ? () => withFriends(numbersOf(difficulty), { friends, level: difficulty, who: 'friend' })
+        : (state: Now) => against(withFriends(numbersOf(difficulty, style), { friends, level: difficulty, who: 'the others' }), state, people);
+    return createBot({ setup, player: id, numbers, seed: luck, isHers, together: together.get(team), hasSupers: !isOurs, people: () => steered });
+  }
+
+  const others = setup.players.filter(({ id }) => !people.includes(id));
+  const bots = new Map(others.map((player, i) => [player.id, make(player, seed + i * 7919)]));
+
+  /** Somebody else has become a person, or is none any more. A new bot, because what the old one remembers seeing is long ago. */
+  function changeHands(state: MatchState): void {
+    const now = people.map((person) => steeredBy(state, person));
+    if (now.every((id, i) => id === steered[i])) return;
+    for (const id of now) bots.delete(id);
+    setup.players.forEach((player, i) => {
+      if (steered.includes(player.id) && !now.includes(player.id)) bots.set(player.id, make(player, seed + i * 7919 + state.tick * 31));
+    });
+    steered = now;
+  }
+
   return {
-    commands: (state: MatchState): Record<string, Command> => Object.fromEntries(bots.map(({ id, bot }) => [id, bot.command(state)])),
-    notes: (): Record<string, string> => Object.fromEntries(bots.map(({ id, bot }) => [id, bot.note()])),
+    commands(state: MatchState): Record<string, Command> {
+      changeHands(state);
+      return Object.fromEntries([...bots].map(([id, bot]) => [id, bot.command(state)]));
+    },
+    notes: (): Record<string, string> => Object.fromEntries([...bots].map(([id, bot]) => [id, bot.note()])),
   };
 }

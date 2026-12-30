@@ -16,6 +16,8 @@ export interface Playback {
    * from what was written down and not by playing it again, so it works for old games too.
    */
   stateAt(step: number): MatchState;
+  /** Whom the people were playing after this step, if not their own player. */
+  playsAt(step: number): MatchState['plays'];
 }
 
 /** The place in a list of the last one at or before this step. The first if they are all later. */
@@ -117,6 +119,17 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
     return now;
   }
 
+  const changes = events.flatMap((event) => (event.type === 'switch' ? [event] : []));
+  function playsAt(step: number): MatchState['plays'] {
+    const now: MatchState['plays'] = {};
+    for (const event of changes) {
+      if (event.step > step) break;
+      if (event.player === event.person) delete now[event.person];
+      else now[event.person] = event.player;
+    }
+    return now;
+  }
+
   function ballAt(id: number, step: number): BallState {
     const path = paths[id] ?? [];
     const i = lastBy(path, step);
@@ -187,7 +200,7 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
   }
 
   return {
-    first, last, stepsPerSecond, events,
+    first, last, stepsPerSecond, events, playsAt,
     stateAt(step) {
       const index = lastBy(moments, step);
       const moment = moments[index];
@@ -196,7 +209,7 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
       for (const player of players) player.ball = balls.find(({ holder }) => holder === player.id)?.id ?? null;
       const score = { ...before };
       for (const { step: when, team, points: worth } of points) if (when <= step) score[team] = (score[team] ?? 0) + worth;
-      return { tick: step, players, balls, score, clock: moment?.clock ?? null, ...helpAt(step), hype: {} };
+      return { tick: step, players, balls, score, clock: moment?.clock ?? null, ...helpAt(step), hype: {}, meeting: {}, plays: playsAt(step), next: {} };
     },
   };
 }

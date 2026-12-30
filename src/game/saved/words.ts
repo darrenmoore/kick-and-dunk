@@ -1,4 +1,5 @@
 import type { Arena } from '../../content/arena.ts';
+import { steeredBy } from '../../simulation/steering.ts';
 import { buttonsIn } from './commands.ts';
 import type { Entry, Shot, Story } from './story.ts';
 
@@ -63,17 +64,22 @@ const WHISTLES: Readonly<Record<string, string>> = { 'kick-off': 'Kick-off', 'ha
 
 export const scoreWords = (score: Readonly<Record<string, number>>) => Object.entries(score).map(([team, points]) => `${team} ${points}`).join(', ');
 
+/** "Ruby (played by Ann)", or only the name of somebody's own player. */
+const whoWas = ({ player, person }: { player: string; person?: string | null }, name: (id: string) => string) =>
+  (person === undefined ? name(player) : `${name(player)} (played by ${person === null ? 'the computer' : name(person)})`);
+
 /** One line for what happened. */
 export function entryWords(entry: Entry, name: (id: string) => string): string {
   switch (entry.kind) {
     case 'score': {
       const what = entry.into === 'goal' ? 'GOAL' : entry.long ? 'LONG HOOP' : 'HOOP';
-      const who = entry.player === null ? '' : ` by ${name(entry.player)}`;
+      const who = entry.player === null ? '' : ` by ${whoWas({ ...entry, player: entry.player }, name)}`;
       return `${what} for ${entry.team}${who}${entry.ownGoal ? ' (own goal)' : ''}, ${entry.points} ${entry.points === 1 ? 'point' : 'points'}. Now ${scoreWords(entry.score)}`;
     }
-    case 'save': return `Saved by ${name(entry.player)}${entry.shot ? `, from ${name(entry.shot.player)}` : ''}`;
-    case 'near-miss': return `Near miss at the ${entry.side} end${entry.shot ? ` by ${name(entry.shot.player)}` : ''}`;
-    case 'lost': return `${name(entry.player)} lost the ball at the ${entry.place}: ${LOST[entry.how](name(entry.to))}`;
+    case 'save': return `Saved by ${whoWas(entry, name)}${entry.shot ? `, from ${whoWas(entry.shot, name)}` : ''}`;
+    case 'near-miss': return `Near miss at the ${entry.side} end${entry.shot ? ` by ${whoWas(entry.shot, name)}` : ''}`;
+    case 'switch': return entry.person === entry.player ? `${name(entry.person)} plays their own player again` : `${name(entry.person)} changed to ${name(entry.player)}`;
+    case 'lost': return `${whoWas(entry, name)} lost the ball at the ${entry.place}: ${LOST[entry.how](name(entry.to))}`;
     case 'whistle': return WHISTLES[entry.why] ?? entry.why;
     case 'over': return entry.winner === null ? 'Over: a draw' : `Over: ${entry.winner} won`;
   }
@@ -103,7 +109,7 @@ export function closeUp({ playback, commandAt }: Story, people: readonly string[
   for (const id of people) {
     let before = '';
     for (let step = Math.round(from); step <= to; step++) {
-      const command = commandAt(id, step);
+      const command = commandAt(steeredBy({ plays: playback.playsAt(step - 1) }, id), step);
       const down = command ? [wayOf(command.move.x, command.move.z) ?? '', ...buttonsIn(command)].filter(Boolean).join(' + ') || 'nothing' : '';
       if (down && down !== before) lines.push({ step, text: `> ${name(id)} holds ${down}` });
       before = down;

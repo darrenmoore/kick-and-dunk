@@ -1,0 +1,40 @@
+/* Where she dresses her own player up. It lies over .title in title.css, so 1em is a hundredth of a 16:9 picture's width here too. The cards are in menus/pieces/. */
+.my-player-scene { font-size: min(1vw, 1.778vh); background: radial-gradient(ellipse 34em 30em at 20em 46%, rgb(255 190 240 / 55%), transparent 70%), linear-gradient(#2a1a78, #6a35bd 45%, #c04fc4 78%, #ff8f9a); }
+.my-player-scene .on-stand { position: absolute; top: calc(50% - 22em); left: 0; width: 40em; height: 41em; }
+
+.title.my-player { display: block; }
+.my-player > * { position: absolute; }
+.my-player h1 { left: 50%; margin: 0; font-size: 4.4em; top: calc(50% - 6.2em); translate: -50% 0; pointer-events: none; }
+#menu .title.my-player > .piece.back { position: absolute; top: calc(50% - 26em); left: 2em; }
+
+.my-player .tabs { top: calc(50% - 19.6em); left: 40em; display: flex; align-items: center; justify-content: center; gap: 1.25em; width: 58em; }
+#menu .my-player .tab { height: 2.5em; padding: 0 0.75em; border: 0.14em solid #6d5ce0; border-radius: 0.7em; background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%)); font-size: 1.62em; text-transform: none; white-space: nowrap; }
+#menu .my-player .tab[aria-current='true'] { border-color: #ffd21f; background: linear-gradient(#7b45e6, #4c1fae); color: #ffe14d; }
+.my-player .cap { min-width: 0; font-size: 1.2em; }
+.my-player .cap:empty { display: none; }
+
+.my-player .grid { --gap: 1.3em; top: calc(50% - 14em); left: 40em; display: grid; grid-template-columns: repeat(var(--columns), 1fr); grid-template-rows: repeat(var(--rows), minmax(0, 18em)); gap: var(--gap); width: 58em; height: 40em; box-sizing: border-box; padding: 1.2em; border: 0.28em solid #c99bff; border-radius: 1.8em; background: linear-gradient(rgb(72 34 160 / 92%), rgb(38 14 104 / 92%)); }
+#menu .title.my-player .piece.choice { gap: 0.4em; padding: 0.35em 0.35em 0.5em; border-radius: 1.1em; }
+.my-player .choice .picture { --picture: auto; flex: 1; width: 100%; height: auto; min-height: 0; max-height: none; aspect-ratio: auto; }
+#menu .my-player .choice .picture img { object-fit: cover; object-position: 50% 100%; }
+.my-player .choice .text b { font-size: 1.48em; line-height: 1.05; }
+#menu .my-player .choice .tick { top: -0.9em; right: -0.7em; width: 3.3em; }
+
+/* Under her feet. */
+.my-player .about-her { top: calc(50% + 17em); left: 2em; display: flex; justify-content: center; align-items: center; gap: 1.6em; width: 36em; }
+#menu .my-player .turn { flex: none; width: 3.4em; height: 3.4em; border: 0.2em solid #fff; border-radius: 50%; background: #ff3fb4; font-size: 1em; }
+#menu .my-player .turn svg { width: 1.9em; }
+#menu .my-player .number { box-sizing: border-box; height: 2.1em; margin: 0; border: 0.12em solid #6d5ce0; border-radius: 0.6em; background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%)); color: #fff; font: inherit; font-size: 1.95em; text-align: center; text-transform: none; }
+#menu .my-player .name-box { width: 8.4em; }
+#menu .my-player .number { gap: 0.25em; width: 4.6em; }
+#menu .my-player .number svg { display: block; width: 0.8em; fill: #ffe14d; }
+.my-player .number b { min-width: 1.4em; }
+#menu .my-player :is(.number, .turn, .tab, .luck, .undo, .to-team):is(:focus, [data-chosen]) { outline: 0.2em solid #fff; outline-offset: 0.1em; }
+
+.my-player .lucky { top: calc(50% + 23em); left: 2em; display: flex; justify-content: center; gap: 1.6em; width: 36em; }
+#menu .my-player :is(.luck, .undo) { height: 2.3em; padding: 0 0.8em; border: 0.12em solid #ffd9f4; border-radius: 0.7em; background: linear-gradient(#ff8fe0, #ff4fc0 45%, #e02aa8 55%, #b81a9a); font-size: 1.7em; white-space: nowrap; }
+#menu .my-player .undo { border-color: #6d5ce0; background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%)); }
+#menu .my-player .undo[hidden] { display: none; }
+#menu .my-player .to-team { position: absolute; top: calc(50% - 15.4em); left: 8.6em; height: 2.2em; padding: 0 0.8em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.62em; text-transform: none; white-space: nowrap; }
+#menu .my-player .take-away { position: absolute; top: calc(50% - 17.6em); right: 1.4em; height: 2.2em; padding: 0 0.8em; border: 0.12em solid #6d5ce0; border-radius: 0.6em; background: rgb(24 16 74 / 85%); font-size: 1.45em; text-transform: none; }
+#menu .my-player .take-away svg { width: 0.9em; }

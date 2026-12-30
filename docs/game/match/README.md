@@ -22,13 +22,14 @@ Each of these decides one thing, and nothing else decides it too:
 | The clock, kick-offs, golden goal, who has won | `src/simulation/referee.ts` |
 | The match on the screen, pausing, and when it is time for the ending | `src/game/play.ts` |
 | Where the camera is during a match | `src/game/camera_crew.ts`, see [../camera/](../camera/README.md) |
+| A great goal seen once more, while the match waits | `src/game/replay/`, see [../camera/](../camera/README.md#a-replay) |
 | Score, words and key hints on top of the picture | `src/game/hud/` |
 | 3, 2, 1: one answer for the picture and the beeps | `src/game/countdown.ts` |
 | What is heard | `src/game/match_sounds.ts` |
 | What goes off, and slow motion | `src/presentation/match/show.ts` |
 | Close calls, and how exciting it is | `src/game/excitement/`, see [../excitement/](../excitement/README.md) |
 | Won, lost or drew for her, and who was there | `src/game/ending/outcome.ts` |
-| The card, Rematch, Arcade and Main menu | `src/game/ending/ending.ts` |
+| The end screen, Back to Arcade and Rematch | `src/game/ending/ending.ts` |
 | The party, the dance, the words and what to remember, and how they are chosen | `src/game/ending/`, see [endings.md](endings.md) |
 | Times, cameras, streets and sizes of the parties | `content/config/ending.json` |
 | Starting a match, and what it is made from | `src/game/start_match.ts` |
@@ -44,7 +45,7 @@ Each of these decides one thing, and nothing else decides it too:
    Any button skips it, and a rematch has none.
 3. When the match is over, `play.ts` waits until "Full time!" has been read and calls `onOver` once.
 4. The ending is chosen from what happened and from what she saw lately. It builds its players, and only then is it uncovered. The card lands, then the buttons begin to listen.
-5. Rematch throws the whole match away and starts another from the same `Plan` with new luck. Arcade goes back to its screen, to change something. Nothing is reset by hand, so
+5. Rematch throws the whole match away and starts another from the same `Plan` with new luck. Back to Arcade goes to its screen, with everything as it was. Nothing is reset by hand, so
    nothing can be forgotten.
 
 ## At a score
@@ -55,6 +56,7 @@ Each of these decides one thing, and nothing else decides it too:
    up the match. Slow motion only means that steps are taken less often. Whoever scored does another dance each time
    (`goal_dance.ts`), and now and then there is a picture in the sky.
    The camera goes to whoever scored for her team and is back before the kick-off: [../camera/](../camera/README.md#big-moments).
+   Now and then a great one is seen again, just before the next step: [a replay](../camera/README.md#a-replay).
 3. After `scoredSeconds` everybody is back in place with the ball for the other team (`ball-in`), and nobody can move. If it was golden
    goal, the target score or the end of the time, the match or the half is over here instead.
 4. After `kickOffSeconds` comes the whistle. Only the longer wait before a half has a count.
@@ -94,10 +96,11 @@ rematch and back.
 ## What must stay true
 
 - **Only the first choice on the title counts.** The page stays for nearly a second after Arcade or Campaign, and she presses twice. A second
-  match would start on top of the first. A second press of Enter or the button during the sweep means that she is in a hurry
-  (`pressed_again.ts`): Arcade then goes straight on to the match she had last.
+  match would start on top of the first. On the tour a second press during the sweep means that she is in a hurry
+  (`pressed_again.ts`). In Arcade it does nothing, or a press too many would start a match that nobody has set up.
 - **Losing is never cruel.** The words are about what went well, and each kind ends with her smiling.
-- **Rematch is the biggest button and already chosen**, but not at once: she is still hammering a button from the match. So the
-  buttons are off until `listenAfterSeconds`, and a key that is held down does not count.
+- **An ending has two buttons**: Back to Arcade, the big yellow one that is chosen already, and Rematch under it. After a match of the tour they
+  are Next and Again, or Again! and Map. They do nothing at once, because she is still hammering a button from the match: they
+  are off until `listenAfterSeconds`, and a key that is held down does not count.
 - **Every match can end.** Without a clock it needs a target score.
 - **Code never asks which match type it is.** It reads what the type says, or the next type needs code as well.

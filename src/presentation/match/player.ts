@@ -1,18 +1,19 @@
 import {
-  type Camera, CustomBlending, GreaterDepth, Group, MathUtils, Mesh, MeshBasicMaterial, MeshToonMaterial, type Object3D, Vector3,
+  type Camera, CustomBlending, GreaterDepth, Group, MathUtils, Mesh, MeshBasicMaterial, type Object3D, Vector3,
 } from 'three';
 import type { Character } from '../../content/character.ts';
 import { cfg } from '../../content/config.ts';
 import { team } from '../../content/lookup.ts';
 import type { Timing } from '../../simulation/shot.ts';
-import type { Clock, PlayerState, Vec3 } from '../../simulation/types.ts';
+import type { Clock, Meeting, PlayerState, Vec3 } from '../../simulation/types.ts';
 import { createAnimator } from '../animation/animator.ts';
 import { type Clip, type ClipId, clips, HOLDING, JUMP } from '../animation/clips.ts';
 import { createGoalDance } from '../animation/goal_dance.ts';
 import { mirrored } from '../animation/keyframes.ts';
 import { disposeAll } from '../arena/dispose.ts';
+import type { Quality } from '../arena/piece.ts';
 import { type FaceId, USUAL_FACE } from '../characters/faces.ts';
-import { createCharacterModel } from '../characters/model.ts';
+import { type CharacterModel, createCharacterModel } from '../characters/model.ts';
 import { vivid } from '../effects/shared/sparks.ts';
 import { isCalm } from '../library/lettering.ts';
 import type { Grip } from './ball.ts';
@@ -53,6 +54,8 @@ export interface Around {
   inHands: boolean;
   /** Where the ball is that their move is about. */
   ball?: Vec3 | undefined;
+  /** Where they are being helped to meet a pass. */
+  meeting?: Meeting | undefined;
   /** One of the others is doing a super close by. */
   shocked: boolean;
   /** Their team has a full bar. */
@@ -79,44 +82,59 @@ const FACES: Partial<Record<PlayerState['action'], FaceId>> = {
  * own colours got mixed up with whoever stood there. It is drawn before the body, or her own arm would count as something in
  * front, and so not with the see-through things, which come last.
  */
-function showThroughOthers(root: Object3D, color: string): MeshBasicMaterial {
+function showThroughOthers({ root, cover }: CharacterModel, color: string): MeshBasicMaterial {
   const material = new MeshBasicMaterial({
     color, opacity: cfg('game.cues.playerThroughOthers'), blending: CustomBlending, depthFunc: GreaterDepth, depthWrite: false,
   });
-  const body: Mesh[] = [];
-  root.traverse((part) => void (part instanceof Mesh && body.push(part)));
-  for (const part of body) {
-    part.renderOrder = OVER_OTHERS + 1;
-    if (!(part.material instanceof MeshToonMaterial)) continue;
-    const copy = new Mesh(part.geometry, material);
-    copy.renderOrder = OVER_OTHERS;
-    part.add(copy);
-  }
+  // Not the shape of whoever else has played this one: after the body it would show through her own arm.
+  root.traverse((part) => void (part instanceof Mesh && part.renderOrder !== OVER_OTHERS && (part.renderOrder = OVER_OTHERS + 1)));
+  for (const copy of cover(material)) copy.renderOrder = OVER_OTHERS;
   return material;
 }
 
 /** The colour of a person's ring, name and way to the goal. `place` is 0 for her and 1 for whoever plays with or against her. */
 export const colorOfPerson = (place: number): string => cfg(place ? 'game.cues.secondRing.color' : 'game.cues.ring.color');
 
-/** On the ground under somebody: a ring for a person, a square for her friends and one on its corner for the others. */
-function footMark(side: Side, teamId: string, place: number) {
-  if (side === 'me') return groundMark(place ? brokenRing() : glowingRing(), colorOfPerson(place));
+/** On the ground under somebody whom the computer plays: a square for her friends, and one on its corner for the others. A person has a ring. */
+function footMark(side: Exclude<Side, 'me'>, teamId: string) {
   const mark = groundMark(roundedSquare(), vivid(team(teamId).player.shirt));
   if (side === 'rival') mark.rotation.y = Math.PI / 4;
   return mark;
 }
 
-/** One player: the body, how it moves, and what marks it out. `place` is which of the people, if one of them plays it. */
-export function createPlayerView(character: Character, side: Side, place = 0) {
+/** All that shows which player a person plays: ring, name, energy, and where something will come down for her. It goes along when she changes player. */
+export function createPersonMarks(name: string, place = 0) {
+  const color = colorOfPerson(place);
+  const mark = groundMark(place ? brokenRing() : glowingRing(), color);
+  const overhead = createOverhead(name, color, place > 0);
+  const energy = energyRing();
+  /** Where a move takes her or a pass will come down for her. */
+  const target = groundMark(glowingRing(), color);
+  /** Her super is ready. */
+  const ready = groundMark(superRing(), cfg('effects.superGold'));
+  target.visible = ready.visible = false;
+  return { color, mark, overhead, energy, target, ready, readyShare: 0, object: new Group().add(mark, target, ready, energy.object, overhead.object) };
+}
+export type PersonMarks = ReturnType<typeof createPersonMarks>;
+
+/**
+ * One player: the body, how it moves, and what marks it out. `place` is which of the people, if one of them plays it. `without` is whose side it is
+ * on once that person plays somebody else.
+ */
+export function createPlayerView(character: Character, side: Side, place = 0, without: Exclude<Side, 'me'> = 'friend', quality: Quality = 'high') {
   const { height } = character.body;
-  const model = createCharacterModel(character);
-  const throughOthers = side === 'me' ? showThroughOthers(model.root, colorOfPerson(place)) : undefined;
+  const model = createCharacterModel(character, quality);
+  /** For each colour of a person who has played this one: only one of them shows. */
+  const throughOthers = new Map<string, MeshBasicMaterial>();
   // The dive goes to the left, so to the right it is played in a mirror.
   let mirror = false;
   /** The move that is seen, which may go on a little after it is over in the match. */
   let doing: { id: string; clip: ClipId; through: number; meets?: Vector3 } | undefined;
   /** Both arms are round a ball that the clip knows nothing about. */
   let hugs = false;
+  /** How each move was last done, for when it is shown again: a slam dunk may not turn into another one. */
+  const done = new Map<string, { clip: ClipId; mirror: boolean }>();
+  let isAgain = false;
   const animator = createAnimator((pose) => {
     const held = hugs ? { ...pose, joints: { ...pose.joints, ...HOLDING } } : pose;
     model.setPose(mirror ? mirrored(held) : held);
@@ -129,25 +147,26 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
   /** Dancing for a score, until the kick-off or until they run. */
   let dancing = false;
 
-  const mark = footMark(side, character.team, place);
-  const overhead = side === 'me' ? createOverhead(character.name, colorOfPerson(place), place > 0) : undefined;
-  const energy = side === 'me' ? energyRing() : undefined;
-  object.add(mark);
+  const square = footMark(side === 'me' ? without : side, character.team);
+  object.add(square);
+  let person: PersonMarks | undefined;
   const color = team(character.team).player.shirt;
-  const ghosts = createGhosts(model.root);
+  const ghosts = createGhosts(model);
   const limb = createCrescent();
   object.add(ghosts.object, limb.object);
-  /** Hers alone: where a move takes her, and that the super is ready. */
-  const target = side === 'me' ? groundMark(glowingRing(), colorOfPerson(place)) : undefined;
-  const ready = side === 'me' ? groundMark(superRing(), cfg('effects.superGold')) : undefined;
-  let readyShare = 0;
-  for (const each of [target, ready]) {
-    if (!each) continue;
-    each.visible = false;
-    object.add(each);
+
+  function putOn(marks: PersonMarks): void {
+    person = marks;
+    object.add(marks.object);
+    if (!throughOthers.has(marks.color)) throughOthers.set(marks.color, showThroughOthers(model, marks.color));
   }
-  if (energy) object.add(energy.object);
-  if (overhead) object.add(overhead.object);
+  function takeOff(): PersonMarks | undefined {
+    const marks = person;
+    person = undefined;
+    marks?.object.removeFromParent();
+    return marks;
+  }
+  if (side === 'me') putOn(createPersonMarks(character.name, place));
 
   let last: Pick<PlayerState, 'action' | 'actionTime'> = { action: 'run', actionTime: 0 };
   let face: FaceId = USUAL_FACE;
@@ -197,15 +216,17 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
   function goOnWithMove(now: PlayerState, id: string, through: number, inHands: boolean, seconds: number) {
     const speed = Math.hypot(now.velocity.x, now.velocity.z);
     if (!doing || doing.id !== id || through < doing.through - 0.01) {
+      const same = isAgain ? done.get(id) : undefined;
       const list = clipsOf(id);
       const turn = turns.get(id) ?? 0;
-      turns.set(id, turn + 1);
-      const clip = list[turn % list.length] ?? 'kick';
+      if (!same) turns.set(id, turn + 1);
+      const clip = same?.clip ?? list[turn % list.length] ?? 'kick';
       doing = { id, clip, through };
       const { x, z } = now.move?.to ?? now.position;
       const toLeft = (x - now.position.x) * Math.cos(now.facing) - (z - now.position.z) * Math.sin(now.facing);
       // The arm or leg that does it is the one we see best. Going round somebody has a side of its own.
-      setMirror((clips[clip] as Clip).touches ? Math.sin(now.facing) < 0 : toLeft < 0);
+      setMirror(same?.mirror ?? ((clips[clip] as Clip).touches ? Math.sin(now.facing) < 0 : toLeft < 0));
+      done.set(id, { clip, mirror });
       if (!clips[clip].loop) animator.play(clip);
     }
     doing.through = through;
@@ -262,7 +283,7 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
       if (moving) return run(inHands ? 'carry' : 'run', speed, seconds);
       // The end of a kick or a landing looks better finished off.
       if (inHands || clips[animator.current].loop || animator.finished) animator.play(restingClip(now, inHands, clock));
-    } else if (dancing) animator.play(dance(started && action === 'celebrate'));
+    } else if (dancing) animator.play(dance(started && action === 'celebrate' && !isAgain));
     animator.update(seconds);
   }
 
@@ -330,7 +351,7 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
       const y = MathUtils.lerp(place.y, camera.position.y, share);
       return share > 0 && Math.hypot(place.x + x * share - feet.x, place.z + z * share - feet.z) < WIDE * height && y > feet.y && y < feet.y + height;
     },
-    draw(before: PlayerState, now: PlayerState, clock: Clock | null, share: number, seconds: number, { inHands, ball, shocked, superReady }: Around) {
+    draw(before: PlayerState, now: PlayerState, clock: Clock | null, share: number, seconds: number, { inHands, ball, meeting, shocked, superReady }: Around) {
       const { root } = model;
       const through = throughOf(before, now, share);
       glide.move(before.position, now.position, share, seconds);
@@ -346,8 +367,10 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
 
       hugs = inHands && doing !== undefined && !(clips[doing.clip] as Clip).touches && !clips[doing.clip].loop;
       animate(now, through, inHands, clock, seconds);
+      // A keeper in the air or on the ground with the ball has a head or a back over it, whichever way they face.
+      if (animator.current === 'dive') grip.turnedAway = 1;
       // From close by, every piece of confetti in front of her would show as a spot in that colour. Nobody has to find her now.
-      if (throughOthers) throughOthers.visible = !dancing;
+      for (const [ink, material] of throughOthers) material.visible = ink === person?.color && !dancing;
       const lost = clock?.phase === 'over' && clock.winner !== null && clock.winner !== now.team;
       setFace(dancing ? 'laughing' : shocked && !now.move ? 'shocked' : FACES[now.action] ?? (now.charge > 0 ? 'determined' : lost ? 'fedUp' : clock?.phase === 'over' ? 'happy' : USUAL_FACE));
       grip.amount = MathUtils.clamp(grip.amount + (inHands ? seconds / GRIP_SECONDS : -seconds / (doing ? SMASH_SECONDS : GRIP_SECONDS)), 0, 1);
@@ -364,29 +387,33 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
       const calm = isCalm();
       const gold = move && isSuper(move.id) ? cfg('effects.superGold') : color;
       ghosts.draw(seen?.ghosts === true && !calm, gold, seconds);
-      if (target) {
-        const to = seen?.ring ? move?.to : undefined;
-        target.visible = to !== undefined && to !== null;
+      if (person) {
+        const { target } = person;
+        const to = (seen?.ring ? move?.to : undefined) ?? meeting;
+        target.visible = to !== undefined;
         if (to) {
           target.position.setX(to.x).setZ(to.z);
-          // Closes in as she gets there.
-          target.scale.setScalar(0.5 + 0.16 * Math.min(4, Math.hypot(to.x - glide.at.x, to.z - glide.at.z)));
+          // Closes in as she gets there, or as the ball does.
+          target.scale.setScalar(to === meeting ? 0.45 + 0.75 * Math.min(1.5, meeting.seconds) : 0.5 + 0.16 * Math.min(4, Math.hypot(to.x - glide.at.x, to.z - glide.at.z)));
         }
       }
-      if (ready) {
-        readyShare = MathUtils.clamp(readyShare + (superReady ? seconds : -seconds) / 0.3, 0, 1);
-        ready.visible = readyShare > 0;
+      if (person) {
+        const { ready, mark, energy } = person;
+        person.readyShare = MathUtils.clamp(person.readyShare + (superReady ? seconds : -seconds) / 0.3, 0, 1);
+        ready.visible = person.readyShare > 0;
         ready.position.setX(glide.at.x).setZ(glide.at.z);
-        ready.material.opacity = readyShare;
+        ready.material.opacity = person.readyShare;
         // Lands with a bounce.
-        ready.scale.setScalar(cfg('game.cues.ring.radius') * (1.55 + Math.sin(readyShare * Math.PI) * 0.7));
+        ready.scale.setScalar(cfg('game.cues.ring.radius') * (1.55 + Math.sin(person.readyShare * Math.PI) * 0.7));
         if (!calm) ready.rotation.y += seconds * 1.1;
+        mark.position.setX(glide.at.x).setZ(glide.at.z);
+        mark.scale.setScalar(cfg('game.cues.ring.radius'));
+        energy.object.position.copy(mark.position).setY(0);
+        energy.show(now.energy, now.sprinting, seconds);
       }
-
-      mark.position.setX(glide.at.x).setZ(glide.at.z);
-      energy?.object.position.copy(mark.position).setY(0);
-      energy?.show(now.energy, now.sprinting, seconds);
-      mark.scale.setScalar(cfg(side === 'me' ? 'game.cues.ring.radius' : 'game.cues.square'));
+      square.visible = !person;
+      square.position.setX(glide.at.x).setZ(glide.at.z);
+      square.scale.setScalar(cfg('game.cues.square'));
     },
     /** After the balls, because what floats over her head makes way for them. */
     drawOverhead(charge: number, wider: number, balls: readonly Vector3[], watching: Watching, seconds: number) {
@@ -395,13 +422,30 @@ export function createPlayerView(character: Character, side: Side, place = 0) {
       if (swings || limb.object.visible) {
         limb.draw(swings ? touching(touches === 'hand' ? 'hand' : 'foot', spot) : undefined, color, watching.camera, seconds);
       }
-      overhead?.draw(head.copy(model.root.position).setY(model.root.position.y + height), charge, wider, balls, watching, seconds);
+      person?.overhead.draw(head.copy(model.root.position).setY(model.root.position.y + height), charge, wider, balls, watching, seconds);
     },
+    /** What they were in the middle of is over, because the next picture is of another moment. `again` is for one that has been seen already. */
+    cut(again: boolean) {
+      isAgain = again;
+      doing = undefined;
+      dancing = hugs = false;
+      toUs = grip.amount = 0;
+      if (person) person.overhead.object.visible = !again;
+    },
+    /** The top of their head, wherever they are drawn. */
+    head: () => head.copy(model.root.position).setY(model.root.position.y + height),
     /** She let go of a shot at the best moment, or too late. */
-    sayHow: (how: Timing) => overhead?.sayHow(how),
+    sayHow: (how: Timing) => person?.overhead.sayHow(how),
+    /** A person goes on as this player, or as another one. */
+    putOn,
+    takeOff,
+    /** What shows that a person plays this one, if somebody does. */
+    marks: () => person,
+    /** Where the feet are drawn. */
+    feet: (): Readonly<Vector3> => glide.at,
     dispose() {
       model.dispose();
-      throughOthers?.dispose();
+      for (const material of throughOthers.values()) material.dispose();
       ghosts.dispose();
       disposeAll(object);
     },

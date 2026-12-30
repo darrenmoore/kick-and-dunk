@@ -6,9 +6,13 @@ in it are step-by-step guides and gotchas.
 
 | You are about to… | Read |
 |---|---|
+| Make or change any menu, button, card or text on the screen | [style/](style/README.md) |
 | Change how the match plays: running, the ball, buttons, aim, scoring, boost pads, tuning, key hints | [engine/](engine/README.md) |
 | Change how players look or move, or add a player, hair, extras or animations | [character/](character/README.md) |
 | Change a move, a combo or the Hype bar, or add a move | [moves/](moves/README.md) |
+| Change who plays: the profiles, somebody new, or what is kept for each person | [profiles/](profiles/README.md) |
+| Change somebody's own player, or the page where they dress up | [my-player/](my-player/README.md) |
+| Change the lessons, the coach or the Practice page | [training/](training/README.md) |
 | Change what happens when she runs close past somebody, or how the crowd, music and lights follow the match | [excitement/](excitement/README.md) |
 | Change how the camera follows a match, or add a view or a close-up | [camera/](camera/README.md) |
 | Change the pitch, goals, hoops or where the camera stands, or add scenery, elements, floors or arenas | [arena/](arena/README.md) |
@@ -29,9 +33,7 @@ what we know.
 
 | Folder | Covers | Written in |
 |---|---|---|
-| `match/`, the rest of it | Setting up a match, and surprises such as Multiball | 050 |
-| `camera/`, the rest of it | Replays and photos | 070 |
-| `campaign/`, the rest of it | Learning moves, and the rules of the gold stamps | 030, 065 |
+| `camera/`, the rest of it | Photos | 070 |
 
 ## Where things are written down
 

@@ -39,8 +39,8 @@ export function changeHelp({ assist, players }: MatchSetup, state: MatchState): 
   return events;
 }
 
-/** How much help somebody really gets now: the owner can turn all of it down. */
-export const helpOf = ({ help }: Pick<MatchState, 'help'>, id: string): number => (help[id] ?? 0) * cfg('difficulty.assist.strength');
+/** How much help a person really gets now, whomever they are playing: the owner can turn all of it down. */
+export const helpOf = ({ help }: Pick<MatchState, 'help'>, person: string | undefined): number => (person === undefined ? 0 : help[person] ?? 0) * cfg('difficulty.assist.strength');
 
 /** What that help is. Never speed, and never a ball that bends in the air. */
 export function gives(help: number) {

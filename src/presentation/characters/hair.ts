@@ -25,6 +25,8 @@ interface LooseBrush {
   /** A tapering lock of hair, dark at the root and light at the tip. */
   lock(points: readonly Point[], radii: readonly number[], options?: { flat?: number; round?: boolean; detail?: number }): void;
   ball(at: Point, radius: number): void;
+  /** One of the fat links of a plait. */
+  link(at: Point, size: Point, turn: Point): void;
   /** A chunky hair tie. `turn` tips it to face along the hair it holds. */
   band(at: Point, size: number, turn: Point): void;
   /** Locks swept from a parting down past the ears, leaving the face clear. */
@@ -67,21 +69,54 @@ function tuckedBall(at: Point, radius: number, press: HairLimit): [at: Point, ra
   return [center.toArray(), size];
 }
 
+interface Tones { color: Color; dark: Color; light: Color }
+const tonesOf = (color: Color): Tones => ({ color, dark: shade(color, -0.25, -0.01), light: shade(color, 0.28, 0.03) });
+
+/** How fast hair of many colours goes through them along x, y and z, so that each style shows most of them from every side. */
+const MIX_SPEED: Point = [0.36, -0.3, 0.16];
+
+/** The colours of hair at a point. Hair of many colours goes there and back through them, so that nowhere the last one meets the first. */
+function tonesAt({ hair, hairMix }: Look): (at: Point) => Tones {
+  const one = tonesOf(hair);
+  const all = hairMix.map(tonesOf);
+  if (all.length < 2) return () => one;
+  const last = all.length - 1;
+  return ([x, y, z]) => {
+    const [alongX, alongY, alongZ] = MIX_SPEED;
+    const far = Math.abs(0.5 + x * alongX + y * alongY + z * alongZ) % 2;
+    const at = (far > 1 ? 2 - far : far) * last;
+    const i = Math.min(last - 1, Math.floor(at));
+    const [from, to] = [all[i] ?? one, all[i + 1] ?? one];
+    const between = (tone: keyof Tones) => from[tone].clone().lerp(to[tone], smoothstep(0.2, 0.8, at - i));
+    return { color: between('color'), dark: between('dark'), light: between('light') };
+  };
+}
+
 function brushOn(sculpt: Sculpt, look: Look): LooseBrush {
-  const color = look.hair;
-  const dark = shade(color, -0.25, -0.01);
-  const light = shade(color, 0.28, 0.03);
+  const { color, dark, light } = tonesOf(look.hair);
+  const tones = tonesAt(look);
   const tie = contrast(color, look.accent, look.trim);
-  const rooted: Paint = (_, v) =>
-    v < 0.5 ? dark.clone().lerp(color, smoothstep(0, 0.35, v)) : color.clone().lerp(light, smoothstep(0.55, 1, v));
+  /** Dark at the root and light at the tip. */
+  const rooted = (points: readonly Point[]): Paint => (_, v) => {
+    const at = Math.min(1, Math.max(0, v)) * (points.length - 1);
+    const i = Math.min(points.length - 2, Math.floor(at));
+    const [from = [0, 0, 0], to = from] = [points[i], points[i + 1]];
+    const here = tones([lerp(from[0], to[0], at - i), lerp(from[1], to[1], at - i), lerp(from[2], to[2], at - i)]);
+    return v < 0.5 ? here.dark.clone().lerp(here.color, smoothstep(0, 0.35, v)) : here.color.clone().lerp(here.light, smoothstep(0.55, 1, v));
+  };
+  const rounded = (center: Point, [bright, plain, deep]: Point): Paint => {
+    const here = tones(center);
+    return (_, v) => here.light.clone().lerp(here.color, smoothstep(bright, plain, v)).lerp(here.dark, smoothstep(deep, 1, v));
+  };
 
   const brush: LooseBrush = {
     sculpt, color, dark, light, tie,
     scalp({ lift = 0.13, hairline = HAIRLINE, color: only, strands = 0.012 } = {}) {
       const shine: Paint = (u, v) => {
         const at = v + 0.07 * Math.sin(u * Math.PI * 14);
-        return color.clone().lerp(light, 0.55 * smoothstep(0.28, 0.4, at) * smoothstep(0.6, 0.45, at))
-          .lerp(dark, smoothstep(0.7, 1, at) * 0.7);
+        const here = tones(headPoint(u * 360, lerp(90, -20, v)));
+        return here.color.clone().lerp(here.light, 0.55 * smoothstep(0.28, 0.4, at) * smoothstep(0.6, 0.45, at))
+          .lerp(here.dark, smoothstep(0.7, 1, at) * 0.7);
       };
       sculpt.add(only ?? shine, (u, v, out) => {
         const turn = u * 360;
@@ -91,11 +126,14 @@ function brushOn(sculpt: Sculpt, look: Look): LooseBrush {
       }, { around: 28, along: 8 });
     },
     lock(points, radii, { flat = 0.5, round = false, detail = 7 } = {}) {
-      sculpt.rod(rooted, points, radii, { flat, round, around: 7, along: detail });
+      sculpt.rod(rooted(points), points, radii, { flat, round, around: 7, along: detail });
     },
     ball(at, radius) {
-      sculpt.ball((_, v) => light.clone().lerp(color, smoothstep(0.1, 0.4, v)).lerp(dark, smoothstep(0.6, 1, v)),
+      sculpt.ball(rounded(at, [0.1, 0.4, 0.6]),
         at, [radius, radius, radius], { around: 9, along: 6 });
+    },
+    link(at, size, turn) {
+      sculpt.ball(rounded(at, [0, 0.35, 0.55]), at, size, { turn, around: 10, along: 6 });
     },
     band(at, size, turn) {
       sculpt.ball(tie, at, [size, size * 0.55, size], { square: 0.8, turn, around: 12, along: 6 });
@@ -283,11 +321,39 @@ export const hairStyles: Record<string, HairStyle> = {
       way.forEach(([x, y, z], i) => {
         const size = 0.37 - i * 0.032;
         const lean = i % 2 ? 0.55 : -0.2;
-        brush.loose.sculpt.ball((_, v) => brush.light.clone().lerp(brush.color, smoothstep(0, 0.35, v)).lerp(brush.dark, smoothstep(0.55, 1, v)),
-          [x, y, z], [size * 1.06, size * 0.78, size * 0.86], { turn: [0.2, 0, lean], around: 10, along: 6 });
+        brush.loose.link([x, y, z], [size * 1.06, size * 0.78, size * 0.86], [0.2, 0, lean]);
       });
       brush.loose.band([-1.6, -1.52, -0.68], 0.2, [0.4, 0, -0.35]);
       brush.loose.lock([[-1.58, -1.46, -0.72], [-1.68, -1.78, -0.52], [-1.88, -2.02, -0.4]], [0.12, 0.23, 0.01], { flat: 0.8 });
+    },
+  },
+  'space-buns': {
+    label: 'Space buns',
+    build(brush) {
+      brush.scalp();
+      brush.fringe(0);
+      for (const sign of [1, -1]) {
+        // Twisted round and round, high up and wide apart, and far enough back to stay clear of headphones. A lock is left out on each side.
+        brush.sculpt.ball(brush.tie, [sign * 0.62, 0.8, -0.46], [0.39, 0.14, 0.39], { turn: [-0.4, 0, sign * -0.66] });
+        for (const [x, y, z, size] of [[0.72, 0.97, -0.63, 0.4], [0.85, 1.19, -0.75, 0.33], [0.95, 1.37, -0.84, 0.22]] as const) brush.curl([sign * x, y, z], size);
+        brush.lock(mirrored([[0.86, 0.34, 0.42], [1.14, -0.1, 0.5], [1.1, -0.62, 0.52], [1.28, -1.02, 0.5]], sign), [0.12, 0.17, 0.13, 0.01], { flat: 0.7, detail: 8 });
+      }
+    },
+  },
+  'long-plait': {
+    label: 'Long plait',
+    build(brush) {
+      brush.scalp();
+      brush.fringe(-8);
+      // From high up, and all the way down her back.
+      brush.loose.band([0, 1.1, -0.66], 0.32, [-0.75, 0, 0]);
+      const way = [[0, 1.2, -1.02], [0.04, 0.92, -1.4], [0.1, 0.5, -1.62], [0.16, 0.06, -1.7], [0.2, -0.38, -1.7], [0.22, -0.82, -1.68], [0.24, -1.24, -1.68], [0.26, -1.62, -1.72]] as const;
+      way.forEach(([x, y, z], i) => {
+        const size = 0.4 - i * 0.02;
+        brush.loose.link([x + (i % 2 ? 0.07 : -0.07), y, z], [size * 1.06, size * 0.8, size * 0.88], [i < 2 ? 1 : 0.1, 0, i % 2 ? 0.4 : -0.4]);
+      });
+      brush.loose.band([0.27, -1.92, -1.74], 0.2, [0.1, 0, 0]);
+      brush.loose.lock([[0.27, -1.88, -1.74], [0.3, -2.2, -1.8], [0.42, -2.46, -1.92]], [0.12, 0.25, 0.01], { flat: 0.8 });
     },
   },
   swoop: {

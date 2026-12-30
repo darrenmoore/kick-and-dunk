@@ -15,7 +15,7 @@ export interface Grip {
   at: Vector3;
   /** How far the ball has got into them, from 0 to 1. */
   amount: number;
-  /** From 0 to 1, how much their back is turned to the camera, which hides the ball. */
+  /** From 0 to 1, how much their own body hides the ball: with their back to the camera, or in a dive. */
   turnedAway: number;
   /** Somebody else is in front of it. */
   covered: boolean;

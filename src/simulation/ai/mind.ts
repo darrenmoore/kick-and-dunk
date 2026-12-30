@@ -23,6 +23,11 @@ export interface Intent {
 }
 
 /** Everything a behaviour may use besides what it sees. `skill` is another one at every step, so do not keep hold of it. */
-export interface Mind { random: Random; skill: Skill }
+export interface Mind {
+  random: Random;
+  skill: Skill;
+  /** Whoever is played by a person now. */
+  people(): readonly string[];
+}
 
 export const between = (random: Random, { near, far }: { near: number; far: number }) => near + (far - near) * random();

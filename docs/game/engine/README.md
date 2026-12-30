@@ -74,12 +74,14 @@ In `src/simulation/`:
 | What keepers reach, dives, arms and legs out, between the legs, knocking a shot away | `keeper.ts` |
 | Moves: a flick, a header, a dunk, combos and Hype | `moves/`, see [Moves](#moves) |
 | Where a loose ball will be, and where to meet it | `foresee.ts` |
+| Help for people to get to a pass | `receive.ts`, see [Help to the ball](#help-to-the-ball) |
+| Changing to a teammate | `switching.ts` and `steering.ts`, see [Changing player](#changing-player) |
 | Kick-offs, halves, golden goal, the end | `referee.ts`. What time waits for: `shotOnItsWay()` in `match.ts` |
 | What a match type means for a match | `match_type.ts` |
 | Quiet help for somebody who is losing | `assist.ts`, see [../ai/teams.md](../ai/teams.md#quiet-help) |
 | The computer's players | `ai/`, see [../ai/](../ai/README.md) |
 
-In `src/`: `core/input.ts` (keys to commands), `game/play.ts`, `game/hud/`, `game/tuning/`,
+In `src/`: `core/input.ts` (keys to commands), `game/input/` (who has what in their hands), `game/play.ts`, `game/hud/`, `game/tuning/`,
 `game/match_sounds.ts` and `presentation/match/`. The numbers are in `content/config/game.json`: `player`, `ball`,
 `aim` and `elements` for play, `cues` for looks, `tuning` for the sliders.
 
@@ -108,6 +110,61 @@ in `content/config/tricks.json` when all moves share them.
 - `arrange()` in `moves/scenes.ts` puts her, the ball and somebody else where a moment fits, and says what to press. For tests, the
   tool and learning. It needs a match that has not taken a step yet.
 
+## Help to the ball
+
+`receive.ts` steers a person to a ball that is meant for them. It is on or off in Settings (`ballHelp`), and `MatchSetup.helped` says who gets it: people only, never
+the computer. The numbers are `game.receive`.
+
+- **A ball knows who it is for** (`meantFor` on `Ball`) from a pass, or a keeper's throw to a teammate, until somebody touches it. A keeper's long kick is for
+  nobody.
+- **The place is where they can first meet it**, from `foresee.ts`, looked at again ten times a second. It is in `state.meeting`, and the drawing shows it as the
+  person's own ring, which closes as the ball comes.
+- **With the stick still, or roughly that way, they run there.** Steering more than `letGoDegrees` away from both the place and the ball lets go at once, and
+  steering back takes hold again. Whoever goes on running as they were when the ball was sent has not said no yet: that counts only after `sameSeconds`.
+- **It only steers.** Nobody runs faster, and anybody may get there first. They do reach a little further for it (`reach`), and a pass goes a little ahead of
+  somebody who runs (`lead`).
+- **A loose ball that is for nobody** pulls a little (`loose`), only close by, and only somebody who is on the way there already.
+- **Pass does not lunge while a ball is on its way to them**, or a press too soon would send them past it.
+
+`node scripts/passes.mjs 28` says how many passes got to each person in a game that was played.
+
+## Changing player
+
+A person can take over a teammate from the computer. It is off until somebody chooses it in Settings ("Change player", for each profile: `button`, or `itself`, where
+passing to a teammate also makes them that teammate). `MatchSetup.switching` says who may and how, and is left out when nobody does. The numbers are `game.switching`.
+In a check, `change=button` in the address gives it to everybody who plays.
+
+- **A person and a player are two things.** A person goes by the id of their own player for the whole match: in `recipe.people`, in saved presses, in settings.
+  `state.plays` has whom they play instead, and is empty for whoever is their own player. Never read it yourself; `steering.ts` has:
+
+  | | |
+  |---|---|
+  | `steeredBy(state, person)` | whom they are playing now |
+  | `personOf(state, player)` | who is playing this one, if anybody |
+  | `handedOver(state, presses)` | presses by person, turned into commands by player, for `match.step()` |
+  | `creditedTo(state, player)` | under whose name something counts that a player did |
+
+- **They change at the end of a step.** So everything in the events of a step was done by whoever they were before it. Whoever listens (`ending/story.ts`,
+  `play.ts`) takes over the new `plays` last.
+- **`state.next` is the teammate they would get**, worked out in every step, and never the same one for two people. Never a keeper. There is none while they have
+  the ball, because the pass goes to that teammate instead.
+- **At a kick-off everybody is their own player again.**
+- **Scores belong to the person**, by whom they were when they shot. While somebody plays a teammate, the computer has their own player, and what it does there counts
+  for that teammate.
+
+## Names over the others
+
+In a match everybody whom the computer plays has a small name (`presentation/match/names.ts`), with the mark that is under their feet: a square for her team, a
+diamond for the others. Practice, lessons and saved games have none: `createMatchView()` makes them only when it gets `names`. The numbers are `game.cues.otherNames`.
+
+- **They make way for everything.** None lies on a person, a person's own name and bar, the call "Here!", a face or another name (`name_room.ts`), so in a crowd
+  only some are there. Whoever has the ball gets the room first, then the names that are there already. For a ball they fade as hers does.
+- **They go at once and come back slowly.** There has to be room for `waitSeconds` first. Without that a name blinks in a scrum, up to forty times a minute with five a side.
+- **One thing over one head.** No name while that player calls "Here!" or has the mark of whom she would change to. A person's name goes along when they change
+  player, so their own body then has none, or the same name would be there twice.
+- **None in a big moment of the camera** (a close-up, a super of her team, the look round the arena), or once the match is over. With the whole pitch or a calmer
+  picture there are no such moments, and the names stay.
+
 ## What must stay true
 
 - **The same setup and commands give the same match**, in Node and in every browser. So `src/simulation/` uses
@@ -121,6 +178,8 @@ in `content/config/tricks.json` when all moves share them.
 - **Pass never throws the ball away.** `planPass()` in `match.ts` decides: a teammate that way, or else a wall that sends it back
   to her, or else she keeps it with a little touch. Only a keeper by their own goal kicks it long. The button hints ask the
   same function, through `match.passNow()`, so they cannot promise something else.
+- **A pass that has left somebody cannot be hooked back** by an opponent who is behind it already (`isPast()` in `match.ts`). It starts within
+  reach of whoever presses the passer, who took it in the very step it was played. In front of it they still get it.
 - **How a shot was let go is in the `kick` event** as `timing`: `perfect` in the green stripe, `wild` past it, or nothing. Drawing and
   sound go by that and work nothing out again. The stripe on the bar asks `bestMoment()`, the same function the shot does. No shot goes
   to the same place twice: `game.shot.off` is how many metres it may miss by, thrown with the seed of the match.
@@ -139,6 +198,7 @@ in `content/config/tricks.json` when all moves share them.
   `player.sprintSpeed`. A boost pad makes her faster than that by itself, and the two never multiply.
 - **Every score happens once, and every ball comes back.** A ball that is in is not `live` until it is put back.
   One that stops where nobody can reach it is put back too.
+- **Nobody is tackled in the first second after a kick-off** (`tackle.kickOffSafe`): the ball was gone before she had seen that it was hers.
 - **A held ball is pulled, never placed.** So a wall stops it even when she runs along the other side.
 - **Nothing moves far in one go.** A ball is moved in parts of at most half its radius, however fast it is, which
   is what stops it going through thin things.

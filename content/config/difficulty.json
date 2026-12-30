@@ -22,6 +22,7 @@
   "means": {
     "reactions": {
       "reactionSeconds": { "none": 0.52, "full": 0.18 },
+      "helpsWithin": { "none": 0, "full": 7 },
       "hesitateSeconds": { "none": 1.13, "full": 0.47 },
       "kickOffSeconds": { "none": 5.6, "full": 0.5 },
       "keeperSeconds": { "none": 0.38, "full": 0.11 },

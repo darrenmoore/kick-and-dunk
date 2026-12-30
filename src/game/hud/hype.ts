@@ -4,20 +4,21 @@ import combo, { readyCombos } from '../../presentation/graphics/combo.ts';
 import hypeBar from '../../presentation/graphics/hype-bar.ts';
 import { addGraphic } from '../../presentation/library/graphic.ts';
 import type { MatchEvent, MatchState, Side } from '../../simulation/types.ts';
+import { superTip } from './super_tip.ts';
 
 /** The combo and the Hype bar of one team, for whoever plays in it. */
-export function createHype(layer: HTMLElement, { team, scoresIn, hasSuper, isLeft = false }: {
+export function createHype(layer: HTMLElement, { team, scoresIn, supers, isLeft = false }: {
   team: string;
   /** The combo is on the other side, or it would hide the hoop just as she throws. */
   scoresIn: Side;
-  /** Without a super there is nothing to fill a bar for. */
-  hasSuper: boolean;
+  /** The ones they have, by id. Without any there is nothing to fill a bar for. */
+  supers: readonly string[];
   /** At the left of the picture, for the first of two teams that each have a bar. */
   isLeft?: boolean;
 }) {
   readyCombos();
   const tricks = addGraphic(layer, combo);
-  const bar = hasSuper ? addGraphic(layer, hypeBar) : undefined;
+  const bar = supers.length ? addGraphic(layer, hypeBar) : undefined;
   bar?.element.classList.toggle('at-left', isLeft);
   const side = scoresIn === 'left' ? 'right' : 'left';
   const tip = el('p', { className: 'super-tip' });
@@ -42,8 +43,7 @@ export function createHype(layer: HTMLElement, { team, scoresIn, hasSuper, isLef
       if (!bar) return;
       if (now.full !== shownFull) bar.show({ hype: shownFull = now.full });
       const held = balls.find(({ holder }) => holder !== null && people.includes(holder))?.held;
-      // In her hands and far from a hoop, C only puts it down.
-      const text = now.full < 1 || isReady ? '' : !held ? 'Get the ball!' : held === 'hands' ? 'To the hoop!' : '';
+      const text = now.full < 1 || isReady ? '' : superTip(supers, held);
       if (tip.textContent !== text) tip.textContent = text;
     },
   };
