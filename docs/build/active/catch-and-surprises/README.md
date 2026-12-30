@@ -1,6 +1,6 @@
 # Catching, new moves and surprises
 
-**Not started.** It has no number: the owner did not want one yet, and says when it starts.
+**Comes after `design`.** The owner said on 30 December to do everything in `active/`. It has no number.
 
 The ball stays in the hands when it is thrown to somebody, two presses in a row do new things, and now and then something happens in the
 match that everybody runs for.
@@ -53,6 +53,52 @@ Tried on 30 December in a copy, only the catching, two a side, 60 matches each, 
 | All | 48% | 63% | 8.8 | 87% |
 
 Passes from the hands between teammates were too rare in it to say anything.
+
+## Part 1b: three things from the matches of 30 December
+
+The owner saw them while playing in the afternoon, and agreed to all of this the same day. Measured in games 32 and 35 to 39, played again from their presses
+with the same scores. The seconds and points are first guesses: tune them. They are built with Part 1, because they change the same throw, the same hands and the
+same levels. In this order:
+
+### The keeper's throw, and the hint that wanders
+
+She was 1.5 m from her keeper (game 38, 1:56). The throw came at 11.5 m a second and flew past her, and the hint jumped from her feet to the other end. It steered
+her there for 3.1 seconds, for 2 of them against her stick. The same happened in game 35 at 0:50. In 7 of 21 throws with a hint it jumped more than 1.5 m, and
+5 of 28 throws took longer than 2 seconds to get to somebody.
+
+**Why, in the code:** `throwVelocity()` in `aim.ts` takes at least 0.3 seconds and adds all of her speed (`receive.lead` is 1), so from close by it is very
+fast. When it misses her, `receive.ts` still counts the ball as hers, and `meet()` in `foresee.ts` finds another place, or the end of the path.
+
+- [ ] **The keeper throws better:** softly to somebody near, never faster than she can catch, not so far ahead of her, and never aimed past a wall
+- [ ] **The help lets go sooner:** when the ball has gone past her, after about 1.2 seconds, or as soon as she clearly steers another way
+- [ ] **One calm mark.** Not the hint and the ring under the ball together. It slides and does not jump, and fades when the ball is lost
+
+### Hype from a safe corner
+
+At the end of game 38 the team of Thailand stood on one line for 54 of 61 seconds, while 18 wall runs in 32 seconds took the bar from 8% to 96%. Nobody was
+within 4 m at 17 of them. The owner: they should come and attack a little. A little is fine, not too much.
+
+**Why, in the code:** `waitsFor()` in `ai/outfield.ts` goes back to a line as long as the ball is further than `goesPast` + 1 m into the other half. That is 2.5 m
+for Thailand, 7.4 m for the USA and 8.4 m for a plain medium team. In `hype.ts` the same move pays `sameAgain` (a quarter) for ever, and all of it again after `combo.seconds`.
+
+- [ ] **They come over for a little while.** After about 5 seconds of the ball staying in that half, one player comes close for about 4 seconds and tries one
+      tackle. Then they go back and wait again. Later on easy (about 8), sooner on hard (about 3). Thailand is still the team that waits
+- [ ] **The same move is worth less each time:** 100, 25, 12, 6 and then 0 of a hundred, until another move or a shot. Waiting does not start it again
+
+### Holding Shoot with the ball in the hands
+
+Now she jumps at the press and the ball leaves 0.18 seconds later. Of 16 jump shots by people, one went in.
+
+- [ ] **Holding makes a throw surer,** with the bar and the green stripe of the football shot. It does not make it go further
+- [ ] **A tap stays as it is now.** Held to the green it is surer, most of all from far away, and a little higher. Held too long it wobbles
+- [ ] **It costs something:** while she holds she walks slowly and can be tackled, and the seconds in her hands go on
+- [ ] A dunk by the hoop still goes at one press. A Shoot held since before the catch does not throw by itself
+- [ ] The computer's players use the same rule
+- [ ] Slam It Back (Part 2) still works: holding is before the throw, and the second press after it
+
+Watch: a hoop from far away is worth 3, so one in the green must still miss sometimes, or hoops become better than goals.
+
+Left out: Hype only near an opponent (she could not see why a good move gave nothing), Thailand always chasing more, a clock for attacking, and a bar that empties.
 
 ## Part 2: moves from two presses
 
@@ -122,10 +168,12 @@ Traps:
 They work already, and the surprises should not get in their way:
 
 - The music that hurries in the last 30 seconds, the shot in the air that still counts when time is up, and golden goal
-- The Hype bar, which pays more for mixing moves
+- The Hype bar, which pays more for mixing moves. Only the same move again changes (Part 1b)
 - The quiet spells. The longest one in a match was 13 seconds in the middle case and 34 at worst. If everything is loud, nothing is [2]
 
 ## What we take from others
+
+More games, and ideas that are not in here: [docs/research/GAMES.md](../../../research/GAMES.md).
 
 | From | What they do | What we do with it |
 |---|---|---|
@@ -145,7 +193,7 @@ They work already, and the surprises should not get in their way:
 
 ## Order
 
-1. Part 1, and then one match with their daughter before anything else
+1. Part 1 with Part 1b, and then one match with their daughter before anything else
 2. Give and Go and Slam It Back: they work with two a side
 3. The star, the golden hoops and the rocket, and quicker restarts
 4. Fake Shot and Alley-oop
@@ -169,6 +217,9 @@ They work already, and the surprises should not get in their way:
 - [ ] A test: a pass from the hands to a teammate with nobody near ends in their hands
 - [ ] About a third of the time in the hands, by the script, over 60 matches or more
 - [ ] Easy, medium and hard are won as often as `docs/game/ai/` asks for
+- [ ] A test: no throw from the keeper to somebody near flies past them, and the hint never jumps to the other end
+- [ ] A test: a player who stays in a corner and repeats one move cannot fill the Hype bar on any level, and somebody comes for the ball
+- [ ] By the script: throws in the green go in clearly more often than taps, and hoops are not worth more than goals over a match
 - [ ] A test: the golden hoops never begin with somebody near a hoop, and no surprise comes in a kick-off
 - [ ] A test: no surprise changes what a goal or a hoop counts
 - [ ] A saved game with a surprise in it plays out the same again

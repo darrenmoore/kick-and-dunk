@@ -15,9 +15,9 @@ They played three matches on 29 December, games 28 to 30. What came out of it is
 - [x] Both can join with two controllers (100). 29 December: both steered with a stick in games 28, 29 and 30
 - [ ] Both can join with one controller and the keyboard (100)
 - [ ] Both can join on one keyboard without help: the first presses a key on their half, the second one on theirs (100)
-- [ ] Both run, run faster and shoot at once on the real keyboard. Hold it all in Controls first: does every key light up? If not, other keys or a controller (100)
+- [ ] Both run, run faster and shoot at once on the real keyboard. Hold it all in Settings, Controls, Change buttons first: does every key light up? If not, other keys or a controller (100)
 - [ ] The keys of the two halves are comfortable: hands do not cross, and M and the space bar are good for running faster (100)
-- [ ] On one keyboard, both move round the pause card and press Rematch with their own keys, without being told (100)
+- [ ] On one keyboard, both move round the pause card and press Again with their own keys, without being told (100)
 - [ ] When one of two stops the game, the other's tapping does not start it again, and Carry on does not feel slow (100)
 - [ ] The comma and the full stop on the key pictures can be read from the sofa (100)
 - [ ] After closing and opening the game, the keyboard and the PS4 controller are still whose they were. With two controllers of one kind both are asked (100)
@@ -71,15 +71,21 @@ They played three matches on 29 December, games 28 to 30. What came out of it is
 - [ ] It is always plain who is on her team, whichever two teams play (034)
 - [ ] With sound on, the excitement is not too much, too little or too loud, and somebody watching says "ooh!" (057)
 - [ ] The effects and big words look right, at `/tools/library/` (025)
-- [ ] The sounds and music picked together, at `/tools/audio/` (060)
+- [ ] The sounds picked together, at `/tools/audio/` (060)
+- [x] Every track heard, at `/tools/audio/#music` (music, 060). 30 December: the owner checked them all and is happy with them all
+- [x] No track has a bump where it goes round (music). 30 December: passed by the owner
 - [ ] An agent was told about a moment by the number of its game, and found it (028)
 
 - [ ] From the sofa, with the controller, it is plain at once that Campaign is chosen, also when the game has only just been opened (070)
-- [ ] The sound of Done is a nice one (070)
+- [ ] The sound of Back out of Settings is a nice one (070)
 - [ ] Going into a group in Practice feels like moving into it (070)
+- [ ] Leaving the title is quick now and still fun: they jump, and the wipe comes over them. `cheerMs` in `content/config/showcase.json` (design)
 - [ ] The bottom of the Practice page no longer flashes on the TV (070)
 - [ ] The replay of a great goal is fun and not a wait, also the tenth time. Too often or too seldom: `replay` in `content/config/camera.json` (070)
 - [ ] With two controllers, a button of either person skips the replay (070)
+- [ ] They have talked first, and started the match themselves (match-start)
+- [ ] The reminder after ten seconds sounds nice and is not a nag (match-start)
+- [ ] On the real controller, clicking a stick does not start the match (match-start)
 
 ## An agent can do these
 
