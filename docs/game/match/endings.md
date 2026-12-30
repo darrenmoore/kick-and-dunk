@@ -68,8 +68,8 @@ exist gives any other. The match is made up, so words asked for this way need no
    and 12 seconds, also with `quality=low`.
 
 The big words come first, at the top. After 2.3 seconds they become a sticker in the bottom left corner, and the score takes their place, so she never
-has both to read. After a match of the tour the captain talks down there, and the sticker goes to the top left. The two buttons are in the middle at
-the bottom. Between 0.23 and 0.81 of the height everything is hers, and beside the score everything above that too. **Show her from head to foot**, or eight dances are eight ways to move a head: her feet above
+has both to read. After a match of the tour the captain talks down there, and the sticker goes to the top left. The two buttons are beside each other at
+the bottom, a little right of the middle. Between 0.23 and 0.81 of the height everything is hers, and beside the score everything above that too. **Show her from head to foot**, or eight dances are eight ways to move a head: her feet above
 0.81 of the height, or they are behind the buttons. The places are in `ending.css` and in the test, so change both.
 
 The floor fills half the picture, so its colours (`street.floor`) tell two parties apart sooner than the sky does.
@@ -94,7 +94,7 @@ A sound ([adding.md](../audio/adding.md)) and its id in `FANFARES` in `plan.ts`.
 
 ## Losing
 
-Rematch works after a second and a half, so whatever is nice about it has to begin before three seconds. Gloomy at first is fine and
+Again works after a second and a half, so whatever is nice about it has to begin before three seconds. Gloomy at first is fine and
 funny. By about four seconds everybody in her team is laughing, and nobody is left sulking.
 
 ## Drawing

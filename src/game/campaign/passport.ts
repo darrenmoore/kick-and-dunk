@@ -11,8 +11,9 @@ import { herTeam, whoSheIs } from '../arcade/choice.ts';
 import { facesOf } from '../arcade/faces.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { backButton } from '../menus/pieces/back.ts';
+import { newMark, pictureButton, replay } from '../menus/pieces/button.ts';
 import { openChoices } from '../menus/pieces/choices.ts';
-import { newMark, pictureButton, replay } from './buttons.ts';
 import { homeSide } from './match_plan.ts';
 import type { Earned } from './moves.ts';
 import { isChampion, type Progress } from './progress.ts';
@@ -136,11 +137,10 @@ export function openPassport(root: HTMLElement, { input, countries, progress, la
     crest.prepend(el('img', { src: face, alt: her.name }));
   }
   const count = countries.filter(({ id }) => progress.stamps.includes(id)).length;
-  const done = pictureButton('Map', 'plane', 'start', () => close());
-  done.dataset.back = '';
+  const back = backButton(input);
   const page = createStampPage(countries, gilded ? { ...progress, gold: progress.gold.filter((id) => id !== gilded.id) } : progress, { without: last?.id });
   const isWaiting = earned.some(({ isNew }) => isNew);
-  const moves = earned.length ? [pictureButton('My moves', 'star', 'corner my-moves', () => chooseMove())] : [];
+  const moves = earned.length ? [pictureButton('My moves', 'star', 'purple my-moves', () => chooseMove())] : [];
   if (isWaiting) moves[0]?.append(newMark());
   const card = el('section', { className: 'title passport-screen', ariaLabel: 'Passport' },
     el('div', { className: 'passport' },
@@ -148,13 +148,15 @@ export function openPassport(root: HTMLElement, { input, countries, progress, la
         el('h1', {}, 'Passport'), crest,
         el('dl', {}, el('dt', {}, 'Team'), el('dd', {}, label), el('dt', {}, 'Star'), el('dd', {}, her ? `${her.name} ${her.number}` : label), el('dt', {}, 'Stamps'), el('dd', {}, `${count} of ${countries.length}`))),
       page.element),
-    done, ...moves);
+    ...moves, back);
   root.append(card);
   let isOpen = true;
   let closeMenu = () => {};
   const listen = () => {
-    [done, ...moves].forEach((each) => { each.disabled = false; });
+    [back, ...moves].forEach((each) => { each.disabled = false; });
     closeMenu = openMenu(card, { input, back: () => close() });
+    // There is nothing here that has to be done, and a press after the cup must not begin a lesson.
+    back.focus();
   };
   const waiting: ReturnType<typeof setTimeout>[] = [];
   let closeMoves: (() => void) | undefined;
@@ -187,7 +189,7 @@ export function openPassport(root: HTMLElement, { input, countries, progress, la
     const { stampAfterSeconds, medalAfterSeconds, goldAfterSeconds, listenAfterSeconds } = cfg('tour.crowned');
     const later = (seconds: number, run: () => void) => void waiting.push(setTimeout(run, seconds * 1000));
     // She has pressed Next only just now, and must not press this away before she has seen it.
-    [done, ...moves].forEach((each) => { each.disabled = true; });
+    [back, ...moves].forEach((each) => { each.disabled = true; });
     if (gilded) later(last ? goldAfterSeconds : stampAfterSeconds, () => {
       page.gild(gilded);
       sound('perfect');

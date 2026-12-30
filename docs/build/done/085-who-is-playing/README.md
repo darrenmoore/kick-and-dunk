@@ -10,9 +10,9 @@ Up to five people, each with their own face and name. The game remembers who was
 
 30 December: everything is built, also the copy on the server, and tested. How: `docs/game/profiles/`. 
 
-Pictures: [title.png](../../parked/pictures/title.png),
-[who-is-playing.png](../../parked/pictures/who-is-playing.png), [two-players.png](../../parked/pictures/two-players.png),
-[new-player.png](../../parked/pictures/new-player.png).
+Pictures: [title.png](title.png),
+[who-is-playing.png](who-is-playing.png), [two-players.png](two-players.png),
+[new-player.png](new-player.png).
 
 ## How it goes
 

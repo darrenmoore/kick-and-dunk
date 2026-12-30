@@ -1,8 +1,8 @@
 import { el } from '../../../../tools/shared/dom.ts';
 import type { Input } from '../../input/input.ts';
 import { openMenu } from '../navigate.ts';
-import { backButton } from './back.ts';
 import { choiceCard, type Look } from './card.ts';
+import { overPage } from './page.ts';
 
 export interface Option extends Look { id: string }
 
@@ -30,11 +30,12 @@ export function openChoices(parent: HTMLElement, { question, options, picked, in
   const grid = el('div', { className: 'grid' }, ...cards);
   grid.style.setProperty('--columns', String(columns));
   grid.style.setProperty('--rows', String(Math.ceil(options.length / columns)));
-  const panel = el('section', { className: 'pick-one', ariaLabel: question }, el('header', {}, backButton(input), el('h2', {}, question)), grid);
+  const panel = el('div', { className: 'pick-one' }, el('h2', { className: 'dialog-title' }, question), grid);
   panel.classList.toggle('four', columns === 4);
-  panel.addEventListener('focusin', ({ target }) => onLook(options[cards.findIndex((card) => card === target)]?.id ?? picked));
-  parent.append(panel);
-  const closeMenu = openMenu(panel, {
+  const over = overPage(input, question, panel);
+  over.addEventListener('focusin', ({ target }) => onLook(options[cards.findIndex((card) => card === target)]?.id ?? picked));
+  parent.append(over);
+  const closeMenu = openMenu(over, {
     input,
     back() {
       close();
@@ -45,7 +46,7 @@ export function openChoices(parent: HTMLElement, { question, options, picked, in
 
   function close() {
     closeMenu();
-    panel.remove();
+    over.remove();
   }
   return close;
 }

@@ -1,60 +1,122 @@
 # How the screens look
 
 For every menu, card and button: what they look like, how much goes on one screen, and how far apart things are. How the match itself feels is in
-the `game-feel` skill.
+the `game-feel` skill. The owner said yes to these rules on 30 December 2026.
 
-The player is eight and sits on a sofa in front of a TV with a controller. So one glance has to be enough: what is this, and what do I press?
+The player is eight and sits on a sofa in front of a TV with a controller. So one glance has to be enough: what is this, what do I press, and how do I
+get out?
 
-## Few things on one screen
+## 1. One way back
+
+- **One button for it: the pink arrow, top left, with ○ or Esc on it.** The same place, size and word on every screen, also on a card over a page:
+  `backButton()` puts itself there.
+- **It goes one step back, always.** From a first page that is the title.
+- **Nothing else closes a screen.** No Home, Done, Got it!, Map or Close.
+- On a page that is only for looking, such as the passport, Back has the ring, so ✕ closes it as well.
+- **Three have no Back:** the title, the pause card, where Carry on does the same as ○, and the page after a match, because the match is over.
+- **Only Back has `data-back`,** which plays the sound of going back. The second half of a double click on it never counts, because on the page before,
+  Back is in the same place.
+
+## 2. How many buttons
+
+Count everything she can press, except Back.
+
+| How many | What to do |
+|---|---|
+| 1 | Yellow, bottom centre |
+| 2 or 3 things to **do** | Under each other, yellow on top |
+| 2 or 3 things to **choose** | Big cards in one row |
+| 4 | Two by two for cards, one column for a menu |
+| 5 or 6 | Two rows of three. **Six is the most** |
+| 7 or more | Too many: take some away, or split it into pages or tabs |
 
 - **One question on one screen.** When there is more to choose, ask the next thing on the next page. Practice first shows four groups, and then the
   lessons of one. All 18 things on one page fitted, and nobody wanted to look at it.
-- **About six things to press**, not counting the way back. Things to look through, such as hats or arenas, can be more, because all of them answer one question.
+- **Collections may have more** (hair, hats, teams), because it is all one question. Twelve at once is the most, and more go on another page: right or down past
+  the edge turns it, and it says "1 of 2".
+- **Dressing up is the one page with other things round its collection,** eight at the most: turning, name, number, Surprise me!, Put back, Our team, Take away.
+- **Tabs:** six at most, and L1 and R1 turn them. One opens as soon as the ring is on it, so no way from a card may lead to another tab: `mayGo` in
+  `navigate.ts` says so.
 - **Leave out what is seldom used.** A button is not free because there was room for it.
 - **What cannot be undone or changes a lot is never beside the main button.** "Surprise me!" was next to PLAY, and was pressed by mistake.
 
-## Buttons
+## 3. Where things go
 
-| Kind | Looks like | How many |
+- **Title at the top, things to choose in the middle, the yellow button bottom centre.** Something extra goes top right, one or two at most.
+- **After a match the two buttons are beside each other,** the only place where they are. Under each other they would lie over her shoes.
+- **Only a column, a row or a grid.** Rows under each other have the same number of columns, or Down could go to either of two buttons.
+- **Sliders and switches stand under each other,** six at most, because left and right move a slider: beside it she could go nowhere.
+- **The ring starts** on yellow, or on what is picked now. Coming back, it is on what she pressed to leave, also on the title. It goes to the first thing in the page by
+  itself, so Back is added last.
+- **What left and right change has an arrow at each side,** and none at an end: the countries on the map, How to play, a page of hair. They are `wayOn()`, for the
+  mouse. The ring never goes to them, because left and right do the same from where she is.
+- **There is always a ring.** When what had it goes away, give it to something that is there: `keepingTheRing()` in Settings does.
+- **Nothing over a face.** Not words, scores, bubbles or buttons. She jumps and dances, so look at more than one moment.
+- **Things that belong together are close, and others are not.** A coach's bubble is by the coach and well away from Back.
+- Nothing has to be scrolled at 1280 by 720.
+
+| At 1280 by 720 | Pixels |
+|---|---|
+| Between two buttons | 16 at least, 24 is better |
+| Between yellow and anything else | 24 |
+| Between two groups | 48 |
+| From anything to press to the edge | 36, because some TVs cut the edges off |
+| Yellow button, height | 80 |
+| Any other button, height | 56 |
+| Text | 18 at least. Smaller cannot be read from the sofa |
+
+What is chosen is drawn bigger with a ring round it, and may not reach its neighbour. This went wrong on nearly every screen.
+
+## 4. A colour means one thing
+
+| Looks like | Means | Never for |
 |---|---|---|
-| **Main**: takes her on | Solid yellow, dark words, the biggest | One on a screen, chosen already when it opens |
-| **Second**: something else she may want | Purple, light edge, clearly smaller | One or two, or a row of three |
-| **Card**: opens or picks something | Dark blue, with a picture and a name | |
-| **Picked or on** | A yellow edge and a tick, never solid yellow | |
-| **Way back** | Top left: Home on a first page, the pink arrow on a page inside it. The title has no way back, so who is playing is there | One |
+| **Solid yellow** | Go on. One on a screen, the biggest | Closing, or what is picked |
+| **Solid pink** | Back | Anything else |
+| **Purple** | Everything else to press, clearly smaller | |
+| **Dark blue card** | Something to choose or open | |
+| **Yellow edge and a tick** | This is picked, or on | |
+| **White ring, a bit bigger** | You are here | |
+| **Team and player colours** | Whose it is | Buttons |
 
-- **Solid yellow means "press this to go on"**, and nothing else. In Settings everything that was on was solid yellow as well, and Done could not be found.
-  The one exception is a lesson or group that comes next, because that *is* the main button of its page.
+- **Everything that was on in Settings was solid yellow as well,** and Done could not be found. The one exception is a lesson or group that comes next,
+  because that *is* the main button of its page.
 - **The ring says where she is, the tick says what is picked.** They are two things, and both can be on the same button.
-- **Style the ring with `:is(:focus, [data-chosen])`.** `:focus` alone does not match while the browser window is not the active one, and a controller works then
-  as well. `navigate.ts` puts the attribute on.
-- **Only a way back has `data-back`,** which plays the sound of going back. Done and "Got it!" say yes, so they are ordinary buttons.
-- **At least 16 pixels between two buttons at 1280 by 720, and better 24.** Between the main button and the next one always 24 or more. What is
-  chosen is drawn bigger with a ring round it, and may not reach its neighbour. This went wrong on nearly every screen, so
-  `tests/e2e/buttons.spec.ts` measures it. A new page goes in its list.
-- **Main and second go under each other**, in the middle at the bottom. On the pause card the way out comes last, by itself and small, with the row of
-  second buttons between it and Carry on.
-- **One word or two**, and a picture where it helps: "Rematch", "Back to Arcade".
+- **Never colour alone.** There is always a tick, a ring, a picture or a word as well.
+- **What cannot be used yet is not only grey.** It has a lock or says what is missing, as "Taken" does on a team the other person has and "Calmer picture
+  is on" at Camera, or it is not there.
+- **Style the ring with `:is(:focus, [data-chosen])`.** `:focus` alone does not match while the browser window is not the active one, and a controller
+  works then as well. `navigate.ts` puts the attribute on.
 
-## Words
+## 5. Words
 
-- **Every dialog has the same big gold title**: Settings, Having a rest, Well done. Give its heading the class `dialog-title`, and no size, colour or
-  font of its own. It is about 62 pixels at 1280 by 720. A long one takes more lines, so look at the longest.
-- **At least 18 pixels at 1280 by 720.** Smaller cannot be read from the sofa.
-- **Cards beside each other say equally much.** One name and at most one short line each. A card with three lines beside cards with one looks like a mistake.
+- **One word for one thing, everywhere:** Play, Next, Again, Back, More, Carry on.
+- **A button says what happens:** "Show me!", not "Yes, show me!".
+- **Always a picture and a word.** No button with only a picture, except arrows.
+- **One or two words on a button, one short line on a card.** Cards beside each other say equally much: one with three lines beside cards with one looks
+  like a mistake.
 - Words for an eight-year-old, and what it is *for*: "Get past somebody", not "Evasion moves".
 - Never the name of a key in a text. Ask `capFor()` or `createLiveCaps()`, so that it is ✕ or ○ for somebody with that controller.
+- **Every title has the same gold letters.** Give the heading the class `dialog-title`, and no colour or font of its own. A page has the big size, 61
+  pixels at 1280 by 720. A card to pick from has 46, and Well done 79: they set `--dialog-title`. A long one takes more lines, so look at the longest.
 
-## Where things go
+## 6. Asking "are you sure?"
 
-- **Nothing over a face.** Not words, scores, bubbles or buttons. She jumps and dances, so look at more than one moment.
-- **Read at the top, press at the bottom.** The score or the title is at the top, the buttons at the bottom, and the players in between.
-- **Things that belong together are close, and others are not.** A coach's bubble is by the coach and well away from Home.
-- **Nothing touches the edge**, and the main button is at least 36 px above the bottom at 1280 by 720. Nothing has to be scrolled at 1280 by 720.
+- **Only when something she made would be lost,** such as a team in Teams. Then keeping it is the yellow button. Everything else just happens.
+- Better than asking is a way to undo it, as "Put back" does after "Surprise me!".
+
+## 7. Every press answers
+
+- **A sound and a movement at once.** One sound for moving, one for choosing, one for back.
+- **Left and right on a slider, and L1 and R1 on tabs, are a sound too.** A press towards nothing is silent.
+- **A page inside a page is there in about 0.2 seconds.** The big wipe is only for going to another place: the title, a match, the map. From the title
+  it begins while they are still jumping: `cheerMs` in `showcase.json`, and the two times in `wipe.ts`.
+- **Nothing goes on by itself** while there is something to press.
 
 ## Check it
 
-1. `npx playwright test buttons`: gaps, and whether every button is inside the picture.
+1. `npx playwright test buttons`: gaps, edges, heights, the size of the words, whether they fit on their card, one Back in its place, one yellow,
+   and not too many. A new page goes in its `PAGES`. Say `isCollection` only for a real one.
 2. Look at a picture at 1280 by 720, 1024 by 768 and 1920 by 1080, with the longest name there is, once it has stopped moving.
 3. Go through it with only a controller, or the arrow keys, Enter and Escape.
 4. Look away and back again. Is it plain in one second what to press?
@@ -63,13 +125,19 @@ The player is eight and sits on a sofa in front of a TV with a controller. So on
 
 | For | Open |
 |---|---|
-| Plain buttons, main, picked, the ring | `src/game/menus/menus.css` |
-| The title of every dialog | `.dialog-title` in `src/game/menus/menus.css` |
-| Cards, the choices of a card, the pink arrow | `src/game/menus/pieces/` |
-| Big pages over a 3D picture, where 1em is a hundredth of the width | `src/game/menus/title.css` |
-| Home and the other small ones in a corner | `.corner` in `src/game/campaign/campaign.css` |
-| A button with a picture, and the pictures | `buttons.ts` and `icons.ts` in `src/game/campaign/` |
-| A page with one question, big cards, yes or no | `questionPage()` and `openYesNo()` in `src/game/menus/pieces/` |
+| Titles, yellow, purple, Back, the ring, cards | `src/game/menus/pieces/pieces.css`. Its sizes are in `--u`, a hundredth of the picture's width |
+| A button with a picture | `pictureButton()` in `src/game/menus/pieces/button.ts`, with `yellow` or `purple` |
+| The arrows beside something that left and right change | `wayOn()` in the same file |
+| The pictures | `src/game/menus/pieces/icons.ts` |
+| Back | `backButton()` in `src/game/menus/pieces/back.ts` |
+| A page with one question | `questionPage()` in `src/game/menus/pieces/page.ts` |
+| A card over a page, with Back in the corner | `overPage()` in the same file |
+| One question with two answers | `openAsk()` in `src/game/menus/pieces/ask.ts` |
+| All there is to pick from, on one card | `openChoices()` in `src/game/menus/pieces/choices.ts` |
+| Big pages over a 3D picture, where 1em is `--u` | `src/game/menus/title.css` |
+| Something that is on or off, a slider, or a row with choices behind it | `src/game/menus/pieces/rows.ts` |
+| Settings and its pages | `src/game/menus/settings/` |
+| The font, the names of the colours, and what is under every menu | `src/game/menus/menus.css` |
 | Moving about with a controller or keys | `src/game/menus/navigate.ts` |
 
 Use these before making another. A page with its own kind of button is one more thing to learn.

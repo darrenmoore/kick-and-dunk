@@ -36,7 +36,7 @@ const match = (name, moment, seconds, { from, view = 'follow', hints = false, ex
   };
 };
 /** A page of the game itself. `ready` is something on that page, and `wait` how much of it goes by before filming. */
-const HIDE = '.ending .choices, .ending .game-number, .game-number, .title.front > button, .title.front .more, .title.front nav, .title.front .message, .title.tour button, .title.tour .kind, .title.hello button, .title.arcade-setup button:not(.tile), .title.passport-screen button, .ending .result .panel, .ending .result .memory { opacity: 0 !important }';
+const HIDE = '.ending .choices, .ending .game-number, .game-number, .title.front > button, .title.front .more, .title.front .message, .title.tour button, .title.tour :is(.kind, .way-on), .title.hello button, .title.arcade-setup button:not(.tile), .title.passport-screen button, .ending .result .panel, .ending .result .memory { opacity: 0 !important }';
 const menu = (name, url, ready, wait, seconds, { css = '', each, before, keep = {} } = {}) => ({
   name, url,
   keep: { 'kick-and-dunk.settings': { quality: 'high' }, ...keep },

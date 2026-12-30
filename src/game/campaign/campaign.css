@@ -1,6 +1,6 @@
 /*
  * The screens of the tour: the map, hello, the page after a match and the passport. They lie over .title in title.css, so 1em is a
- * hundredth of a 16:9 picture's width here too, and .start is the big yellow button.
+ * hundredth of a 16:9 picture's width here too. The buttons are in menus/pieces/.
  */
 
 /* Space, as bright as the title. */
@@ -26,45 +26,34 @@
 .gold-words { margin: 0; padding: 0.2em 0.9em 0.3em; border: 0.1em solid #ffd23f; border-radius: 1em; background: rgb(43 18 110 / 92%); font-size: 1.7em; }
 /* So that she sees what it is for. */
 .gold-words::before { content: '★ '; color: #ffd23f; }
-.tour .gold-words { top: 5.2em; left: 50%; translate: -50% 0; }
-.hello .gold-words { top: 7.9em; left: 1.3em; }
-.tour .gold-words:empty { display: none; }
+.hello .gold-words { top: 7.9em; left: 8.6em; }
 #menu :is(.tour, .hello, .passport-screen) > button { position: absolute; }
-#menu .tour .start { bottom: 0.8em; left: 50%; margin-left: -2.5em; font-size: 4.6em; }
-#menu .title .start.pressed { scale: 0.94; filter: brightness(1.15); }
-#menu .title .corner {
-  top: 1em;
-  height: 2.5em;
-  padding: 0 0.9em;
-  border: 0.12em solid #c99bff;
-  border-radius: 0.7em;
-  background: linear-gradient(#7b45e6, #4c1fae);
-  box-shadow: 0 0.22em 0 #250a63;
-  font-size: max(1.6em, 15px);
-}
-#menu .title .corner.left { left: 1em; }
-#menu .title .corner.right { right: 1em; }
-#menu .title .corner:is(:focus, [data-chosen]) { outline-width: 0.13em; }
+#menu .title.tour > .yellow { width: calc(23 * var(--u)); height: calc(7 * var(--u)); font-size: calc(4.6 * var(--u)); }
+#menu .tour > .to-passport { top: calc(2.82 * var(--u)); right: calc(2.82 * var(--u)); }
 
-/* Her team's badge, under Home. */
-#menu .tour .our-team { top: 4.7em; padding: 0 0.8em 0 0.35em; gap: 0.4em; }
+/* Under the passport, and as wide. */
+#menu .tour > .our-team { top: calc(9.1 * var(--u)); right: calc(2.82 * var(--u)); padding: 0 0.8em 0 0.35em; }
+#menu .tour > :is(.to-passport, .our-team) { min-width: calc(16 * var(--u)); }
 .our-team .badge-round { width: 1.9em; height: 1.9em; border-radius: 50%; overflow: hidden; }
 #menu .our-team .badge-round svg { display: block; width: 100%; height: 100%; }
-:is(.tour, .passport-screen) .pick-one { z-index: 2; top: calc(50% - 25em); left: 50%; width: 62em; height: 50em; box-sizing: border-box; translate: -50% 0; }
-:is(.tour, .passport-screen).asking > :not(.pick-one) { visibility: hidden; }
+:is(.tour, .passport-screen) .pick-one { top: calc(50% - 25em); left: 50%; width: 62em; height: 50em; box-sizing: border-box; translate: -50% 0; }
+:is(.tour, .passport-screen).asking > :not(.over) { visibility: hidden; }
 
 .tour.over-place { cursor: pointer; }
 
-/* What kind of match it is, beside the button on the map and under the name in hello. */
+/* What kind of match it is, under the name of the country. */
 .kind { margin: 0; padding: 0.24em 0.9em 0.34em; border-left: 0.22em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 2em; white-space: nowrap; }
-.tour .kind { bottom: 2em; left: calc(50% + 6.4em); }
-.tour .kind.changes { animation: slide-out 300ms cubic-bezier(.2, 1, .4, 1) both; }
-.tour .kind.won { background: linear-gradient(90deg, #ff3fa4, rgb(160 40 220 / 85%) 80%, transparent); }
-.hello .kind { top: 3.45em; left: 1.1em; font-size: 2.4em; animation: slide-in 380ms 320ms cubic-bezier(.2, 1, .4, 1) both; }
-@keyframes slide-out { from { transform: translateX(-1.5em); opacity: 0; } }
+.tour .about-match { top: 8.1em; left: 50%; display: grid; justify-items: center; gap: 0.7em; translate: -50% 0; }
+.tour .about-match :empty { display: none; }
+.tour .kind { border-left: 0; border-radius: 0.5em; background: rgb(20 8 60 / 86%); }
+.tour .kind.changes { animation: comes-in 300ms cubic-bezier(.2, 1, .4, 1) both; }
+.tour .kind.won { background: linear-gradient(90deg, #ff3fa4, rgb(160 40 220 / 95%)); }
+.hello .kind { top: 3.45em; left: 6.1em; font-size: 2.4em; animation: slide-in 380ms 320ms cubic-bezier(.2, 1, .4, 1) both; }
+@keyframes comes-in { from { transform: scale(0.8); opacity: 0; } }
 
-/* Every stop of the tour, in order, along one line. */
-.tour .route { bottom: 14em; left: 50%; display: flex; align-items: center; gap: 2.4em; margin: 0; padding: 0; list-style: none; translate: -50% 0; }
+/* Every stop of the tour, in order, along one line, with an arrow at each end. */
+.tour .way { bottom: 14em; left: 50%; display: flex; align-items: center; gap: 2.7em; translate: -50% 0; }
+.tour .route { position: relative; display: flex; align-items: center; gap: 2.4em; margin: 0; padding: 0; list-style: none; }
 .tour .route::before {
   content: '';
   position: absolute;
@@ -134,13 +123,16 @@
 
 /* Hello. */
 .hello { display: block; }
-.hello .visiting { top: 0.5em; left: 0.55em; display: flex; align-items: center; gap: 0.4em; margin: 0; padding: 0.12em 0.7em 0.18em 0.35em; border-left: 0.14em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 4em; text-transform: uppercase; animation: slide-in 380ms 200ms cubic-bezier(.2, 1, .4, 1) both; }
+/* Beside Back. */
+.hello .visiting { top: 0.6em; left: 4.3em; display: flex; align-items: center; gap: 0.4em; margin: 0; padding: 0.12em 0.7em 0.18em 0.35em; border-left: 0.14em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 3.4em; text-transform: uppercase; animation: slide-in 380ms 200ms cubic-bezier(.2, 1, .4, 1) both; }
 .hello .visiting .flag { width: 1.3em; }
-.hello .bubble { top: 11.5%; left: 41em; max-width: 37em; }
-#menu .hello .start { right: 0.8em; bottom: 0.64em; width: 4em; font-size: 4.6em; }
+.hello .bubble { top: 11.5%; left: 43em; max-width: 37em; }
+#menu .title.hello > .yellow { min-width: calc(19 * var(--u)); }
 @keyframes slide-in { from { transform: translateX(-110%); } }
 
 /* After a match. The words, the score and the buttons are the ending's. */
+/* The corner is free here, and the passport hangs at the right. */
+.ending.after .choices { margin-left: calc(50vw - 22 * var(--u)); }
 /* The captain talks where the words end up after any other match, so here that is the top left corner. */
 .after .result .title { inset: 1.2cqw auto auto -3cqw; animation-name: to-top-corner; }
 @keyframes to-top-corner { from { translate: 35.8cqw 0; scale: 1; } }
@@ -197,9 +189,11 @@
 .passport .new-move.golden { background: #ffd23f; color: #2a1259; }
 @keyframes come-down { from { transform: translate(20em, -34em) rotate(24deg); } }
 
+/* The buttons of the map are not to be pressed now, and would shine through beside the passport. */
+.tour[inert] > * { visibility: hidden; }
 .passport-screen { z-index: 5; background: rgb(22 8 62 / 78%); }
-.passport-screen .passport { position: relative; margin-top: -5em; animation: opens-up 340ms cubic-bezier(.2, 1.3, .4, 1) both; }
-#menu .passport-screen .start { bottom: 0.95em; left: 50%; width: 4.4em; margin-left: -2.2em; font-size: 3.8em; animation-delay: 80ms; }
+/* As high as leaves room for My moves under it. */
+.passport-screen .passport { position: relative; margin-top: -6.7em; font-size: 0.94em; animation: opens-up 340ms cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes opens-up { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
 .passport .who { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 1.8em 2em 2.4em; }
 .passport .who h1 { margin: 0; color: #5a2ad0; font-size: 4em; text-transform: uppercase; }
@@ -220,8 +214,7 @@
 .passport dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15em 0.8em; width: 100%; margin: 0; font-size: 2.1em; }
 .passport dt { color: #a98a5a; }
 .passport dd { margin: 0; }
-/* Under the page with her face, beside the yellow button. */
-#menu .passport-screen .my-moves { top: auto; bottom: 0.9em; left: calc(50% - 21.2em); }
+#menu .passport-screen > .my-moves { bottom: calc(2.82 * var(--u)); left: 50%; translate: -50% 0; }
 .new-mark { margin-left: 0.4em; padding: 0.05em 0.5em 0.12em; border-radius: 1em; background: #ff4fb4; font-size: 0.8em; }
 
 [data-calm='true'] :is(.bubble, .kind), [data-calm='true'] :is(.passport, .passport *) { animation: none !important; }

@@ -7,7 +7,7 @@ Her own player, dressed up in the game itself. Everything there is to wear is he
 **At the end:** from the title screen she opens My player, tries on a crown, keeps it, and scores a goal wearing it.
 
 It comes after 034, so that her player can wear the kit of any team. Read first: `docs/game/character/` (above all `looks.md`), and the cards made in
-033. Picture: [my-player.png](../../parked/pictures/my-player.png), without its coins and padlocks.
+033. Picture: [my-player.png](my-player.png), without its coins and padlocks.
 
 This was 120 in `parked/`, with coins (deleted since). The owner dropped coins on 29 December, and wanted this one anyway.
 

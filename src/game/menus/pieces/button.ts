@@ -1,13 +1,24 @@
-import { el } from '../../../tools/shared/dom.ts';
+import { el } from '../../../../tools/shared/dom.ts';
 import { type Icon, icon } from './icons.ts';
+import './pieces.css';
 
-/** A button with a picture. The style of one is in title.css and campaign.css. */
+/** A button with a picture and a word. `yellow` in its class is the one that takes her on, and `purple` everything else to press: see pieces.css. */
 export function pictureButton(name: string, picture: Icon, className: string, onPress: () => void): HTMLButtonElement {
   const button = el('button', { type: 'button', className });
   button.innerHTML = icon(picture);
   button.append(name);
   button.addEventListener('click', onPress);
   return button;
+}
+
+/**
+ * Shows that left or right leads somewhere, and is for the mouse. It is no button, or the ring would go to it: with a controller or the keys she
+ * simply goes that way. `show` it only while there is something there.
+ */
+export function wayOn(to: 'left' | 'right', onPress: () => void) {
+  const element = el('i', { className: 'way-on', ariaHidden: 'true', innerHTML: icon(to) });
+  element.addEventListener('click', onPress);
+  return { element, show: (isThere: boolean) => element.classList.toggle('nothing', !isThere) };
 }
 
 /** On a button that has something behind it that she has not seen. */

@@ -42,7 +42,8 @@ director.play('kick-off');                // round the middle of the pitch, or s
 To add one, write an entry in `moments` in `camera.json` and make that call in `director.ts` or `camera_crew.ts`. In the entry:
 
 - `after`, `in`, `hold`, `out`: seconds of waiting, coming, staying and going. They are real seconds, slow motion or not.
-- `waits`: the match takes no steps until `hold` is over. A press skips it. Pause still pauses.
+- `waits`: the match takes no steps until `hold` is over. A press skips it. Pause still pauses. After `kick-off` the match goes on waiting,
+  [until somebody starts it](../match/README.md#a-match-waits-for-a-press).
 - `angles`: used in turns, and it goes on from match to match. Each drifts `from` one place `to` another, with what
   `turn` (degrees; above 0 looks to the left, and the other way round in the left half), `down` (degrees), `tall` (how much of the picture's height
   somebody takes), `across` and `low` (where they are, from the middle to the edge) and `wider` (than the arena's own view) say.

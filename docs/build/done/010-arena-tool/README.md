@@ -60,4 +60,4 @@ Dragging things into place (edit the numbers for now), undo, snapping, and the c
 - [x] Both goals and both hoops are easy to see from the game camera
 - [x] It reloads exactly as saved
 - [ ] It holds 60 frames a second with ten players standing in it. Mostly does (51 to 60 at 1672x941 with other
-      programs running): 070 measures it on a quiet machine and has the optimisation pass
+      programs running): `optimisations` measures it on a quiet machine and has the optimisation pass

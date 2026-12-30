@@ -6,11 +6,9 @@ import { playAlone } from './arcade/two.ts';
 import type { Ending, OwnEnding } from './ending/ending.ts';
 import type { Outcome } from './ending/outcome.ts';
 import { createInput } from './input/input.ts';
-import { openControls } from './menus/controls_screen.ts';
-import { openFrontPage } from './menus/front_page.ts';
-import { openHowToPlay } from './menus/how_to_play.ts';
-import { askToLearn } from './menus/learn_first.ts';
-import { openSettings } from './menus/settings_card.ts';
+import { openFrontPage, type Way } from './menus/front_page.ts';
+import { openAsk } from './menus/pieces/ask.ts';
+import { openSettings } from './menus/settings/settings.ts';
 import type { TitleScene } from './menus/title_scene.ts';
 import { createWipe } from './menus/wipe.ts';
 import { type Profile, profiles } from './profiles/profiles.ts';
@@ -71,37 +69,48 @@ let isPressed = false;
 onAnyPress(() => {
   // The music first, because it is what she is waiting for.
   playMenuMusic();
-  if (!isPressed && !address.has('mute')) void gameAudio().preload();
+  if (!isPressed && !address.has('mute')) {
+    // The name of the game, once. A browser lets nothing be heard before this.
+    if (isMenuMusicHere) gameAudio().play('say-title');
+    void gameAudio().preload();
+  }
   isPressed = true;
 });
 
-function showFrontPage(note?: string) {
-  const back = () => showFrontPage();
+/** `from` is the button that she pressed to leave, when she comes back. */
+function showFrontPage(note?: string, from?: Way) {
   const now = profiles.now();
   openFrontPage(menu, {
     input,
     note,
+    from,
     nextPrize: import('./campaign/next_stop.ts').then(({ nextPrize }) => nextPrize()),
-    onCampaign: () => learnFirst(() => void leaveTitle(openTour)),
-    onArcade: () => learnFirst(() => void askPeople('many')),
+    onCampaign: () => learnFirst('Campaign', () => void leaveTitle(openTour)),
+    onArcade: () => learnFirst('Arcade', () => void askPeople('many')),
     onPractice: () => void leaveTitle(() => showPractice()),
     onProfiles: () => void showProfiles(),
     ...(now ? { playing: { name: now.club.name, color: now.color, face: import('./profiles/faces.ts').then(({ profileFaces }) => profileFaces([now]).get(now.id)) } } : {}),
-    onHowToPlay: () => openHowToPlay(menu, { input, onClose: back }),
-    onSettings: () => openSettings(menu, { input, onClose: back }),
-    onControls: () => openControls(menu, { input, onClose: back }),
+    onSettings: () => openSettings(menu, { input, onClose: () => showFrontPage(undefined, 'Settings') }),
   });
 }
 
-/** Before the first match on this computer she may learn the tricks. It is asked only once. */
-function learnFirst(go: () => void) {
+/** Before the first match on this computer she may learn the tricks. It is asked until she has answered once. */
+function learnFirst(from: Way, go: () => void) {
   if (!learnt.mayAsk()) return go();
-  learnt.asked();
-  askToLearn(menu, { input, onLearn: () => void leaveTitle(() => showPractice()), onPlay: go });
+  const answer = (then: () => void) => () => {
+    learnt.asked();
+    then();
+  };
+  openAsk(menu, {
+    input, question: 'Learn the tricks first?', words: 'The coach can show you how!',
+    yes: { name: 'Show me!', icon: 'star', onPress: answer(() => void leaveTitle(() => showPractice())) },
+    other: { name: 'Just play', icon: 'play', onPress: answer(go) },
+    onBack: () => showFrontPage(undefined, from),
+  });
 }
 
-function showTitle(note?: string) {
-  showFrontPage(note);
+function showTitle(note?: string, from?: Way) {
+  showFrontPage(note, from);
   void showScene();
   isMenuMusicHere = true;
   if (isPressed) playMenuMusic();
@@ -132,7 +141,7 @@ async function leaveTitle(then: () => void) {
   if (!address.has('mute')) gameAudio().play('crowd-cheer');
   if (scene) {
     scene.cheer();
-    // Long enough to see them jump.
+    // They are in the air when the wipe comes over them.
     await new Promise((done) => setTimeout(done, cfg('showcase.cheerMs')));
   }
   then();
@@ -197,7 +206,7 @@ function showEnding(outcome: Outcome, mode: Mode, takeAway?: () => void, ask?: (
 async function askPeople(from: Step) {
   try {
     const { openPeople } = await import('./arcade/people.ts');
-    openPeople(menu, { input, from, mute: address.has('mute'), onBack: () => showFrontPage(), onDone: () => void leaveTitle(() => showSetUp()) });
+    openPeople(menu, { input, from, mute: address.has('mute'), onBack: () => showFrontPage(undefined, 'Arcade'), onDone: () => void leaveTitle(() => showSetUp()) });
   } catch (error) {
     console.error('Who plays could not be asked:', error);
     showFrontPage('Oops, that did not start. Try again!');
@@ -214,8 +223,8 @@ async function showProfiles() {
       void leaveTitle(() => void showMyPlayer());
     };
     const somebodyNew = (onBack: () => void) => openNewPlayer(menu, { input, question: 'Who are you?', onDone: ({ id }) => open(id), onBack });
-    if (!profiles.all().length) return somebodyNew(() => showFrontPage());
-    openWho(menu, { input, question: 'Whose team is playing?', onPick: open, onNew: () => somebodyNew(() => void showProfiles()), onBack: () => showFrontPage() });
+    if (!profiles.all().length) return somebodyNew(() => showFrontPage(undefined, 'Teams'));
+    openWho(menu, { input, question: 'Whose team is playing?', onPick: open, onNew: () => somebodyNew(() => void showProfiles()), onBack: () => showFrontPage(undefined, 'Teams') });
   } catch (error) {
     console.error('The profiles did not open:', error);
     showFrontPage('Oops, that did not start. Try again!');
@@ -252,7 +261,7 @@ async function showPractice(lesson?: string | null) {
     openTraining({
       stage, menu, input, address, quality, change, onMusic: music,
       playFree: (plan, onExit) => startMatch('practice', false, plan, onExit),
-      onHome: () => showTitle(),
+      onHome: () => showTitle(undefined, 'Practice'),
     }, lesson);
   } catch (error) {
     console.error('Practice did not open:', error);
@@ -261,19 +270,19 @@ async function showPractice(lesson?: string | null) {
 }
 
 /** Whether to take whoever is playing away. Keeping them is what is chosen already, and nothing of theirs is deleted: see who.ts. */
-async function askTakeAway() {
+function askTakeAway(): void | Promise<void> {
   const gone = profiles.now();
   if (!gone) return showProfiles();
-  const { openYesNo } = await import('./menus/pieces/yes_no.ts');
-  openYesNo(menu, {
-    input, question: `Take ${gone.club.name} away?`, words: 'Their stars and stamps go too.', keep: `Keep ${gone.club.name}`, other: 'Take away',
-    onKeep: () => void showProfiles(),
-    onOther() {
+  openAsk(menu, {
+    input, question: `Take ${gone.club.name} away?`, words: 'Their stars and stamps go too.',
+    yes: { name: `Keep ${gone.club.name}`, icon: 'shirt', onPress: () => void showProfiles() },
+    other: { name: 'Take away', icon: 'minus', onPress() {
       profiles.takeAway(gone.id);
       const [next] = profiles.all();
       if (next && !profiles.now()) profiles.play(next.id);
       void showProfiles();
-    },
+    } },
+    onBack: () => void showMyPlayer(),
   });
 }
 

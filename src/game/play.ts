@@ -20,6 +20,7 @@ import { createHud } from './hud/hud.ts';
 import { openPauseCard } from './hud/pause_card.ts';
 import type { Input } from './input/input.ts';
 import { createMatchSounds } from './match_sounds.ts';
+import { createMatchStart } from './match_start.ts';
 import { type Outcome, outcomeOf } from './ending/outcome.ts';
 import { createStory } from './ending/story.ts';
 import { createReplay } from './replay/replay.ts';
@@ -55,7 +56,7 @@ export interface Game {
  * Puts a game on the screen and runs it. Who plays is decided in setup.ts. For checks, the address can also say
  * `quality=low`, `view=close`, `mute` and `debug`.
  */
-export function startGame(container: HTMLElement, { input, onExit, onOver, onStep, mode, opening = false, replays = false, plan: decided }: {
+export function startGame(container: HTMLElement, { input, onExit, onOver, onStep, mode, opening = false, waits = true, replays = false, plan: decided }: {
   input: Input;
   /** She chose to stop. */
   onExit(): void;
@@ -66,6 +67,8 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
   mode: Mode;
   /** A look round the arena before the first kick-off of a match. */
   opening?: boolean;
+  /** A match begins only when somebody presses something. False is for a film, where nobody can. */
+  waits?: boolean;
   /** Great goals and hoops of a match are seen once more. */
   replays?: boolean;
   /** Who plays whom, when that has been decided already, as in the campaign. */
@@ -164,6 +167,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
   picture.append(workbench.thoughts);
   hud.element.append(...crew.onTop, ...(replay ? [replay.sign] : []));
   picture.append(hud.element);
+  const start = rules && waits ? createMatchStart({ input, layer: hud.element, audio }) : undefined;
   screen.append(workbench.element);
 
   function onEvent(event: MatchEvent) {
@@ -200,11 +204,14 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
   }
 
   function drawFrame(seconds: number) {
+    // First, because the buttons are read again for each question: then pause is never taken for a start.
+    const isAsked = start?.asked(begun && !paused && !crew.holds ? seconds : 0);
     if (!paused && (input.pressed('pause') || (isShared && begun && input.seats.missing() >= 0))) pause();
-    if (begun && !paused && !replay?.isOn && input.pressed('view')) crew.change();
+    else if (isAsked) start?.begin();
+    if (begun && !paused && !replay?.isOn && !start?.holds && input.pressed('view')) crew.change();
     const seen = begun && !paused ? seconds : 0;
-    // The match waits for the opening and for a replay, but nothing in the picture does.
-    const moved = crew.holds || replay?.isOn ? 0 : seen;
+    // The match waits for the opening, for somebody to start it and for a replay, but nothing in the picture does.
+    const moved = crew.holds || start?.holds || replay?.isOn ? 0 : seen;
     if (moved) play(seconds);
     if (match.state.clock?.phase === 'over' && !leaving) {
       sinceOver += moved;
@@ -291,6 +298,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
       audio?.setHype(1);
       workbench.dispose();
       crew.dispose();
+      start?.dispose();
       replay?.dispose();
       show.dispose();
       for (const way of ways) way.dispose();

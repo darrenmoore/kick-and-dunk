@@ -7,14 +7,14 @@ import { createLettering, isCalm, takeLettersOut } from '../../presentation/libr
 import { createPlayerStand } from '../../presentation/player_stand.ts';
 import { herTeam, whoSheIs } from '../arcade/choice.ts';
 import { colorOf } from '../arcade/pictures.ts';
-import { pictureButton } from '../campaign/buttons.ts';
-import { icon } from '../campaign/icons.ts';
 import { dances } from '../ending/dances.ts';
 import type { Input } from '../input/input.ts';
 import { padCap } from '../input/key_caps.ts';
 import { openMenu, type Way } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
+import { pictureButton, wayOn } from '../menus/pieces/button.ts';
 import { choiceCard } from '../menus/pieces/card.ts';
+import { icon } from '../menus/pieces/icons.ts';
 import { createNameBox } from '../menus/pieces/name_box.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
@@ -23,12 +23,16 @@ import { lookFrom, myPlayer } from './kept.ts';
 import './my_player.css';
 
 const PIXELS = 224;
+/** As wide as the widest card, which is cut to the narrow ones. Narrower, and a long ponytail ends in a straight line. */
+const ASPECT = 1.9;
 /** In radians: a little to one side, and with her back to us. */
 const FACING = { front: 0.4, back: 2.75 };
 const TURN = 0.8;
 const DANCE_MS = 1900;
-/** So that they are all there at once, as big as they can be. */
-const columnsFor = (many: number): number => (many <= 6 ? 3 : many <= 8 ? 4 : many <= 10 ? 5 : 6);
+/** More than this are on another page. */
+const ON_A_PAGE = 12;
+/** So that they are as big as they can be. */
+const columnsFor = (many: number): number => (many <= 6 ? 3 : many <= 8 ? 4 : many <= 10 ? 5 : 4);
 
 /** Her own player, big on the turntable, and everything there is to wear. The ring only tries on, and a press keeps. Nothing has to be saved. */
 export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam, onTakeAway }: {
@@ -82,7 +86,7 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   }
 
   // Pictures of her with each thing on, one at a time while the page goes on moving. They share one canvas, because a browser allows only a few.
-  const portraits = createPortraits(PIXELS);
+  const portraits = createPortraits(PIXELS, ASPECT);
   const drawn = new Map<string, string>();
   let toDraw: { key: string; look: Player; thing: Thing; place: Element }[] = [];
   function drawNext() {
@@ -105,13 +109,23 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   });
   const caps = [el('span', { className: 'cap' }), el('span', { className: 'cap' })] as const;
   const grid = el('div', { className: 'grid' });
+  /** Everything on this tab, and what of it is on the page that she sees. */
+  let all: readonly Thing[] = [];
   let things: readonly Thing[] = [];
+  let sheet = 0;
+  const sheets = () => Math.ceil(all.length / ON_A_PAGE);
+  const [before, after] = [wayOn('left', () => showSheet(sheet - 1)), wayOn('right', () => showSheet(sheet + 1))];
+  const count = el('b');
+  const pager = el('p', { className: 'sheets' }, before.element, count, after.element);
   let cards: HTMLButtonElement[] = [];
   let columns = 1;
 
   function showCards() {
-    things = tabs[tab]?.things() ?? [];
-    columns = columnsFor(things.length);
+    all = tabs[tab]?.things() ?? [];
+    things = all.slice(sheet * ON_A_PAGE, (sheet + 1) * ON_A_PAGE);
+    // Every page of a tab is laid out as the fullest one, or the cards would change size.
+    const most = Math.min(all.length, ON_A_PAGE);
+    columns = columnsFor(most);
     toDraw = [];
     cards = things.map((thing, i) => {
       const card = choiceCard({ name: thing.name, picture: '' }, thing.isOn(now), () => pick(i));
@@ -127,14 +141,31 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
       return !picture;
     });
     grid.style.setProperty('--columns', String(columns));
-    grid.style.setProperty('--rows', String(Math.max(2, Math.ceil(things.length / columns))));
+    grid.style.setProperty('--rows', String(Math.max(2, Math.ceil(most / columns))));
     grid.replaceChildren(...cards);
+    pager.hidden = sheets() < 2;
+    count.textContent = `${sheet + 1} of ${sheets()}`;
+    before.show(sheet > 0);
+    after.show(sheet < sheets() - 1);
+  }
+  /** Another page of the same tab. `to` is the card there that gets the ring. */
+  function showSheet(next: number, to = 0) {
+    sheet = next;
+    showCards();
+    cards[Math.min(to, cards.length - 1)]?.focus();
+    sound('menu-move');
   }
   function showTab(to: number) {
     if (to === tab && cards.length) return;
     tab = to;
+    openPicked();
     tabButtons.forEach((button, i) => button.setAttribute('aria-current', String(i === tab)));
     showCards();
+  }
+  /** Turns to the page with what she has on. */
+  function openPicked() {
+    const on = (tabs[tab]?.things() ?? []).findIndex((thing) => thing.isOn(now));
+    sheet = Math.max(0, Math.floor(on / ON_A_PAGE));
   }
   const focusPicked = () => (cards[things.findIndex((thing) => thing.isOn(now))] ?? cards[0])?.focus();
 
@@ -181,25 +212,29 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   });
   showNumber();
 
-  const luck = pictureButton('Surprise me!', 'dice', 'luck', () => {
-    beforeSurprise = now;
+  const luck = pictureButton('Surprise me!', 'dice', 'purple', () => {
+    // Pressed again and again, Put back still leads to how she was before the first one.
+    beforeSurprise ??= now;
     keep({ ...now, ...dressUp(now), role: now.role });
+    openPicked();
     showCards();
     face(false);
     sound('crowd-wow');
     dance();
   });
-  const undo = pictureButton('Put back', 'again', 'undo', () => {
+  const undo = pictureButton('Put back', 'again', 'purple', () => {
     if (!beforeSurprise) return;
-    const back = beforeSurprise;
+    // Only her looks: she may have changed her name or number since.
+    const back = { ...beforeSurprise, name: now.name, number: now.number };
     beforeSurprise = undefined;
     luck.focus();
     keep(back);
+    openPicked();
     showCards();
   });
   undo.hidden = undo.disabled = true;
   const turnButton = (to: 'left' | 'right', by: number) => {
-    const button = pictureButton('', to, 'turn', turn(by));
+    const button = pictureButton('', to, 'purple turn', turn(by));
     button.ariaLabel = `Turn ${to}`;
     return button;
   };
@@ -208,17 +243,26 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   const screen = el('section', { className: 'title my-player', ariaLabel: 'Dress up' },
     el('h1', { ariaLabel: 'Dress up' }, title.element),
     el('nav', { className: 'tabs' }, caps[0], ...tabButtons, caps[1]),
-    grid,
+    el('div', { className: 'closet' }, grid, pager),
     el('div', { className: 'about-her' }, turnButton('left', -TURN), name, number, turnButton('right', TURN)),
     el('div', { className: 'lucky' }, luck, undo),
-    ...(onTeam ? [pictureButton('Our team', 'shirt', 'to-team', () => leave(onTeam))] : []),
-    ...(onTakeAway ? [pictureButton('Take away', 'minus', 'take-away', () => leave(onTakeAway))] : []),
+    ...(onTeam ? [pictureButton('Our team', 'shirt', 'purple to-team', () => leave(onTeam))] : []),
+    ...(onTakeAway ? [pictureButton('Take away', 'minus', 'purple take-away', () => leave(onTakeAway))] : []),
     backButton(input));
   screen.style.setProperty('--team', colorOf(now.team));
   menu.replaceChildren(screen);
   showTab(0);
-  showCards();
-  tabButtons[0]?.setAttribute('aria-current', 'true');
+
+  /** Past the edge of the cards is the next page of them, and the ring comes in on the other side of it. */
+  function turnsSheet(way: Way, card: number): boolean {
+    const [column, row] = [card % columns, Math.floor(card / columns)];
+    const by = way === 'right' && column === columns - 1 || way === 'down' && card + columns >= ON_A_PAGE ? 1
+      : way === 'left' && column === 0 || way === 'up' && row === 0 ? -1 : 0;
+    if (!by || sheet + by < 0 || sheet + by >= sheets()) return false;
+    const lastRow = Math.ceil(ON_A_PAGE / columns) - 1;
+    showSheet(sheet + by, way === 'up' ? lastRow * columns + column : way === 'down' ? column : row * columns + (way === 'left' ? columns - 1 : 0));
+    return true;
+  }
 
   function steer(way: Way): boolean {
     const at = document.activeElement;
@@ -227,12 +271,17 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
       return true;
     }
     const card = cards.findIndex((each) => each === at);
+    if (card >= 0 && turnsSheet(way, card)) return true;
     if (way === 'up' && card >= 0 && card < columns) tabButtons[tab]?.focus();
-    else if (way === 'down' && tabButtons.some((each) => each === at)) focusPicked();
+    else if (way === 'down' && at && isTab(at)) focusPicked();
     else return false;
     sound('menu-move');
     return true;
   }
+
+  const isTab = (each: Element) => tabButtons.some((button) => button === each);
+  /** A tab opens as soon as the ring is on it. So from anywhere else only the open one can be reached, and from a card none: up from there is in steer(). */
+  const mayGo = (from: Element, to: Element) => !isTab(to) || isTab(from) || (to === tabButtons[tab] && !grid.contains(from));
 
   let closeMenu: (() => void) | undefined;
   function leave(then: () => void = onHome) {
@@ -261,11 +310,17 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   })();
 
   return {
-    /** Her player is there, and the pictures of the first tab, so that nothing fills in while the page is swept back. */
-    ready: Promise.resolve().then(() => { while (toDraw.length) drawNext(); }),
+    /**
+     * Her player is there, and the pictures of the first tab, so that nothing fills in while the page is swept back. The first time that the stand is
+     * drawn takes long enough to miss a short press, so that comes before the ring as well.
+     */
+    ready: Promise.resolve().then(async () => {
+      while (toDraw.length) drawNext();
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    }),
     begin() {
       closeMenu = openMenu(screen, {
-        input, steer,
+        input, steer, mayGo,
         back: () => (nameBox.isTyping() ? endTyping() : leave()),
         turnPage(by) {
           showTab((tab + by + tabs.length) % tabs.length);

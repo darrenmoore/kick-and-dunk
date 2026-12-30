@@ -1,8 +1,8 @@
 import { el } from '../../../tools/shared/dom.ts';
 import { facesOf } from '../arcade/faces.ts';
-import { pictureButton } from '../campaign/buttons.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
 import { choiceCard } from '../menus/pieces/card.ts';
 import { createNameBox } from '../menus/pieces/name_box.ts';
 import { answerOnce, questionPage } from '../menus/pieces/page.ts';
@@ -38,7 +38,7 @@ export function openNewPlayer(menu: HTMLElement, options: {
     cards.forEach((card, i) => (looks[i] === look ? card.setAttribute('aria-current', 'true') : card.removeAttribute('aria-current')));
   }
   const answer = answerOnce(() => closeMenu());
-  const done = pictureButton('That is me!', 'play', 'start', () => {
+  const done = pictureButton('That is me!', 'play', 'yellow', () => {
     name.endTyping();
     const look: MyLook = { ...lookFrom(now), name: ownName ?? now.name };
     answer(() => openTeamPages(menu, {

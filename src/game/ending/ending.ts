@@ -5,9 +5,10 @@ import type { Quality } from '../../presentation/arena/piece.ts';
 import result from '../../presentation/graphics/result.ts';
 import { addGraphic } from '../../presentation/library/graphic.ts';
 import { takeLettersOut } from '../../presentation/library/lettering.ts';
-import { ICONS as TOUR_ICONS } from '../campaign/icons.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
+import type { Icon } from '../menus/pieces/icons.ts';
 import { gameNumber } from '../saved/game_number.ts';
 import { settings } from '../settings.ts';
 import { gameAudio } from '../sound.ts';
@@ -19,11 +20,6 @@ import { planEnding } from './plan.ts';
 import { createEndingScene, type EndingScene } from './scene.ts';
 import { type Part, readSeen, writeSeen } from './seen.ts';
 import { createTimeline } from './timeline.ts';
-
-/** 24 by 24. */
-const ICONS = {
-  again: '<path d="M12 3a9 9 0 0 1 7.6 4.200L22 5v7.500h-7.500l2.600-2.700A5.600 5.600 0 0 0 6.700 10H3.200A9 9 0 0 1 12 3ZM12 21a9 9 0 0 1-7.600-4.200L2 19v-7.500h7.500l-2.600 2.700A5.600 5.600 0 0 0 17.300 14h3.500A9 9 0 0 1 12 21Z" />',
-};
 
 /** A stall is not made up for, or everything that waited would happen at once. */
 const LONGEST_FRAME = 0.1;
@@ -39,8 +35,8 @@ export interface OwnEnding {
   words?: string;
   /** How many of the other side may be there. */
   others: number;
-  /** The first one is the big one. `icon` is the inside of an SVG 24 by 24. */
-  choices: readonly { name: string; icon: string; onPress(): void }[];
+  /** The first one is the big one. */
+  choices: readonly { name: string; icon: Icon; onPress(): void }[];
   listenAfterSeconds: number;
   /** Whatever else is on this page, as it comes into sight. */
   begin(screen: HTMLElement, later: (seconds: number, run: () => void) => void): void;
@@ -64,7 +60,7 @@ interface EndingOptions {
   own?: OwnEnding;
 }
 
-/** What comes after a match: how it went, the players taking it their own way, and what next: Arcade or a rematch. */
+/** What comes after a match: how it went, the players taking it their own way, and what next: another match or the same again. */
 export function createEnding({ stage, menu, input, quality, outcome, mute, ask, onRematch, onArcade, onMusic, own }: EndingOptions) {
   const timeline = createTimeline();
   const before = readSeen(localStorage);
@@ -79,24 +75,18 @@ export function createEnding({ stage, menu, input, quality, outcome, mute, ask, 
       onSound: (id) => mute || gameAudio().play(id),
     });
   } catch (error) {
-    // The score and Rematch matter more.
+    // The score and the buttons matter more.
     console.error('The players at the end would not come:', error);
   }
 
-  const button = (name: string, icon: string, className: string, onPress: () => void) => {
-    const made = el('button', { type: 'button', className, disabled: true });
-    made.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
-    made.append(name);
-    made.addEventListener('click', () => {
-      closeMenu?.();
-      closeMenu = undefined;
-      for (const each of buttons) each.disabled = true;
-      onPress();
-    });
-    return made;
-  };
-  const choices = own?.choices ?? [{ name: 'Back to Arcade', icon: TOUR_ICONS.bolt, onPress: onArcade }, { name: 'Rematch', icon: ICONS.again, onPress: onRematch }];
-  const buttons = choices.map(({ name, icon, onPress }, i) => button(name, icon, i ? 'second' : 'start', onPress));
+  const choices: OwnEnding['choices'] = own?.choices ?? [{ name: 'New match', icon: 'bolt', onPress: onArcade }, { name: 'Again', icon: 'again', onPress: onRematch }];
+  const buttons = choices.map(({ name, icon, onPress }, i) => pictureButton(name, icon, i ? 'purple' : 'yellow', () => {
+    closeMenu?.();
+    closeMenu = undefined;
+    for (const each of buttons) each.disabled = true;
+    onPress();
+  }));
+  for (const each of buttons) each.disabled = true;
   const layer = el('div', { className: 'layer' });
   const screen = el('section', { className: 'title ending', ariaLabel: 'Full time' }, layer, el('div', { className: 'choices' }, ...buttons), gameNumber(outcome.game));
   screen.dataset.ending = outcome.result.ending;

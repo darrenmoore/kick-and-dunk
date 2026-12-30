@@ -1,6 +1,7 @@
 import { cfg } from '../../content/config.ts';
 import type { HalfAction, Input, MenuAction } from '../input/input.ts';
 import { gameAudio } from '../sound.ts';
+import './pieces/pieces.css';
 
 export type Way = Exclude<MenuAction, 'pick' | 'back' | 'before' | 'after'>;
 const ARROWS: Readonly<Record<string, Way>> = {
@@ -17,6 +18,8 @@ interface MenuOptions {
   sideways?: (way: 'left' | 'right') => boolean;
   /** Asked first about every way, by a page that knows better than "the nearest one" where each leads. Answers whether it did something with it. */
   steer?: (way: Way) => boolean;
+  /** Whether the ring may go from one thing to another. Left out, it may go to whatever is nearest. */
+  mayGo?: (from: HTMLElement, to: HTMLElement) => boolean;
   /** Keys are tried out on this page, so of two people at one keyboard their own keys move the ring here, but press nothing. */
   triesKeys?: boolean;
   /** It came up in the middle of play. Whoever did not stop it may still be tapping to shoot, and that is not a choice. */
@@ -34,8 +37,14 @@ const CHOSEN = 'data-chosen';
 const buttonUnder = ({ target }: Event) => (target instanceof Element ? target.closest('button, a') : null);
 /** Shared by all menus, because the first click may have opened another one. */
 let clicked: Element | null = null;
-/** The second half of a double click, on something that has only just come under the mouse. She did not mean to press that. */
-const isLeftOver = (event: MouseEvent) => event.detail > 1 && buttonUnder(event) !== clicked;
+/**
+ * The second half of a double click, on something that has only just come under the mouse. She did not mean to press that. Back is in the same
+ * place on every page, and may even be the same button, so there a second one never counts.
+ */
+function isLeftOver(event: MouseEvent): boolean {
+  const button = buttonUnder(event);
+  return event.detail > 1 && (button !== clicked || button?.matches('[data-back]') === true);
+}
 
 /** The nearest thing to choose that way, liking what is straight ahead better than what is off to one side. */
 function nextTo(from: Element, choices: readonly HTMLElement[], way: Way): HTMLElement | undefined {
@@ -59,7 +68,7 @@ function nextTo(from: Element, choices: readonly HTMLElement[], way: Way): HTMLE
  * Makes the buttons, links and sliders in `root` work by mouse, keyboard and gamepad, with sounds. Only one menu can be
  * open at a time: close this one before opening another. Returns the function that closes it.
  */
-export function openMenu(root: HTMLElement, { input, back, isBusy, sideways, steer, triesKeys, midPlay = false, turnPage }: MenuOptions): () => void {
+export function openMenu(root: HTMLElement, { input, back, isBusy, sideways, steer, mayGo, triesKeys, midPlay = false, turnPage }: MenuOptions): () => void {
   const choices = () => [...root.querySelectorAll<HTMLElement>('button:enabled, a, input')];
   let isClosed = false;
   const openedAt = performance.now();
@@ -88,7 +97,7 @@ export function openMenu(root: HTMLElement, { input, back, isBusy, sideways, ste
       from.dispatchEvent(new Event('input'));
       return;
     }
-    const to = from ? nextTo(from, choices(), way) : choices()[0];
+    const to = from ? nextTo(from, choices().filter((choice) => mayGo?.(from, choice) ?? true), way) : choices()[0];
     if (!to) return;
     to.focus();
     gameAudio().play('menu-move');

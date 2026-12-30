@@ -4,8 +4,8 @@ import { createLogoBalls } from './logo.ts';
 import './wipe.css';
 
 /** Nothing moves for long while a match is being built, but a wipe goes on by itself: only the browser's own animations do. */
-const COVER_MS = 420;
-const UNCOVER_MS = 460;
+export const COVER_MS = 260;
+const UNCOVER_MS = 300;
 const BANDS = 5;
 
 /**

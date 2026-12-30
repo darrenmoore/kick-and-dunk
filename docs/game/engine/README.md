@@ -6,7 +6,7 @@ events. `src/simulation/types.ts` is the agreement between them all. Read it fir
 
 - [adding.md](adding.md): add a button, an element's rules, an event with its sound, something to hit, a slider,
   a player action.
-- [testing.md](testing.md): test and measure it in Node, play it with scripted keys, the address settings.
+- [../tests/](../tests/README.md): test and measure it in Node, play it with scripted keys, the address settings.
 - [gotchas.md](gotchas.md): what you see, why, and what to do.
 
 How players look and move is in [../character/](../character/README.md), the pitch in

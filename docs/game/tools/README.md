@@ -3,7 +3,7 @@
 Each page in `tools/` makes one kind of thing: a player, an arena, [a move](../moves/README.md#the-page), later an effect. The owner
 and their daughter use them, so a page needs no explaining: one view of the real thing, one short panel,
 Save. No timeline, no tabs, no settings only a programmer would understand. Two only show things, and have nothing to save:
-[the library](../library/README.md), which has tabs, and `/tools/games/`, which has a timeline because it plays
+[the library](../library/README.md), which has tabs (so does the sound page, because choosing music is a job of its own), and `/tools/games/`, which has a timeline because it plays
 [saved games](../match/saved-games.md).
 
 - [new-tool.md](new-tool.md): add a page, from an empty folder to a passing test.

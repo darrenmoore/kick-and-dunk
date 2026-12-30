@@ -61,7 +61,7 @@ changes it: she becomes its star, and whom she plays changes only if the two can
 - **Two that look too much alike** never meet: `looksLike`. Red and the USA, and Thailand and Sunset.
 - **On the tour** `homeSide()` in `campaign/match_plan.ts` says who is at home, and the hello, the match, the ending, the final's crowd and the map all ask there. In
   her own country, or that of a team like it, it is the first team that she can meet, with the words in `tour.standIn`.
-- The tour asks once, before the map, if she never said. Later it is the button under Home.
+- The tour asks once, before the map, if she never said. Later it is the button under Passport.
 
 ## Pitch size
 
@@ -80,7 +80,7 @@ Without a screen, on easy with the clumsy script, 20 matches each: Small has 18 
    in the address of the page still wins, for checks.
 3. `Plan.start()` makes the `Recipe`, which is kept with a [saved game](saved-games.md). Whatever else she may choose one day has to end up in
    there, or old games will not play the same again. `tests/simulation/arcade-kinds.test.ts` plays every kind to its end, twice.
-4. Rematch starts the same `Plan` with other luck. Back to Arcade on the ending, or stopping halfway, comes back to the screen.
+4. Again starts the same `Plan` with other luck. New match on the ending, or stopping halfway, comes back to the screen.
 
 **Who she is** counts everywhere: `whoSheIs()` is asked by the title, the tour and practice too.
 
@@ -113,14 +113,14 @@ still show two.
   it calls itself. Two of one kind say the same, so then both are asked. To choose again: Change controls, Back, or a press on something that is nobody's, until both have a face.
 - **In the menus** after joining on one keyboard, each half works: its own directions move the ring, and its keys for passing and shooting press.
   They are read from what each has as keys (`input.halfKey()`), and `openMenu()` listens to them. Arrows, Enter, Space and Escape always work as well, for whoever reaches for them.
-  A name that is being typed gets its letters. On the Controls screen (`triesKeys`) their keys move the ring but press nothing, because there they are tried out: use Enter or the mouse.
+  A name that is being typed gets its letters. In Settings, Controls, Change buttons (`triesKeys`) their keys move the ring but press nothing, because there they are tried out: use Enter or the mouse.
   When one of two stops the game, the other may still be tapping to shoot. On the pause card (`midPlay`) such a press counts once nobody has made one for a moment
   (`controls.stillTapping`), also on gamepads. Campaign, Practice and choosing somebody in Teams are for one, so from there on nobody has a half until two people join again.
 - **Controls of their own** are in `src/game/input/controls.ts`: for each person one set for a whole keyboard, one for each half, and one for a gamepad, each with
   its changes. Those of the first are also the ones of somebody who plays alone, where they always were in `localStorage`. The second has `.2` behind the same name.
-- **A key belongs to one of them.** Taking one that the other has swaps the two, and the Controls screen says so. If what was kept clashes, the second gives way.
+- **A key belongs to one of them.** Taking one that the other has swaps the two, and Change buttons says so. If what was kept clashes, the second gives way.
   Two gamepads have nothing to do with each other.
-- **The Controls screen** has a tab for each while two people play, with only what they play on. L1 and R1 turn it. Whatever is held lights up, also on a tab that is
+- **Controls in Settings,** and Change buttons in it, have a tab for each while two people play, with only what they play on. L1 and R1 turn it. In Change buttons whatever is held lights up, also on a tab that is
   not open, so a keyboard that misses keys is found out there.
 
 - **In the match** each is their own player: `planGame()` gets them as `her` and `friend`, already in their teams. When only the address says `two`, the other is the star of the
@@ -132,7 +132,7 @@ still show two.
 - **Against each other there is no quiet help, no style of the other team, and nothing is remembered** about wins: somebody always wins.
 - **In the match** each has their own ring, name, hints and colour (`colorOfPerson()`): whole and cyan, or broken and pink. Both teams are cheered for when a person
   plays in each, and each then has a Hype bar.
-- **Each can change player or not.** Settings has a row for each of the two while they play. The mark on the teammate they would get is in their colour.
+- **Each can change player or not.** Playing in Settings has a row for each of the two while they play. The mark on the teammate they would get is in their colour.
 
 ## Look at it
 

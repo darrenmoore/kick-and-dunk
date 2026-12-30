@@ -1,7 +1,12 @@
 import { el } from '../../../tools/shared/dom.ts';
 import { capFor, runCaps } from '../input/key_caps.ts';
 import type { Input } from '../input/input.ts';
-import { openMenu } from './navigate.ts';
+import { openMenu } from '../menus/navigate.ts';
+import { backButton } from '../menus/pieces/back.ts';
+import { pictureButton, replay, wayOn } from '../menus/pieces/button.ts';
+import { icon } from '../menus/pieces/icons.ts';
+import { answerOnce } from '../menus/pieces/page.ts';
+import { gameAudio } from '../sound.ts';
 import './how_to_play.css';
 
 /** Somebody running to the right, 100 tall, with the feet on 0,0. `turned` makes them run to the left. */
@@ -21,8 +26,13 @@ const GOAL = '<g class="goal" transform="translate(-6 0)"><path class="net" d="M
 const HOOP = '<g class="hoop"><path class="board" d="M262 24H274V80H262Z" /><path class="net" d="M214 68 224 98M226 68 230 98M238 68V98M250 68 246 98M262 68 252 98M217 80H259M222 92H254" /><path class="ring" d="M212 67H262" /><path class="pole" d="M270 80V152" /></g>';
 const path = (d: string) => `<path class="way" d="${d}" />`;
 
-/** The whole game in six pictures. `caps` are the keys for it. */
+/** The whole game in a few pictures. `caps` are the keys for it. */
 const STEPS: readonly { title: string; does: readonly (string | ((input: Input) => HTMLElement))[]; drawing: string; caps: (input: Input) => HTMLElement[] }[] = [
+  {
+    // She starts on the left in blue, and the goal on that side is the one that she must not score in.
+    title: 'Score this way!', does: ['Get the ball in over there!'], caps: () => [],
+    drawing: `${kid(48, 'blue', 'M-10-46-24-34M10-46 26-40', RUN)}${ball(98, 137)}${[126, 158, 190].map((x) => `<path class="run" d="M${x} 122h11l13 14-13 14h-11l13-14Z" />`).join('')}${GOAL}`,
+  },
   {
     title: 'Run to the ball', does: ['Hold', (input) => capFor(input, 'run'), 'to go faster!'], caps: runCaps,
     drawing: `<path class="wind" d="M8 96H34M2 114H30M12 132H36" />${kid(92, 'blue', 'M-10-46-24-34M10-46 26-40', RUN)}${path('M128 118H204')}${ball(236, 136)}`,
@@ -50,32 +60,63 @@ const STEPS: readonly { title: string; does: readonly (string | ((input: Input) 
   },
 ];
 
-/** She starts on the left in blue, by the blue goal, which is the one that she must not score in. */
-const SCORE_THIS_WAY = `<svg viewBox="0 0 700 100" aria-hidden="true"><path class="grass" d="M-1000 68H1700V100H-1000Z" />
-  <g transform="translate(18 -21) scale(.72)">${kid(76, 'blue', 'M-10-46-24-34M10-46 26-40', RUN)}${ball(142, 137)}</g>
-  ${[190, 270, 350, 430, 510].map((x) => `<path class="run" d="M${x} 62h18l22 18-22 18h-18l22-18Z" />`).join('')}
-  <g transform="translate(388 -46) scale(.92)">${GOAL}</g></svg>`;
+/** What to do and which of her keys does it, one picture at a time, over the page that it is opened from. `onTry` is what the last one leads to. */
+export function openHowToPlay(root: HTMLElement, { input, onTry, onClose }: { input: Input; onTry(): void; onClose(): void }): () => void {
+  let at = 0;
+  const card = el('div', { className: 'step' });
+  const next = pictureButton('Next', 'right', 'yellow', () => (at < STEPS.length - 1 ? show(at + 1) : answer(onTry)));
+  const turn = (by: -1 | 1) => {
+    if (!STEPS[at + by]) return;
+    show(at + by);
+    gameAudio().play('menu-move');
+  };
+  const [before, after] = [wayOn('left', () => turn(-1)), wayOn('right', () => turn(1))];
+  const page = el('section', { className: 'title question how-to', ariaLabel: 'How to play' },
+    el('h1', { className: 'dialog-title' }, 'How to play'), el('div', { className: 'middle' }, before.element, card, after.element), next, backButton(input));
 
-/** What to do and which of her keys does it, in a few pictures. */
-export function openHowToPlay(root: HTMLElement, { input, onClose }: { input: Input; onClose: () => void }) {
-  const done = el('button', { type: 'button', className: 'yellow' }, 'Got it!');
-  const aim = el('div', { className: 'aim' }, el('h2', {}, 'Score this way!'));
-  aim.insertAdjacentHTML('beforeend', SCORE_THIS_WAY);
-  root.replaceChildren(el('section', { className: 'controls how-to', ariaLabel: 'How to play' },
-    el('h1', { className: 'dialog-title' }, 'How to play'),
-    aim,
-    el('ol', {}, ...STEPS.map(({ title, does, drawing, caps }) => {
-      const step = el('li', {}, el('div', {}, el('h2', {}, title), el('p', {}, ...caps(input)), el('p', { className: 'does' }, ...does.map((part) => (typeof part === 'string' ? part : part(input))))));
-      step.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 280 170" aria-hidden="true"><path class="grass" d="M-300 118H580V175H-300Z" />${drawing}</svg>`);
-      return step;
-    })),
-    el('footer', {}, done)));
+  const using = () => `${input.lastUsed()} ${input.padMake()}`;
+  let drawnFor = '';
+  function draw() {
+    const step = STEPS[at];
+    if (!step) return;
+    drawnFor = using();
+    const { title, does, drawing, caps } = step;
+    card.innerHTML = `<svg viewBox="0 0 280 170" aria-hidden="true"><path class="grass" d="M-300 118H580V300H-300Z" />${drawing}</svg>`;
+    card.append(
+      el('div', {}, el('h2', {}, title), el('p', {}, ...does.map((part) => (typeof part === 'string' ? part : part(input))))),
+      el('p', { className: 'caps' }, ...caps(input)),
+      el('p', { className: 'count' }, `${at + 1} of ${STEPS.length}`));
+  }
+  function show(to: number) {
+    at = to;
+    draw();
+    replay(card, 'turns');
+    const isLast = at === STEPS.length - 1;
+    next.innerHTML = icon(isLast ? 'ball' : 'right');
+    next.append(isLast ? 'Try it!' : 'Next');
+    before.show(at > 0);
+    after.show(!isLast);
+  }
+  show(0);
+  root.append(page);
 
   const close = () => {
     closeMenu();
-    root.replaceChildren();
-    onClose();
+    page.remove();
   };
-  done.addEventListener('click', close, { once: true });
-  const closeMenu = openMenu(root, { input, back: close });
+  const answer = answerOnce(close);
+  const closeMenu = openMenu(page, {
+    input, back: () => answer(onClose),
+    sideways(way) {
+      if (document.activeElement !== next) return false;
+      turn(way === 'left' ? -1 : 1);
+      return true;
+    },
+    // Another controller, or the keys after all: then the pictures of the buttons change too.
+    isBusy() {
+      if (using() !== drawnFor) draw();
+      return false;
+    },
+  });
+  return close;
 }

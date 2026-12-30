@@ -18,13 +18,14 @@ in it are step-by-step guides and gotchas.
 | Change the pitch, goals, hoops or where the camera stands, or add scenery, elements, floors or arenas | [arena/](arena/README.md) |
 | Change how the computer plays, or how hard it is to beat | [ai/](ai/README.md) |
 | Make another team with a style of its own, or change the quiet help after lost matches | [ai/teams.md](ai/teams.md) |
-| Change what comes after what: countdown, full time, winning and losing, Rematch. Add a match type or a menu entry | [match/](match/README.md) |
+| Change what comes after what: countdown, full time, winning and losing, playing again. Add a match type or a menu entry | [match/](match/README.md) |
 | Change the tour round the world: the map, a country, the captain's hello, the stamps and the passport | [campaign/](campaign/README.md) |
 | See what happened in a match that somebody played, or play it again | [match/saved-games.md](match/saved-games.md) |
 | Play a sound, or add or change sounds and music | [audio/](audio/README.md) |
 | Add or change an effect (burst, confetti, trail) or a graphic (big words, Hype bar), or show one in a match | [library/](library/README.md) |
 | Change the title screen, or show players posing close up | [showcase/](showcase/README.md) |
 | Make a video or a trailer of the game | [marketing-video/](marketing-video/README.md) |
+| Check a change, or write or run any test | [tests/](tests/README.md) |
 | Build or change a page in `tools/` | [tools/](tools/README.md) |
 | Add or change a setting, a team, controls, or a kind of saved file | [content/](content/README.md) |
 
@@ -33,7 +34,7 @@ what we know.
 
 | Folder | Covers | Written in |
 |---|---|---|
-| `camera/`, the rest of it | Photos | 070 |
+| `camera/`, the rest of it | Photos | a small wish in `docs/build/parked/` |
 
 ## Where things are written down
 

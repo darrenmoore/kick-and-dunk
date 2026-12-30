@@ -1,9 +1,9 @@
 /* One question on a page of its own, over .title in title.css: 1em is a hundredth of a 16:9 picture's width. */
 .title.question { display: block; background: rgb(22 8 62 / 72%); }
-.question > *, #menu .question > .start { position: absolute; }
+.question > * { position: absolute; }
 .question [hidden] { display: none !important; }
-#menu .title.question > .piece.back { position: absolute; top: 1.8em; left: 2em; }
-.question h1 { top: 0.45em; left: 50%; width: max-content; max-width: 14em; margin: 0; padding: 0 0.1em; background: linear-gradient(#fff9b8 20%, #ffd91f 52%, #ffa514 56%) text; color: transparent; font: inherit; font-size: 4.6em; line-height: 1.1; text-align: center; text-transform: uppercase; filter: drop-shadow(0 0.06em 0 #a63c00); translate: -50% 0; }
+/* Between the way back and the other corner. */
+.question h1 { top: 0.45em; left: 50%; width: max-content; max-width: 14.5em; translate: -50% 0; }
 .question .middle { top: calc(50% + 3em); left: 50%; display: flex; justify-content: center; gap: 2.4em; translate: -50% -50%; }
 .question .line { bottom: 2.6em; left: 50%; width: max-content; margin: 0; font-size: 2em; translate: -50% 0; }
 
@@ -20,7 +20,8 @@
 #menu .question .big-card .picture svg { fill: #fff; }
 #menu .question .face-choice { width: 16.8em; height: 23em; }
 .question .face-choice .picture { --picture: 14em; max-height: none; border-radius: 50%; }
-#menu .question .face-choice .text b { font-size: min(2.5em, calc(14.5em / var(--letters, 5) * 1.4)); white-space: nowrap; }
+/* A long name goes on two lines, because smaller than this nobody can read it from the sofa. It may be one word, so it can break anywhere. */
+#menu .question .face-choice .text b { font-size: clamp(1.42em, calc(14.5em / var(--letters, 5) * 1.4), 2.5em); overflow-wrap: anywhere; }
 #menu .question .new-one { border-style: dashed; }
 .question .new-one .picture { background: rgb(255 255 255 / 14%); }
 #menu .question .new-one .picture svg { fill: #fff; }
@@ -36,7 +37,6 @@
 .question .new-you label { display: grid; justify-items: center; gap: 0.3em; }
 .question .new-you label span { color: #ffe14d; font-size: 1.7em; }
 #menu .question .new-you .name-box { width: 8.4em; font-size: 2.6em; }
-#menu .question > .start { bottom: 0.95em; left: 50%; width: 8.6em; margin-left: -4.3em; font-size: 3.6em; animation-delay: 0ms; }
 
 /* A team: its colours, its badge, and then its name. */
 .question .team-choices { top: calc(50% - 18em); left: 5em; display: grid; grid-template-columns: repeat(var(--columns), 14em); grid-auto-rows: 13em; gap: 1.8em; }
@@ -50,7 +50,6 @@
 .question .new-team > b { font-size: 2.6em; text-align: center; }
 .question.name-team .new-team { top: calc(50% - 20em); right: auto; left: 50%; width: 30em; translate: -50% 0; }
 #menu .question .new-team .name-box { width: 11em; font-size: 2.6em; }
-#menu .question .another-name { height: 2.4em; padding: 0 1em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.7em; }
 
 /* Two people, a half each. The colour is the one of their ring in the match. */
 .question .halves { top: calc(50% - 18.5em); left: 50%; display: grid; grid-template-columns: 44em 44em; gap: 4em; translate: -50% 0; }
@@ -62,16 +61,17 @@
 .question .half .hands svg { width: 2.6em; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .question .half .says { min-height: 1.2em; margin: 0; font-size: 2.2em; }
 .question .half .wait { margin: 0; color: #ffe14d; font-size: 3em; }
-.question .half .faces { display: grid; grid-template-columns: repeat(3, 11.6em); justify-content: center; gap: 1.4em; }
-.question .half .face-choice .picture { --picture: 7.4em; }
-#menu .question .half .face-choice { width: 11.6em; height: 11em; padding: 0.3em; }
-#menu .question .half .face-choice .text b { font-size: min(1.8em, calc(10.4em / var(--letters, 5) * 1.4)); }
+.question .half .faces { display: grid; grid-template-columns: repeat(3, 12.4em); justify-content: center; gap: 1.6em; }
+.question .half .face-choice .picture { --picture: 6.5em; }
+#menu .question .half .face-choice { gap: 0.1em; width: 12.4em; height: 10.6em; padding: 0.2em; }
+#menu .question .half .face-choice .text b { font-size: 1.5em; line-height: 1; }
 /* With only one row of them there is room for more. */
-#menu .question .half .faces:not(:has(:nth-child(4))) .face-choice { width: 12.4em; height: 14.5em; }
-.question .half .faces:not(:has(:nth-child(4))) { grid-template-columns: repeat(3, 12.4em); }
-.question .half .faces:not(:has(:nth-child(4))) .face-choice .picture { --picture: 9.6em; }
-#menu .question .half .here { z-index: 1; outline: 0.42em solid #fff; outline-offset: 0.16em; }
-#menu .question .half .taken { opacity: 0.35; }
+#menu .question .half .faces:not(:has(> :nth-child(4))) .face-choice { height: 14.5em; }
+.question .half .faces:not(:has(> :nth-child(4))) .face-choice .picture { --picture: 9.6em; }
+/* Whoever the other person has. The word is over the face, because fainter alone does not say why. */
+.question .half .is-taken { display: none; position: absolute; top: 2em; left: 50%; padding: 0.2em 0.6em 0.3em; border-radius: 0.5em; background: #14122e; font-size: 1.7em; rotate: -6deg; translate: -50% 0; }
+.question .half .taken .is-taken { display: block; }
+.question .half .taken > :not(.is-taken) { opacity: 0.35; }
 /* Which half of the keyboard is free. */
 .question .half .wait { display: grid; justify-items: center; gap: 0.3em; text-align: center; }
 .question .half .wait small { color: #fff; font-size: 0.65em; }
@@ -81,12 +81,15 @@
 .question .half:has(.says kbd) { row-gap: 0.6em; padding-block: 1em; }
 /* Back asks for the controls first then, and its button says so. */
 .question.seated > .back kbd { display: none; }
-.question .half .says kbd, #menu .question .others kbd { min-width: 1.7em; padding: 0.15em 0.4em 0.3em; border: 0.1em solid #fff; border-radius: 0.35em; font: inherit; font-size: 0.75em; text-align: center; }
-#menu .question > .others { position: absolute; right: 2.2em; bottom: 1.5em; display: flex; align-items: center; gap: 0.6em; height: 2.4em; padding: 0 1em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.8em; }
+.question :is(.half .says, .others) kbd { font: inherit; font-size: 0.8em; text-align: center; }
+.question :is(.half .says, .others) kbd:not(.round) { min-width: 1.7em; padding: 0.15em 0.4em 0.3em; border: 0.1em solid #fff; border-radius: 0.35em; }
+#menu .question > .others { position: absolute; right: calc(2.82 * var(--u)); bottom: calc(2.82 * var(--u)); }
 .question .line.go { color: #ffe14d; }
 
-/* Yes or no, about one thing. */
-.question .words { top: calc(50% - 6em); left: 50%; width: max-content; margin: 0; font-size: 2.6em; translate: -50% 0; }
+/* Two answers, under each other: ask.ts. */
+.question .words { top: calc(50% - 4.5em); left: 50%; width: max-content; margin: 0; font-size: 2.6em; translate: -50% 0; }
 .question .answers { top: calc(50% + 1em); left: 50%; display: grid; justify-items: center; gap: 2.4em; translate: -50% 0; }
-#menu .question .answers .start { width: auto; padding: 0 0.8em; font-size: 3.4em; animation-delay: 0ms; }
-#menu .question .answers .quiet { height: 2.4em; padding: 0 1.2em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.7em; }
+
+/* All there is to pick from, over a page like this. */
+.question.asking > :not(.over) { visibility: hidden; }
+.question .pick-one { top: calc(50% - 14em); left: 50%; width: 66em; height: 32em; box-sizing: border-box; translate: -50% 0; }

@@ -96,6 +96,9 @@ makes the same presses play out differently, so a new copy of the game needs new
 
 **The first pictures of a page are a purple loading screen.** `menu()` in `shots.mjs` waits for something on the page (`ready`) and until the wipe has gone.
 
+**A match in a film starts by itself.** Nobody can press there, so `match.ts` says `waits: false`. The real game waits for a press, and a film of its own page has to press
+too.
+
 **Two players** are two lists of presses, and `match.ts` says that nobody's controller is missing. A menu that asks for a controller gets a made-up one from
 `window.pads`.
 

@@ -1,13 +1,11 @@
 // The words and the wipes of a film, on nothing at all, so that they can be laid over it. `overlay.begin()` starts the clock.
-import { createWipe } from '../../src/game/menus/wipe.ts';
+import { COVER_MS, createWipe } from '../../src/game/menus/wipe.ts';
 
 /** Seconds from the start of the film. `*stars*` round a word make it yellow. */
 interface Caption { at: number; seconds: number; text: string; middle?: boolean }
 interface Script { captions: Caption[]; wipes: number[] }
 declare global { interface Window { overlay: { ready: boolean; isEmpty(): boolean; begin(script: Script): void } } }
 
-/** The game's own wipe takes this long to cover everything, and `wipes` says when it has. */
-const COVER_SECONDS = 0.42;
 const root = document.querySelector('#captions');
 
 function show({ seconds, text, middle }: Caption) {
@@ -40,7 +38,8 @@ window.overlay = {
       setTimeout(() => {
         const wipe = createWipe();
         void wipe.cover().then(() => wipe.uncover());
-      }, (at - COVER_SECONDS) * 1000);
+        // `wipes` says when it has covered everything.
+      }, at * 1000 - COVER_MS);
     }
   },
 };

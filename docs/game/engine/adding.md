@@ -1,6 +1,6 @@
 # Adding to the engine
 
-Finish each of these with `npm run typecheck` and `npm test`, then play it. [testing.md](testing.md) says how.
+Finish each of these with `npm run typecheck` and `npm test`, then play it. [../tests/](../tests/README.md) says how.
 
 ## What a button does
 
@@ -24,7 +24,7 @@ These steps are for a button that is pressed. One that is held, like `run`, need
 that reads the command, as `sprint()` in `player.ts` does. Leave it out of `BUTTONS` there.
 
 1. `content/config/controls.json`: a label in `actions`, and a free key or button in **every** preset. The
-   Controls screen shows it by itself. Not `KeyV` in `arrows`: `tests/unit/input.test.ts` counts on nobody having it.
+   Change buttons in Settings shows it by itself. Not `KeyV` in `arrows`: `tests/unit/input.test.ts` counts on nobody having it.
 2. `src/simulation/types.ts`: a field in `Command`.
 3. `src/simulation/player.ts`: `Button` and `BUTTONS`. Nothing complains if it is missing from `BUTTONS`; the
    button just does nothing.
@@ -32,8 +32,9 @@ that reads the command, as `sprint()` in `player.ts` does. Leave it out of `BUTT
 5. Run the typecheck. It names every other place that writes out a whole command, tests included.
 6. Say what it does at the top of `press()`, before the other branches. They end in "or else shoot, throw or jump",
    so a button that is not mentioned does those.
-7. Its words in `ALWAYS`, a place for it in `hints_panel.ts`, and a test, as above. The How to Play page (`src/game/menus/how_to_play.ts`) names some buttons too.
-8. Look at the Controls screen at 1280x720. One more card may not fit: `.keys` in `menus.css`.
+7. Its words in `ALWAYS`, a place for it in `hints_panel.ts`, and a test, as above. How to play (`src/game/training/how_to_play.ts`) names some buttons too.
+8. Look at Settings, Controls, Change buttons at 1280x720. There are eleven, in rows of four, and Put it back is the twelfth: one more needs a fourth
+   row, and `.keys` in `src/game/menus/settings/settings.css` has no room for it yet.
 
 Something outside the match, such as pause, needs only step 1. The game then asks `input.pressed('…')`.
 

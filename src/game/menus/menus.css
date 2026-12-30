@@ -18,7 +18,6 @@
   --pink: #ff3fb4;
   /* The lettering of the title, for every heading and button. */
   --comic: 'Exo 2', 'Trebuchet MS', system-ui, sans-serif;
-  --dialog-title: clamp(46px, 8.6vh, 88px);
 }
 
 * { box-sizing: border-box; }
@@ -56,89 +55,7 @@ body {
 }
 #menu button:hover { filter: brightness(1.2); }
 #menu button:active { transform: translateY(3px); }
-/* Solid yellow is only for the one button that takes her on. Whatever is picked or switched on has a yellow edge and a tick, or the two look the same. */
-#menu button[aria-pressed='true'] { position: relative; border-color: #ffd21f; color: #ffe14d; background: linear-gradient(#5a37c4, #3a1f96); box-shadow: 0 0 12px rgb(255 200 60 / 35%); }
-#menu button[aria-pressed='true']::after { content: ''; position: absolute; top: -11px; right: -9px; width: 26px; height: 26px; border: 3px solid #2a1259; border-radius: 50%; background: #ffd21f url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="%232a1259" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>') center / 88% no-repeat; }
-#menu button.yellow {
-  color: #3a1405;
-  border-color: #fff3b0;
-  background: linear-gradient(#fff07a, #ffd21f 45%, #ffb300 55%, #ff9500);
-  box-shadow: 0 0 0 2px #ff7a00, 0 6px 0 2px #a63c00;
-}
 #menu button:disabled { opacity: 0.45; cursor: default; }
-/* :focus and not :focus-visible, because browsers do not count a gamepad as a reason to show it. */
-#menu :is(button, a):is(:focus, [data-chosen]) { outline: 5px solid var(--cyan); outline-offset: 4px; }
-
-.message { margin: 0; min-height: 1.25em; font-size: 22px; text-align: center; }
-
-.controls {
-  width: min(1120px, 100%);
-  display: grid;
-  gap: 20px;
-  padding: 22px 32px 30px;
-  border: 4px solid #a04be8;
-  border-radius: 28px;
-  background: rgb(20 22 42 / 94%);
-}
-/* The heading of every dialog, whichever file the dialog is in. The rest of each file only says where it goes, never how big it is. */
-.dialog-title {
-  /* As wide as the words, so that the gold runs over the letters and not over the whole card. */
-  justify-self: center;
-  margin: 0;
-  padding: 0 0.1em;
-  /* As high as one line, so that a second line is as gold as the first. */
-  background: linear-gradient(#fff9b8 20%, #ffd91f 52%, #ffa514 56%) 0 0 / 100% 1.1em text;
-  color: transparent;
-  font: italic 900 var(--dialog-title)/1.1 var(--comic);
-  text-align: center;
-  text-transform: uppercase;
-  text-wrap: balance;
-  /* She can type a name that is wider than the card. */
-  overflow-wrap: anywhere;
-  filter: drop-shadow(0 3px 0 #a63c00) drop-shadow(0 0 10px rgb(255 120 0 / 45%));
-}
-.controls .message { color: var(--yellow); }
-.presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-#menu .presets button { flex: 1; min-height: 68px; font-size: 22px; }
-.keys { display: flex; flex-wrap: wrap; gap: 18px 16px; }
-/* Four on top, and the rest in one row under them, however many there are: a third row would push Done off the screen. */
-.keys button { flex: 1 1 108px; }
-.keys button:nth-child(-n + 4) { flex-basis: 22%; }
-#menu .keys button { display: grid; justify-items: center; gap: 12px; padding: 16px 4px; font-size: 19px; }
-#menu .keys .changing { border-color: var(--yellow); background: var(--raised); }
-.controls kbd {
-  display: inline-block;
-  min-width: 58px;
-  margin: 0 3px;
-  padding: 11px 14px 13px;
-  border-radius: 12px;
-  color: var(--ink);
-  background: #fff;
-  box-shadow: inset 0 -6px 0 #c4c8e6;
-  font: 900 24px/1.1 system-ui, sans-serif;
-}
-.keys kbd { margin-block: 2px; }
-.keys button:nth-child(n + 5) kbd:not(.round) { padding-inline: 7px; font-size: 18px; }
-.changing kbd { background: var(--yellow); box-shadow: inset 0 -6px 0 #d39a00; }
-/* Held down now. */
-.controls kbd.held:not(.round) { background: #6dff9c; box-shadow: inset 0 -6px 0 #1fae55, 0 0 14px #6dff9c; }
-.controls kbd.held.round { border-color: #6dff9c; box-shadow: 0 0 14px 4px #6dff9c; }
-.controls .down { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center; align-self: center; gap: 6px; height: 48px; margin: 0 16px; overflow: hidden; color: var(--soft); font-size: 18px; text-align: center; }
-.controls .down kbd { min-width: 44px; margin: 0; padding: 8px 9px 11px; font-size: 20px; text-align: center; }
-/* Two people, a tab each, in the colour of their ring. */
-.controls [hidden] { display: none; }
-.controls .whose { display: flex; justify-content: center; gap: 24px; }
-#menu .whose button { display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; opacity: 0.6; }
-#menu .whose button[aria-current] { border-color: var(--person); opacity: 1; box-shadow: 0 0 14px var(--person); }
-.controls .whose svg { flex: none; width: 48px; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.controls .whose b { overflow: hidden; color: var(--person); font-size: 26px; text-overflow: ellipsis; white-space: nowrap; }
-.controls .whose small { font: 700 18px/1.1 'Trebuchet MS', system-ui, sans-serif; text-transform: none; white-space: nowrap; }
-.controls footer { display: flex; justify-content: space-between; }
-#menu footer button { min-width: 220px; font-size: 22px; }
-
-@media (max-width: 760px) {
-  .keys button:nth-child(n) { flex-basis: 40%; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   #menu * { transition: none !important; }

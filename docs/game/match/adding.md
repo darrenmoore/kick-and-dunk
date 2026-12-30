@@ -37,16 +37,22 @@ more. The typecheck asks for the first step as soon as the new name is in `Resul
 
 ## A menu entry
 
-1. The page: a file in `src/game/menus/` with `openThing(root, { input, onClose })`. `how_to_play.ts` is the plainest.
-   `openMenu()` makes its buttons work with mouse, keys and gamepad, with sounds. Mark a way back with `data-back`. Done is not one: it says yes, so it is an ordinary button.
-2. `src/game/menus/front_page.ts`: an icon, a callback in `FrontPage`, and a `button()` in the `more` group. Play stays the first
-   thing on the page, because the first one is chosen when it opens.
-3. `showFrontPage()` in `src/game/main.ts`: open it, with `onClose: back`. Something that starts another 3D picture goes
+1. The page: a file in `src/game/menus/` with `openThing(menu, { input, onClose })`. `settings/settings.ts` is the plainest.
+   `openMenu()` makes its buttons work with mouse, keys and gamepad, with sounds. The way back is `backButton()`. A new page is made with the pieces in [../library/](../library/README.md#pieces-of-menus).
+2. `src/game/menus/front_page.ts`: its name in `Way`, a callback in `FrontPage`, and a `button()` in the `more` group. There are five now and six is
+   the most, so look first whether it belongs in Settings or Practice. Campaign is chosen when the page opens.
+3. `showFrontPage()` in `src/game/main.ts`: open it, and call `showFrontPage(undefined, <its name>)` when it closes, so that the ring is on it again. Something that starts another 3D picture goes
    through `change()`.
-4. For the pause card as well: a button in `src/game/hud/pause_card.ts` with `andBack`, as Settings has.
+4. The pause card has three things to press and gets no more. What somebody may want in a match goes in Settings.
 5. Try it with only the arrow keys and Enter, then Escape, and at 1024x768.
 
-A setting she can change is one more row in `settings_card.ts` and a field in `src/game/settings.ts`.
+## A setting she can change
+
+1. A field in `src/game/settings.ts`, with what it is at first in `game.settings`.
+2. A row on one of the pages in `src/game/menus/settings/`: `sound.ts`, `picture.ts` or `playing.ts`. `switchRow()` is on or off, `sliderRow()` how much,
+   and `choiceRow()` opens a few choices over the page (`pageWithChoices()`). They stand under each other, because left and right move a slider.
+3. Sound and Picture have six rows, and that is the most. A new page is one more line in `PAGES` in `settings.ts`.
+4. Everything counts and is remembered at once. Back is the only way out, one step at a time.
 
 ## A sound for something that happens
 
@@ -69,6 +75,8 @@ A graphic: [../library/README.md](../library/README.md#in-a-match). `src/game/hu
 | `hype.ts` | The combo and the Hype bar of one team |
 | `super_tip.ts` | What to do once the bar is full and its button does nothing yet |
 | `pause_card.ts` | What there is when the match is stopped |
+
+"Ready? Press any button!" is `src/game/match_start.ts`, because it also holds the match up.
 
 Hints are drawn for each person who plays, and the Hype bar for each team with one in it. Look at a change with `two=against` too.
 

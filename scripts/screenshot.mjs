@@ -1,9 +1,11 @@
-// node scripts/screenshot.mjs <path or url> <name> [--size=1280x800] [--click=<selector>]... [--wait=<ms>] [--fps]
+// node scripts/screenshot.mjs <path or url> <name> [--size=1280x800] [--click=<selector>]... [--start] [--wait=<ms>] [--fps]
 // Write the path without a leading slash: Git Bash turns /tools/ into a Windows folder.
+// `--start` is for a match, which waits until somebody presses something. `--wait` counts from then.
 // Saves temp/screenshots/<name>.png from the running dev server and prints any page errors.
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { GRAPHICS_CARD } from './graphics-card.mjs';
+import { pressToStart } from './press-to-start.mjs';
 
 const args = process.argv.slice(2);
 const [page = '/', name = 'page'] = args.filter((arg) => !arg.startsWith('--'));
@@ -22,6 +24,7 @@ try {
   tab.on('pageerror', (error) => report(error.message));
   tab.on('console', (message) => message.type() === 'error' && report(message.text()));
   await tab.goto(new URL(page, 'http://localhost:5280').href);
+  if (args.includes('--start')) await pressToStart(tab);
   await tab.waitForTimeout(Number(option('wait')[0] ?? 800));
   for (const selector of option('click')) {
     await tab.click(selector);

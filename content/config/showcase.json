@@ -43,5 +43,5 @@
   "trickEvery": { "from": 4, "to": 9 },
   "trickSeconds": 3.2,
   "ballSeconds": 0.22,
-  "cheerMs": 450
+  "cheerMs": 150
 }

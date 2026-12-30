@@ -8,10 +8,9 @@ import type { OwnEnding } from '../ending/ending.ts';
 import { FIREWORKS_NEED, setOffFireworks } from '../ending/fireworks.ts';
 import type { Outcome } from '../ending/outcome.ts';
 import { parties, type Party, type Place, type Stage } from '../ending/party.ts';
+import { replay } from '../menus/pieces/button.ts';
 import { gameAudio } from '../sound.ts';
 import { createBubble } from './bubble.ts';
-import { replay } from './buttons.ts';
-import { ICONS } from './icons.ts';
 import { homeSide, othersMet } from './match_plan.ts';
 import { createStampPage } from './passport.ts';
 import type { Progress } from './progress.ts';
@@ -105,7 +104,7 @@ function winning({ shows }: Country): Party {
 
 /**
  * What comes after a match of the campaign, for `createEnding()`: the stamp in her passport and the captain's kind words, or the captain
- * who runs over for a high five and "Again?".
+ * who runs over for a high five.
  */
 export function afterMatch({ country, countries, outcome, progress, isNew, isGold, mute, onAgain, onMap, onLearn }: {
   country: Country;
@@ -129,8 +128,8 @@ export function afterMatch({ country, countries, outcome, progress, isNew, isGol
   const met = cup ? othersMet(countries.filter(({ id }) => progress.stamps.includes(id)), country).map((each) => each.captain) : [];
   const sound = (id: string) => mute || gameAudio().play(id);
   const times = cfg('tour.after');
-  const again = { name: won ? 'Again' : 'Again!', icon: ICONS.again, onPress: onAgain };
-  const map = { name: onLearn ? 'Later' : won ? 'Next' : 'Map', icon: ICONS.plane, onPress: onMap };
+  const again = { name: 'Again', icon: 'again', onPress: onAgain } as const;
+  const map = { name: onLearn ? 'Later' : 'Next', icon: 'plane', onPress: onMap } as const;
   const goodGame = parties['good-game'];
   if (!goodGame) throw new Error('The party "good-game" has gone, and losing on the tour needs it');
 
@@ -147,7 +146,7 @@ export function afterMatch({ country, countries, outcome, progress, isNew, isGol
       party: cup ? crowning(countries) : won ? winning(country) : { ...goodGame, street: undefined },
       ...(won ? cup ? { words: 'Champions!' } : {} : { words: 'So close!' }),
       others: cup ? CAPTAINS.length : won ? 1 : 2,
-      choices: onLearn ? [{ name: 'Learn it!', icon: ICONS.star, onPress: onLearn }, map] : won ? [map, again] : [again, map],
+      choices: onLearn ? [{ name: 'Learn it!', icon: 'star', onPress: onLearn }, map] : won ? [map, again] : [again, map],
       listenAfterSeconds: won ? times.listenAfterSeconds : times.lostListenAfterSeconds,
       begin(screen, later) {
         screen.classList.add('after');

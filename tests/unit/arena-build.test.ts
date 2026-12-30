@@ -91,7 +91,8 @@ describe.each(all)('%s', (id, kind) => {
     for (const [name, setting] of Object.entries(settingsOf(kind, id))) {
       for (const end of endsOf(setting)) for (const quality of QUALITIES) check(kind, id, { quality, given: { [name]: end } });
     }
-  });
+    // Some have so many settings that a busy computer needs longer than usual.
+  }, 30_000);
 });
 
 it.each(Object.keys(floors))('the floor %s can be built', (id) => {

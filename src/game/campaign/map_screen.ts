@@ -8,10 +8,11 @@ import type { Input } from '../input/input.ts';
 import { colorOf, teamPicture } from '../arcade/pictures.ts';
 import { herTeam } from '../arcade/choice.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { backButton } from '../menus/pieces/back.ts';
+import { newMark, pictureButton, replay, wayOn } from '../menus/pieces/button.ts';
 import { openChoices } from '../menus/pieces/choices.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
-import { newMark, pictureButton, replay } from './buttons.ts';
 import './campaign.css';
 import { createGlobe } from './globe.ts';
 import { goldToTry } from './gold.ts';
@@ -90,7 +91,8 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     stop.addEventListener('click', () => { if (was === country.id && open.includes(country.id)) start(); });
     return [country.id, stop] as const;
   }));
-  const play = pictureButton('Play', 'play', 'start', () => start());
+  const [before, after] = [wayOn('left', () => step('left')), wayOn('right', () => step('right'))];
+  const play = pictureButton('Play', 'play', 'yellow', () => start());
   let putPassportAway: (() => void) | undefined;
   function showPassport(focusAfter: HTMLElement, { last, gilded }: { last?: Country; gilded?: Country } = {}) {
     closeMenu?.();
@@ -105,7 +107,7 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
       focusAfter.focus();
     } });
   }
-  const passport = pictureButton('Passport', 'passport', 'corner right', () => showPassport(passport));
+  const passport = pictureButton('Passport', 'passport', 'purple to-passport', () => showPassport(passport));
   // A captain still has something to show her.
   if (moves.earned.some(({ isNew }) => isNew)) passport.append(newMark());
   let closeTeams: (() => void) | undefined;
@@ -128,14 +130,13 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
       onBack: () => done(mine, ourTeam),
     });
   }
-  const ourTeam = el('button', { type: 'button', className: 'corner left our-team', ariaLabel: `Our team: ${team(mine).label}` });
+  const ourTeam = el('button', { type: 'button', className: 'purple our-team', ariaLabel: `Our team: ${team(mine).label}` });
   ourTeam.innerHTML = `<span class="badge-round">${teamPicture(mine)}</span>`;
   ourTeam.style.setProperty('--team', colorOf(mine));
   ourTeam.append('Our team');
   ourTeam.addEventListener('click', chooseTeam);
-  const back = pictureButton('Home', 'home', 'corner left', () => goHome());
-  back.dataset.back = '';
-  const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, words, el('ol', { className: 'route' }, ...stops.values()), play, kind, passport, back, ...(isOwnTeam(mine) ? [] : [ourTeam]));
+  const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, el('div', { className: 'about-match' }, kind, words),
+    el('div', { className: 'way' }, before.element, el('ol', { className: 'route' }, ...stops.values()), after.element), play, passport, ...(isOwnTeam(mine) ? [] : [ourTeam]), backButton(input));
   menu.replaceChildren(screen);
   // What stands on the world does the same as its stop in the row: the first click goes there, and one on where she is plays.
   screen.addEventListener('click', ({ target, clientX, clientY }) => {
@@ -158,6 +159,8 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
       if (id === chosen?.id) stop.setAttribute('aria-current', 'true');
       else stop.removeAttribute('aria-current');
     }
+    before.show(chosen?.id !== order[0]);
+    after.show(chosen?.id !== order.at(-1));
   }
 
   function showName(land: boolean) {
@@ -197,10 +200,13 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
     onFlewTo(id);
   }
 
-  function sideways(way: 'left' | 'right'): boolean {
-    if (document.activeElement !== play || !chosen) return false;
-    const to = order[order.indexOf(chosen.id) + (way === 'left' ? -1 : 1)];
+  function step(way: 'left' | 'right') {
+    const to = chosen && order[order.indexOf(chosen.id) + (way === 'left' ? -1 : 1)];
     if (to !== undefined) go(to);
+  }
+  function sideways(way: 'left' | 'right'): boolean {
+    if (document.activeElement !== play) return false;
+    step(way);
     return true;
   }
 

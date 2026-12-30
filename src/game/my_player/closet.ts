@@ -44,12 +44,16 @@ function styles(): Thing[] {
   }));
 }
 
-function colors(): Thing[] {
-  const { skin, hair, hairMixes, names } = cfg('characters.swatches');
+const isSame = (one: string, two: string) => one.toLowerCase() === two.toLowerCase();
+
+const skins = (): Thing[] => cfg('characters.swatches.skin').map((color) => ({
+  id: `skin-${color.slice(1)}`, name: 'Skin', view: 'head', with: (now) => ({ ...now, skin: color }), isOn: (now) => isSame(now.skin, color),
+}));
+
+function hairColors(): Thing[] {
+  const { hair, hairMixes, names } = cfg('characters.swatches');
   const called: Readonly<Record<string, string>> = names;
-  const isSame = (one: string, two: string) => one.toLowerCase() === two.toLowerCase();
   return [
-    ...skin.map((color): Thing => ({ id: `skin-${color.slice(1)}`, name: 'Skin', view: 'head', with: (now) => ({ ...now, skin: color }), isOn: (now) => isSame(now.skin, color) })),
     ...hairMixes.map(({ name, color, more }): Thing => ({
       id: name, name: `${name} hair`, view: 'head',
       with: (now) => ({ ...now, hair: { style: now.hair.style, color, more: [...more] } }),
@@ -63,12 +67,12 @@ function colors(): Thing[] {
   ];
 }
 
-/** Everything there is to wear. A new hair style, extra or colour is on its tab by itself. */
+/** Everything there is to wear, on six tabs at the most. A new hair style, extra or colour is on its tab by itself. */
 export const tabs: readonly Tab[] = [
   { id: 'hair', label: 'Hair', things: styles },
   { id: 'hats', label: 'Hats', things: worn('No hat', 'hat') },
   { id: 'faces', label: 'Faces', things: worn('Just my face', 'eyes', 'face') },
-  { id: 'hands', label: 'Hands', things: worn('Bare hands', 'hands') },
-  { id: 'capes', label: 'Capes and more', things: worn('No cape', 'back', 'neck') },
-  { id: 'colors', label: 'Colours', things: colors },
+  { id: 'skin', label: 'Skin', things: skins },
+  { id: 'hair-colors', label: 'Hair colours', things: hairColors },
+  { id: 'hands-and-capes', label: 'Hands and capes', things: () => [...worn('Bare hands', 'hands')(), ...worn('No cape', 'back', 'neck')()] },
 ];

@@ -7,6 +7,7 @@ import type { Input, MenuAction, Seat } from '../input/input.ts';
 import { keyCap, padCap } from '../input/key_caps.ts';
 import { sideOf } from '../input/names.ts';
 import { TOGETHER } from '../input/seats.ts';
+import { markPicked } from '../menus/pieces/card.ts';
 import { questionPage } from '../menus/pieces/page.ts';
 import { faceCard, newCard, profileFaces } from '../profiles/faces.ts';
 import { profiles } from '../profiles/profiles.ts';
@@ -38,7 +39,12 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
     const says = el('p', { className: 'says' });
     const hands = el('p', { className: 'hands' });
     const wait = el('p', { className: 'wait' });
-    const cards = [...all.map((one) => faceCard(one, faces.get(one.id), false, () => {})), ...(profiles.mayAdd() ? [newCard(() => {})] : [])];
+    const cards = [...all.map((one) => {
+      const card = faceCard(one, faces.get(one.id), false, () => {});
+      // Seen while the other person has them.
+      card.append(el('b', { className: 'is-taken' }, 'Taken'));
+      return card;
+    }), ...(profiles.mayAdd() ? [newCard(() => {})] : [])];
     const grid = el('div', { className: 'faces' }, ...cards);
     const element = el('div', { className: 'half', role: 'group', ariaLabel: `Player ${i + 1}` }, el('h2', {}, `Player ${i + 1}`), hands, wait, grid, says);
     element.style.setProperty('--person', colorOfPerson(i));
@@ -49,7 +55,7 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
   const isTaken = (half: Half, place: number) => all[place] !== undefined && otherOf(half)?.picked === all[place]?.id;
 
   const line = el('p', { className: 'line', role: 'status' });
-  const others = el('button', { type: 'button', className: 'others' });
+  const others = el('button', { type: 'button', className: 'purple others' });
   const { element: page } = questionPage(menu, input, 'Who is playing?', el('div', { className: 'halves' }, ...halves.map(({ element }) => element)), line, others);
   /** Both have something to play on, now or from the last time. Then Back asks for that again first. */
   const isSeated = () => halves.every(({ seat }) => seat !== undefined);
@@ -115,8 +121,7 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
       cards.forEach((card, place) => {
         card.classList.toggle('here', isHere && place === at && picked === undefined);
         card.classList.toggle('taken', isTaken(half, place));
-        if (picked !== undefined && all[place]?.id === picked) card.setAttribute('aria-current', 'true');
-        else card.removeAttribute('aria-current');
+        markPicked(card, picked !== undefined && all[place]?.id === picked);
       });
     });
     const isReady = halves.every(({ picked }) => picked !== undefined);
@@ -214,7 +219,8 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
     pick(half, place);
     if (page.isConnected) show();
   })));
-  page.querySelector<HTMLElement>('[data-back]')?.addEventListener('click', goBack);
+  // This page has no openMenu(), so it leaves out the second half of a double click itself: the first may have been Back on the page before.
+  page.querySelector<HTMLElement>('[data-back]')?.addEventListener('click', ({ detail }) => { if (detail < 2) goBack(); });
   others.addEventListener('click', askAgain);
 
   // Out of the menu, so that the keys are heard and none of them moves a ring.

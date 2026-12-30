@@ -16,6 +16,8 @@ src/presentation/characters/surprise.ts      dressUp() is Surprise me, here and 
 
 - **The ring tries on, a press keeps.** There is no Save. Whatever is not kept is off again as soon as the ring leaves the cards.
 - **Nobody until she has made one.** Before that the game is as it always was. She begins as whoever she is now, so the page is never empty.
+- **Put back** leads to how she looked before the first Surprise me!, however often she pressed it. Her name and number stay as they are now. Picking a
+  card means that she likes it, and then there is nothing to put back.
 - **In a match** her player is the star of [the team she made](../profiles/README.md#the-team-of-a-person), in its kit. `herPlayers()` in `arcade/choice.ts` puts them first, so they are also
   on the title, in lessons and in the passport.
 - **`matesOf()` says who is on her side.** Whoever has her name or number comes last, because she began as a copy of them and would meet herself.
@@ -26,7 +28,7 @@ src/presentation/characters/surprise.ts      dressUp() is Surprise me, here and 
 ## Add something to wear
 
 It is one entry in `extras.ts` or `hair.ts`: [looks.md](../character/looks.md). `worn` says where, and that is its tab. A new place to wear
-something goes in `WORN_PLACES`, `VIEW_OF` and one of the `tabs`. More hair of many colours is a line in `characters.swatches.hairMixes`.
+something goes in `WORN_PLACES`, `VIEW_OF` and one of the `tabs`. Six tabs are the most. A tab with more than twelve things gets another page by itself. More hair of many colours is a line in `characters.swatches.hairMixes`.
 
 ## Traps
 

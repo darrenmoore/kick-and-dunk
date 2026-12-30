@@ -1,0 +1,43 @@
+/* How to play, over .question in menus/pieces/page.css: 1em is a hundredth of a 16:9 picture's width. The rest is what is in the drawings. */
+.title.how-to { z-index: 1; background: linear-gradient(rgb(34 14 96 / 96%), rgb(92 34 156 / 94%)); }
+.how-to .middle { top: calc(50% - 1.6em); align-items: center; gap: 2.4em; }
+.how-to .step { position: relative; display: grid; grid-template: minmax(0, 1fr) 10.4em / 1fr auto; column-gap: 2em; box-sizing: border-box; width: 66em; height: 35em; border: 0.32em solid #c99bff; border-radius: 2em; background: linear-gradient(rgb(72 34 160 / 96%), rgb(38 14 104 / 96%)); box-shadow: 0 0.6em 0 rgb(20 4 60 / 45%); overflow: hidden; }
+.how-to .step.turns { animation: step-comes 180ms ease-out; }
+@keyframes step-comes { from { transform: scale(0.96); opacity: 0.3; } }
+.how-to .step > svg { grid-column: 1 / -1; display: block; width: 100%; height: 100%; background: linear-gradient(#5b2a9c, #e0559e 72%); }
+.how-to .step > div { align-self: center; padding-left: 2.2em; }
+.how-to .step > div kbd { margin: 0 0.35em; }
+.how-to h2 { margin: 0; color: #ffe14d; font-size: 3.8em; line-height: 1.05; text-transform: uppercase; }
+.how-to p { margin: 0; }
+.how-to .step > div p { margin-top: 0.3em; font-size: 2.3em; }
+.how-to .caps { display: flex; align-items: center; gap: 0.4em; padding-right: 0.9em; font-size: 2.7em; }
+.how-to .count { position: absolute; top: 0.7em; right: 0.7em; padding: 0.2em 0.8em 0.3em; border-radius: 1em; background: rgb(20 8 60 / 80%); font-size: 1.7em; }
+.how-to kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.9em; height: 1.75em; margin: 0; padding: 0 0.45em 0.12em; border-radius: 0.4em; color: var(--ink); background: #fff; box-shadow: inset 0 -0.2em 0 #c4c8e6; font: 900 1em/1 system-ui, sans-serif; vertical-align: middle; }
+.how-to kbd.round { height: 1.9em; padding: 0.18em; }
+.how-to .run { fill: #7ff0ff; }
+.how-to .step path { stroke-linecap: round; stroke-linejoin: round; }
+.how-to .grass { fill: #3f9b3f; }
+.how-to .kid { --shirt: #1f5fe0; --hair: #7a35d6; }
+.how-to .kid.red { --shirt: #e0262f; --hair: #b51f27; }
+.how-to .kid :is(.hair, .shirt, .shorts, circle.skin) { stroke: var(--ink); stroke-width: 3; }
+.how-to .hair { fill: var(--hair); }
+.how-to .shirt { fill: var(--shirt); }
+.how-to .shorts { fill: #f4f7ff; }
+.how-to circle.skin { fill: #ffcfa3; }
+.how-to .limb { fill: none; stroke-width: 9; }
+.how-to .limb.skin { stroke: #ffcfa3; }
+.how-to .limb.sock { stroke: var(--shirt); }
+.how-to .ink { fill: var(--ink); }
+.how-to :is(.smile, .seams) { fill: none; stroke: var(--ink); stroke-width: 2.500; }
+.how-to .ball circle { fill: #fff; stroke: var(--ink); stroke-width: 2.500; }
+.how-to .net { fill: none; stroke: rgb(255 255 255 / 60%); stroke-width: 2; }
+.how-to :is(.posts, .pole) { fill: none; stroke: #fff; stroke-width: 6; }
+.how-to .board { fill: #fff; stroke: #ff3b12; stroke-width: 3; }
+.how-to .ring { stroke: #ff8a1f; stroke-width: 6; }
+.how-to .way { fill: none; stroke: #7ff0ff; stroke-width: 6; stroke-dasharray: 1 13; }
+.how-to .wind { fill: none; stroke: rgb(255 255 255 / 55%); stroke-width: 4; }
+.how-to .pop { fill: none; stroke: var(--yellow); stroke-width: 5; }
+.how-to :is(.plate, .full, .zap, .flame) { stroke: var(--ink); stroke-width: 4; }
+.how-to .plate { fill: #2c2358; stroke: #ff5fe0; }
+.how-to :is(.full, .zap) { fill: #ffd01f; }
+.how-to .flame { fill: #ff7a1f; }

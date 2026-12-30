@@ -15,6 +15,7 @@ src/game/training/
   stage.ts            the pitch, with the game's own camera, effects and sounds
   lesson_screen.ts    what the coach says, the big button, and "Well done!"
   practice_screen.ts  the four groups, and the lessons of one
+  how_to_play.ts      the whole game in seven pictures, over that page
   class.ts            who is on the pitch in a lesson, and who teaches
   training.ts         what comes after what
 content/config/training.json   the words, the order, the pace, and who the coach is
@@ -22,6 +23,9 @@ content/config/training.json   the words, the order, the pace, and who the coach
 
 The Campaign has the same lessons with a captain as the coach, once instead of three times: `goes` in `createLessonScreen()`. See [campaign](../campaign/README.md#learning-one).
 The moves tool uses `attempt.ts`, `turns.ts` and `stage.ts` too.
+
+**How to play** is one picture at a time, for somebody who wants to see it all first. It lies over Practice as the passport does over the map, and "Try it!" on the
+last one opens the first group. Another picture is an entry in `STEPS`: a title, one short line, a drawing of 280 by 170, and the actions whose buttons it shows.
 
 ## How a lesson goes
 
@@ -39,8 +43,8 @@ Every go is a new match of a few seconds, through the same `match.step()` as a g
   button and the name are known already. `tests/simulation/training.test.ts` fails for a move that has none, and does every lesson with only its button.
 - **For something else:** an entry in `firstSteps`, and one with the same id in `first_steps.ts`: where it is practised, when it counts, and how the coach does it.
 - **The order** is that of the file. Up to six fit in one group.
-- **Another group:** an entry in `groups` in `training.json`, with a short line about it and an `icon` from `src/game/campaign/icons.ts`. A test fails for a lesson
-  whose group is not there. More than four need another look at the first page.
+- **Another group:** an entry in `groups` in `training.json`, with a short line about it and an `icon` from `src/game/menus/pieces/icons.ts`. A test fails for a lesson
+  whose group is not there. With Just play and How to play, four is the most that the first page has room for.
 - What the coach says is one or two short sentences. With "Watch me!" or "Your turn!" before it, it has to fit on one line at 1024x768: about 57 letters.
 
 ## The coach
@@ -54,7 +58,7 @@ little behind her, or ahead of her when she runs along the wall there, so that n
 
 ## Asking first
 
-Whoever opens Arcade or Campaign and has never had a lesson is asked "Learn the tricks first?", once on that computer. The browser tests start as if she had been
+Whoever opens Arcade or Campaign and has never had a lesson is asked "Learn the tricks first?", until she has answered once on that computer. Back goes to the title, and is no answer. The browser tests start as if she had been
 asked already (`storageState` in `playwright.config.ts`).
 
 ## Look at it

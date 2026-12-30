@@ -3,6 +3,7 @@
 // for one, and what was sent to the graphics card for the first time. Only believe it on a quiet computer. About a minute.
 import { chromium } from '@playwright/test';
 import { GRAPHICS_CARD } from './graphics-card.mjs';
+import { pressToStart } from './press-to-start.mjs';
 
 const SCORES = 8;
 const [extra = '', at = 'http://localhost:5280'] = process.argv.slice(2);
@@ -33,6 +34,7 @@ try {
     await route.fulfill({ response, body: code });
   });
   await page.goto(`${at}/?play&mute&seed=1&assist=0&minutes=5&${extra}`);
+  await pressToStart(page);
   await page.waitForFunction(() => window.measured.match?.state.clock.phase === 'play', null, { timeout: 60_000 });
   await page.waitForTimeout(2500);
   for (let i = 0; i < SCORES; i++) {

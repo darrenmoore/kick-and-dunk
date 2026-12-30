@@ -16,13 +16,16 @@ const VIEWS = {
 } as const;
 export type PortraitView = keyof typeof VIEWS;
 
-/** Draws small head and shoulders pictures, one at a time, on a see-through background. `dispose` it: a browser allows only a few such canvases. */
-export function createPortraits(pixels = 144): { draw(character: Character, view?: PortraitView): string; dispose(): void } {
+/**
+ * Draws small head and shoulders pictures, one at a time, on a see-through background. `pixels` is how high they are, and `aspect` how many times as wide.
+ * `dispose` it: a browser allows only a few such canvases.
+ */
+export function createPortraits(pixels = 144, aspect = 1): { draw(character: Character, view?: PortraitView): string; dispose(): void } {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(pixels, pixels);
+  renderer.setSize(Math.round(pixels * aspect), pixels);
   const scene = new Scene();
   addLights(scene);
-  const camera = new PerspectiveCamera(24, 1, 0.1, 10);
+  const camera = new PerspectiveCamera(24, aspect, 0.1, 10);
 
   function draw(character: Character, view: PortraitView = 'head'): string {
     const { turn, clip, middle, reach } = VIEWS[view];

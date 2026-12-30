@@ -23,9 +23,16 @@ In `src/game/menus/pieces/`, for every page of the game. Use them before drawing
 | `settingCard()` | Something that can be changed: what it is, a picture, what is chosen now. A press opens the choices |
 | `openChoices()` | All there is to pick from, over the page. The page shows what the ring is on, and only a press keeps it |
 | `choiceCard()` | One of those, on a page that lays them out itself, as Dress up does. Yellow edge and tick: picked. White ring: where she is |
-| `backButton()` | The one way back, with the key or the button of the pad on it |
+| `doorCard()` | A wide card that opens a page: a big picture, a name and a few words. Settings has four |
+| `rows()` with `switchRow()`, `sliderRow()`, `choiceRow()` | Settings, under each other: on or off, how much, or a few choices behind it |
+| `backButton()` | The one way back, with the key or the button of the pad on it. It puts itself at the top left |
+| `pictureButton()` | A button with a picture: `yellow` for the one that takes her on, `purple` for the rest |
+| `questionPage()` | A page with a gold question and Back. Add the yellow button to it, and the ring starts where the page says |
+| `overPage()` | A card over a page that is there already, with Back in the corner of the page and not on the card |
+| `openAsk()` | One question, a line of words and two answers under each other |
+| `icon()` | A picture for a button, by name. All of them are in `icons.ts`. `iconPicture()` puts one on a card that has no drawing |
 
-Always a picture and a name, and about five words more if it is not plain what it is. Nothing smaller than 18 pixels at 1280 by 720. `turnPage` in
+How they may be used is in [../style/](../style/README.md). Always a picture and a name, and about five words more if it is not plain what it is. Nothing smaller than 18 pixels at 1280 by 720. `turnPage` in
 `openMenu()` is for L1 and R1 on a page with tabs. `createLiveCaps()` draws buttons that change with what is in her hands.
 
 Animations are on the page too, but are made as in [../character/animation.md](../character/animation.md).
@@ -69,7 +76,7 @@ Sounds have [their own page](../audio/README.md), and so do [arena pieces](../ar
   (`stop`, eased by `effects.stopped`). Never in a calmer picture. The match takes fewer steps, never different ones, and effects keep to real time.
 - **A graphic:** `addGraphic(layer, graphic)` once, then `show()` whenever its state changes. The layer has to
   cover the picture, as `.hud` does, and needs `container-type: size`, because sizes are shares of its width.
-  `src/game/hud/hud.ts` does it for the scoreboard, big words and countdown, and `src/game/ending/ending.ts` for the result.
+  `src/game/hud/hud.ts` does it for the scoreboard, big words and countdown, `src/game/match_start.ts` for "Ready?", and `src/game/ending/ending.ts` for the result.
   `src/game/hud/hype.ts` feeds the combo and the Hype bar. A graphic with `alone` in its file is left out of "All together".
 - **Paused:** the browser moves graphics by itself, so whoever shows one has to stop it: `holdWords` in `hud.ts`.
 

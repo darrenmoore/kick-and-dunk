@@ -31,7 +31,7 @@ keys, gamepads ─→ commands ─→ simulation ─→ state ──→ drawing
 - [x] Find the freeze after a goal on High. Start on a quiet computer with the scripts in `temp/show/`, then try
       what the hand-over lists as not tried
 - [ ] Leave room for it: the pitch alone uses about 14 of the 16.7 ms a frame has on High at 1920x1080 on this
-      computer. Make the floor and glows cheaper, or draw fewer dots. The big pass is still 070
+      computer. Make the floor and glows cheaper, or draw fewer dots. The big pass is `optimisations`
 - [x] The score show and ball trail in the match, with tests that they change nothing about the result
 - [x] The real scoreboard and big words from `src/presentation/graphics/`, in place of the plain ones. The big
       words halve the frame rate as they are: `../025-library/PROGRESS.md` says what to try

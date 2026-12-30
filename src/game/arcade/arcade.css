@@ -1,6 +1,6 @@
 /*
- * The set-up screen of Arcade. It lies over .title in title.css, so 1em is a hundredth of a 16:9 picture's width here too. Buttons in a corner are
- * the tour's: see campaign.css. The cards are in menus/pieces/. The two in front stand at the sides, so whatever is big stays in the middle.
+ * The set-up screen of Arcade. It lies over .title in title.css, so 1em is a hundredth of a 16:9 picture's width here too. The cards and
+ * buttons are in menus/pieces/. The two in front stand at the sides, so whatever is big stays in the middle.
  */
 .arcade-setup { display: block; }
 .arcade-setup > * { position: absolute; }
@@ -13,12 +13,11 @@
 .arcade-setup .versus .theirs { justify-self: start; rotate: 3deg; }
 .arcade-setup .versus .vs { font-size: 1.12em; rotate: -6deg; }
 
-#menu .arcade-setup > .start { bottom: 2.15em; left: 50%; width: 4.7em; margin-left: -2.35em; font-size: 4.1em; animation-delay: 60ms; }
-#menu .arcade-setup > .start.offers { animation: offers 520ms cubic-bezier(.2, 1.7, .4, 1); }
+/* More is under it. */
+#menu .title.arcade-setup > .yellow { bottom: calc(9.1 * var(--u)); min-width: calc(19 * var(--u)); }
+#menu .arcade-setup > .yellow.offers { animation: offers 520ms cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes offers { from { transform: scale(0.8); } 45% { transform: scale(1.13); } }
-#menu .arcade-setup > .more-choices { bottom: 1.75em; left: 50%; width: 8em; height: 2.4em; margin-left: -4em; gap: 0.4em; border: 0.12em solid #c99bff; border-radius: 0.6em; background: linear-gradient(#7b45e6, #4c1fae); font-size: 1.6em; }
-#menu .arcade-setup > .more-choices svg { width: 0.8em; }
-#menu .title.arcade-setup > .piece.back { position: absolute; top: 1.8em; left: 2em; }
+#menu .arcade-setup > .more-choices { bottom: calc(2.82 * var(--u)); left: 50%; min-width: calc(14 * var(--u)); translate: -50% 0; }
 
 /* Three cards that say equally much. */
 .arcade-setup .settings-middle { top: calc(50% - 13.5em); left: 50%; display: grid; grid-template-columns: repeat(3, 15.6em); gap: 1.6em; translate: -50% 0; }
@@ -27,7 +26,7 @@
 #menu .arcade-setup .setting .picture.wide svg { height: auto; margin-top: calc(var(--picture) / 2 - 7.6em); }
 .arcade-setup .settings-middle .text { flex: none; width: 100%; text-align: center; }
 .arcade-setup .settings-middle .text b { font-size: clamp(1.42em, calc(14em / var(--letters, 8) * 1.75), 2.3em); white-space: nowrap; }
-.arcade-setup .pick-one { z-index: 2; top: calc(50% - 19.2em); left: 50%; width: 54em; height: 46.6em; box-sizing: border-box; translate: -50% 0; }
+.arcade-setup .pick-one { top: calc(50% - 19.2em); left: 50%; width: 54em; height: 46.5em; box-sizing: border-box; translate: -50% 0; }
 /* Four in a row, each with its line of words. As wide as it can be with nothing over the faces at the sides, and smaller pictures and names for the rest. */
 .arcade-setup .pick-one.four { width: 57em; }
 .arcade-setup .pick-one.four .grid { --gap: 1.3em; }
@@ -35,15 +34,12 @@
 .arcade-setup .pick-one.four .choice .picture { max-height: 6.4em; }
 .arcade-setup .pick-one.four .choice .text b { font-size: 1.75em; }
 
-/* Two people's way of playing is a plain icon. */
-#menu .arcade-setup .picture > svg.way { box-sizing: border-box; padding: 14%; fill: #5a2ad0; }
-
 /* Everything else. */
-.arcade-setup .more-panel { top: calc(50% - 17em); width: 62em; height: auto; justify-items: center; }
-.more-panel header { width: 100%; }
-.more-panel .more-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8em; }
-#menu .arcade-setup .more-panel .setting { --picture: 7em; width: 27em; height: 9.4em; }
-#menu .arcade-setup .more-panel .surprise { height: 2.4em; padding: 0 0.9em; gap: 0.4em; border: 0.1em solid #ffd9f4; border-radius: 0.6em; background: linear-gradient(#ff8fe0, #ff4fc0 45%, #e02aa8 55%, #b81a9a); font-size: 1.8em; }
+/* All in one row, however many there are. */
+.arcade-setup .more-panel { top: calc(50% - 16em); width: max-content; height: auto; min-width: 40em; justify-items: center; gap: 2em; padding-bottom: 2.2em; }
+.more-panel .more-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 16em; gap: 1.8em; }
+#menu .arcade-setup .more-panel .setting { --picture: 9.5em; flex-direction: column; justify-content: center; gap: 0.8em; height: 18em; padding: 0.8em 0.6em; }
+.arcade-setup .more-panel .text { flex: none; width: 100%; text-align: center; }
 
 /* A band of light that goes over the picture as it becomes another place. */
 .arcade-setup .sweep { inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 85%) 48% 52%, transparent 68%); transform: translateX(-100%); pointer-events: none; }
@@ -64,4 +60,4 @@
 [data-calm='true'] .arcade-setup :is(.machine, .reel, .sweep) { animation: none !important; }
 
 /* Everything waits behind what is open. */
-.arcade-setup.asking > :not(.sweep, .pick-one, .versus) { visibility: hidden; }
+.arcade-setup.asking > :not(.sweep, .over, .versus) { visibility: hidden; }

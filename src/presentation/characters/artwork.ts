@@ -63,7 +63,8 @@ export function paintArtwork(look: Look, extraPaint: readonly FacePaint[]): Canv
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  const ctx = canvas.getContext('2d');
+  // It is painted once and then read to make the texture. Painted by the graphics card, everybody waits 50 ms for that, and My player missed short presses.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('This browser cannot draw the player artwork');
 
   // The backgrounds are the colours of the head and shirt underneath, so no edge shows.

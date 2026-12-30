@@ -7,8 +7,8 @@
  * from head to foot, or nobody would see her dance. tests/unit/ending-parties.test.ts knows these places, so change them there too.
  */
 .ending .result { position: relative; width: 100%; height: 100%; box-sizing: border-box; align-content: start; font-size: 0.86cqw; }
-.ending .result .panel { margin: 0.7em 0 0; font-size: 1.05em; animation: after-words 420ms 2700ms cubic-bezier(.2, 1.5, .4, 1) backwards; }
-.ending .result .memory { margin-top: 0.4em; font-size: 1.6em; animation: after-words 420ms 2950ms cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.ending .result .panel { margin: 0.7em 0 0; font-size: 1.1em; animation: after-words 420ms 2700ms cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.ending .result .memory { margin-top: 0.4em; font-size: 1.65em; animation: after-words 420ms 2950ms cubic-bezier(.2, 1.5, .4, 1) backwards; }
 @keyframes after-words { from { visibility: hidden; scale: 0.5; } }
 /* Big at the top while they are read, and then a sticker in the corner, which leaves the top to the score. */
 .ending .result .title {
@@ -24,21 +24,11 @@
 /* Nothing flies about then: all of it is in its place at once. */
 :root[data-calm='true'] .ending .result > * { animation: none; }
 
-.ending .choices { grid-area: 1 / 1; place-self: end center; display: grid; justify-items: center; gap: 2em; margin-bottom: 1em; visibility: hidden; }
+/*
+ * Beside each other, because under each other they would lie over her shoes. A little to the right of the middle, clear of the words in the corner.
+ */
+.ending .choices { grid-area: 1 / 1; place-self: end start; display: flex; align-items: center; gap: calc(2 * var(--u)); margin: 0 0 calc(2.82 * var(--u)) calc(50vw - 14.7 * var(--u)); visibility: hidden; }
 .ending.listening .choices { visibility: visible; }
-#menu .ending .start { width: auto; padding: 0 0.8em; font-size: 2.6em; animation-delay: 0ms; }
-#menu .ending .start svg { width: 0.9em; }
-#menu .ending .second {
-  height: 1.7em;
-  padding: 0 1.2em;
-  border: 0.1em solid #c99bff;
-  border-radius: 0.55em;
-  background: linear-gradient(#7b45e6, #4c1fae);
-  box-shadow: 0 0.2em 0 #250a63;
-  font-size: max(1.65em, 18px);
-  animation: arrive 380ms 120ms cubic-bezier(.2, 1.4, .4, 1) both;
-}
-#menu .ending .second:is(:focus, [data-chosen]) { outline-width: 0.13em; }
 
 /* The gloom over a match that was lost, darkest away from her. It lifts when she looks up. */
 .ending-scene.gloomy::before {

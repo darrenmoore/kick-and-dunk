@@ -1,9 +1,9 @@
 import { el } from '../../../tools/shared/dom.ts';
 import { cfg } from '../../content/config.ts';
 import { kitPicture, teamPicture } from '../arcade/pictures.ts';
-import { pictureButton } from '../campaign/buttons.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
 import { choiceCard, type Look } from '../menus/pieces/card.ts';
 import { createNameBox } from '../menus/pieces/name_box.ts';
 import { answerOnce, questionPage } from '../menus/pieces/page.ts';
@@ -70,13 +70,13 @@ export function openTeamPages(menu: HTMLElement, { input, club: first, onDone, o
     const answer = answerOnce(() => closeMenu());
     const name = createNameBox(club.name, (typed) => { club = { ...club, name: typed }; });
     const preview = createPreview(name.element);
-    const done = pictureButton('That is us!', 'play', 'start', () => {
+    const done = pictureButton('That is us!', 'play', 'yellow', () => {
       name.endTyping();
       answer(() => onDone(club));
     });
     const names = [first.name, ...cfg('profiles.teamNames')];
     // For whoever has only a gamepad, or no idea.
-    const other = pictureButton('Another name', 'dice', 'quiet another-name', () => {
+    const other = pictureButton('Another name', 'dice', 'purple', () => {
       club = { ...club, name: names[(names.indexOf(club.name) + 1) % names.length] ?? club.name };
       name.show(club.name);
     });

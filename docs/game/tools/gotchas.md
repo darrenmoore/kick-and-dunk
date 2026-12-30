@@ -77,8 +77,7 @@ error. Check the spelling and the slash at the end: `/tools/arena/`, not `/tools
 
 **The screenshot is half loaded.** The script waits only a moment. Add `--wait=3000`.
 
-**A browser test fails once, then passes.** It uses its own ports but the same source files, so an edit during
-the run reloads its page. Run it again with nothing changing; if it still comes and goes, it is a bug.
+**A browser test fails once, then passes.** Mostly somebody saved a file meanwhile: [tests/gotchas.md](../tests/gotchas.md).
 
 **A browser test cannot find a player or arena.** The tests see only `tests/fixtures/content/`, copied to
 `temp/e2e-content` at the start of a run. All tests in a run share the copy, so give what you save a name of

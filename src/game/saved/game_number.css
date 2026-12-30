@@ -1,5 +1,4 @@
-.game-number { margin: 0; color: #b9bfec; font: 600 14px/1 'Trebuchet MS', system-ui, sans-serif; }
+.game-number { margin: 0; color: #b9bfec; font: 600 calc(1.42 * var(--u))/1 'Trebuchet MS', system-ui, sans-serif; }
 .game-number:empty { display: none; }
-.pause-card .game-number { margin-bottom: -8px; }
 /* Out of the way of the buttons. On something dark, because the ground behind it has white lines. */
-.ending .game-number { position: absolute; right: 12px; bottom: 10px; padding: 5px 9px; border-radius: 8px; background: rgb(20 22 42 / 72%); }
+.ending .game-number { position: absolute; right: calc(2.82 * var(--u)); bottom: calc(2.82 * var(--u)); padding: 0.35em 0.6em; border-radius: 0.5em; background: rgb(20 22 42 / 72%); }

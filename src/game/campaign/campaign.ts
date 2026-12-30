@@ -137,6 +137,7 @@ export function openCampaign({ stage, menu, input, address, quality, change, pla
             stars.earned(id, many);
           },
         },
+        goesOn: true,
         onLessons: () => showMap(after),
       });
     }, false);

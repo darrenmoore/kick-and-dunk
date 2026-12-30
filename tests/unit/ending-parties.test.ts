@@ -86,7 +86,9 @@ describe('in a wide picture', () => {
   /** Where everything is, in shares of the picture. Measured in the browser. Her shoes reach a little lower than her ankles, so the buttons begin early. */
   const COVERED = [
     { name: 'the score', left: 0.34, right: 0.66, top: 0, bottom: 0.225 },
-    { name: 'the buttons', left: 0.34, right: 0.66, top: 0.81, bottom: 0.99 },
+    { name: 'the yellow button', left: 0.345, right: 0.72, top: 0.81, bottom: 0.99 },
+    // Lower, because it is smaller.
+    { name: 'the button beside it', left: 0.72, right: 0.83, top: 0.84, bottom: 0.99 },
     { name: 'the big words in the corner', left: 0.01, right: 0.32, top: 0.76, bottom: 0.99 },
     { name: 'the left edge', left: -9, right: 0.02, top: -9, bottom: 9 },
     { name: 'the right edge', left: 0.98, right: 9, top: -9, bottom: 9 },

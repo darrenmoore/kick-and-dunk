@@ -10,10 +10,11 @@ import { cameraAt } from '../ending/scene.ts';
 import { createTimeline } from '../ending/timeline.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { backButton } from '../menus/pieces/back.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
 import { createBubble } from './bubble.ts';
-import { pictureButton } from './buttons.ts';
 import './campaign.css';
 import { homeSide, kindOf } from './match_plan.ts';
 import { flagPicture } from './stamp.ts';
@@ -27,7 +28,7 @@ const FRIENDS: readonly Omit<CastMember, 'character'>[] = [
   { clip: 'armsFolded', trick: 'waveHello', at: { x: 2.35, z: 2.5 }, turn: -0.25, face: 'happy' },
 ];
 
-/** The captain close up in their own arena, with one line to say. Any press goes on to the match, and so does a little time. Only back is back. */
+/** The captain close up in their own arena, with one line to say. It waits until she presses Play. */
 export function createHello({ stage, menu, input, quality, mute, country, gold, onGo, onBack }: {
   stage: HTMLElement; menu: HTMLElement; input: Input; quality: Quality; mute: boolean; country: Country; onGo(): void;
   /** What to do for the gold stamp, once she can. */
@@ -57,8 +58,8 @@ export function createHello({ stage, menu, input, quality, mute, country, gold, 
   const sound = (id: string) => mute || gameAudio().play(id);
   const heading = el('h1', { className: 'visiting', innerHTML: flagPicture(country) }, country.name);
   const rule = el('p', { className: 'kind' }, kindOf(country));
-  const go = pictureButton('Go!', 'play', 'start', () => leave(onGo));
-  const screen = el('section', { className: 'title hello', ariaLabel: `Hello from ${country.name}` }, heading, rule, ...(gold ? [el('p', { className: 'gold-words' }, gold)] : []), go);
+  const go = pictureButton('Play', 'play', 'yellow', () => leave(onGo));
+  const screen = el('section', { className: 'title hello', ariaLabel: `Hello from ${country.name}` }, heading, rule, ...(gold ? [el('p', { className: 'gold-words' }, gold)] : []), go, backButton(input));
   menu.replaceChildren(screen);
 
   let closeMenu: (() => void) | undefined;
@@ -75,7 +76,7 @@ export function createHello({ stage, menu, input, quality, mute, country, gold, 
     ready: showcase.ready,
     begin() {
       begun = true;
-      const { bubbleAfterSeconds, goesOnAfterSeconds } = cfg('tour.hello');
+      const { bubbleAfterSeconds } = cfg('tour.hello');
       closeMenu = openMenu(screen, { input, back: () => leave(onBack) });
       showcase.play('waveHello', captain.id);
       timeline.in(bubbleAfterSeconds, () => {
@@ -86,7 +87,6 @@ export function createHello({ stage, menu, input, quality, mute, country, gold, 
         showcase.play(clipCalled(hello), captain.id);
         showcase.setFace('laughing', captain.id);
       });
-      timeline.in(goesOnAfterSeconds, () => leave(onGo));
     },
     dispose() {
       isLeaving = true;

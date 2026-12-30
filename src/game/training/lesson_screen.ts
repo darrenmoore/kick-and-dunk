@@ -2,11 +2,12 @@ import { el } from '../../../tools/shared/dom.ts';
 import type { Arena } from '../../content/arena.ts';
 import { cfg } from '../../content/config.ts';
 import { facesOf } from '../arcade/faces.ts';
-import { replay } from '../campaign/buttons.ts';
 import { openPauseCard } from '../hud/pause_card.ts';
 import type { Input } from '../input/input.ts';
 import { capFor, runCaps } from '../input/key_caps.ts';
 import { openMenu } from '../menus/navigate.ts';
+import { pictureButton, replay } from '../menus/pieces/button.ts';
+import { overPage } from '../menus/pieces/page.ts';
 import { gameAudio } from '../sound.ts';
 import type { Cast } from './attempt.ts';
 import type { Class } from './class.ts';
@@ -21,7 +22,7 @@ import '../tuning/tuning.css';
 import './training.css';
 
 /** One lesson after another on the pitch: the coach does it, she does it three times, and then the next one is chosen already. */
-export function createLessonScreen(container: HTMLElement, { arena, people, input, mute, kept, first, luck, goes = STARS, nextAfter = lessonAfter, hasHype = ({ group }) => group !== FIRST_STEPS, onLessons }: {
+export function createLessonScreen(container: HTMLElement, { arena, people, input, mute, kept, first, luck, goes = STARS, nextAfter = lessonAfter, hasHype = ({ group }) => group !== FIRST_STEPS, goesOn = false, onLessons }: {
   arena: Arena;
   people: Class;
   input: Input;
@@ -36,7 +37,9 @@ export function createLessonScreen(container: HTMLElement, { arena, people, inpu
   nextAfter?(id: string): Lesson | undefined;
   /** Whether the bar is there. Without a trick, or a super to come, there is nothing to fill it for. */
   hasHype?(lesson: Lesson): boolean;
-  /** Back to where she came from. */
+  /** What comes after the last one is another page, as on the tour, and not the way back to where she was. */
+  goesOn?: boolean;
+  /** Back to where she came from, or on. */
   onLessons(): void;
 }) {
   const { her, them, keeper, mate, coach } = people;
@@ -134,28 +137,30 @@ export function createLessonScreen(container: HTMLElement, { arena, people, inpu
     show();
   }
 
+  /** From the card. It goes away at once and nothing can be stopped any more, because she may press twice before the next page is there. */
+  function leave() {
+    isStopped = true;
+    closeCard?.();
+    onLessons();
+  }
+
   /** All her stars, and what comes next. */
   function finish() {
     const next = nextAfter(lesson.id);
-    const button = (name: string, className: string, onPress: () => void) => {
-      const made = el('button', { type: 'button', className }, name);
-      made.addEventListener('click', onPress);
-      return made;
-    };
-    const back = button('Back', '', onLessons);
-    back.dataset.back = '';
     const has = kept.now().stars;
     const knowsAll = goes === STARS && lessons().every(({ id }) => (has[id] ?? 0) >= STARS);
-    const card = el('section', { className: 'pause-card well-done', ariaLabel: 'Well done' },
+    const card = overPage(input, 'Well done', el('div', { className: 'pause-card well-done' },
       createBigStars(goes),
       el('h2', { className: 'dialog-title' }, 'Well done!'),
       el('p', {}, !next && knowsAll ? cfg('training.allDone') : lesson.cheer),
-      ...(next ? [button(`Next: ${next.name}`, 'yellow', () => begin(next))] : [button('All done!', 'yellow', onLessons)]),
-      el('div', { className: 'others' }, button('Once more', '', () => begin(lesson)), ...(next ? [back] : [])));
+      ...(next ? [pictureButton(`Next: ${next.name}`, 'go', 'yellow', () => begin(next))] : goesOn ? [pictureButton('Next', 'go', 'yellow', leave)] : []),
+      pictureButton('Again', 'again', 'purple', () => begin(lesson))));
     layer.hidden = true;
     stage.picture.append(card);
     sound('crowd-cheer');
-    const closeMenu = openMenu(card, { input, back: () => { closeCard?.(); onLessons(); } });
+    const closeMenu = openMenu(card, { input, back: leave });
+    // It was the last one, so the way on is out.
+    if (!next && !goesOn) card.querySelector<HTMLElement>('[data-back]')?.focus();
     closeCard = () => {
       closeCard = undefined;
       closeMenu();

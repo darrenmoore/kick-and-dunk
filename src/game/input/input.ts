@@ -29,6 +29,10 @@ const waysOf = ({ x, z }: Stick) => {
   return namesIn(ways).filter((way) => ways[way]);
 };
 
+/** The click inside each stick. It happens by itself while somebody only steers, or fiddles with it. */
+const STICK_CLICKS: readonly number[] = [10, 11];
+const isNewPress = (down: ReadonlySet<number>, was: ReadonlySet<number>) => [...down].some((button) => !was.has(button) && !STICK_CLICKS.includes(button));
+
 /** Make one for the whole game. It listens for as long as the page is open. */
 export function createInput() {
   let padMake: PadMake = 'other';
@@ -89,7 +93,7 @@ export function createInput() {
     look = withDeadZone(pad.look, stickDeadZone);
     if (pad.down.size || stick.x || stick.z) lastUsed = 'gamepad';
     padMake = pad.make ?? padMake;
-    if ([...pad.down].some((button) => !padWas.has(button))) pressedAt = performance.now();
+    if (isNewPress(pad.down, padWas)) pressedAt = performance.now();
     padWas = pad.down;
     const down = new Set([...keyboardsNow().flatMap((store) => [...actionsDown(store.bindings(), keys)]), ...(isShared ? [] : actionsDown(gamepad.bindings(), pad.down))]);
     seats.look(gamepadNumbers(), (number) => readGamepads(number).down);
@@ -99,7 +103,7 @@ export function createInput() {
       if (typeof seat === 'string') return person.commands.update(actionsDown(keyboardOf(i).bindings(), keys));
       const own = readGamepads(seat);
       // While one of them holds a button down, the other's press of the same one is a press too.
-      if (isShared && [...own.down].some((button) => !person.padWas.has(button))) pressedAt = performance.now();
+      if (isShared && isNewPress(own.down, person.padWas)) pressedAt = performance.now();
       person.padWas = own.down;
       const its = controls.gamepadOf(i);
       const theirs = actionsDown(its.bindings(), own.down);
@@ -108,6 +112,9 @@ export function createInput() {
       person.commands.update(theirs);
       if (isShared) for (const action of theirs) down.add(action);
     });
+    // Whoever holds a controller that is nobody's can still stop the game with it, as with the usual keys.
+    const spare = isShared ? gamepadNumbers().filter((number) => !seats.all.includes(number)) : [];
+    if (spare.some((number) => actionsDown(gamepad.bindings(), readGamepads(number).down).has('pause'))) down.add('pause');
     commands.update(down);
     presses.update(down);
     menuPresses.update(new Set([...actionsDown(cfg('controls.menuButtons'), pad.down), ...waysOf(stick)]));
@@ -179,7 +186,7 @@ export function createInput() {
     look: (): Stick => look,
     startFresh,
     lastUsed: () => lastUsed,
-    /** When a key of the game or a button on the gamepad last went down, in the time of `performance.now()`. Ask every frame, or it misses a quick press. */
+    /** When a key of the game or a button on the gamepad last went down, but not the click of a stick, in the time of `performance.now()`. Ask every frame, or it misses a quick press. */
     pressedAt(): number {
       update();
       return pressedAt;

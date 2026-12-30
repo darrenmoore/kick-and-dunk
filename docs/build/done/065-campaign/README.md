@@ -41,7 +41,7 @@ Each country also has one small challenge for a gold stamp, such as "Score after
 ## The tour
 
 Four countries and a final, about two minutes each, slowly harder. The owner chose four for now on 29 December. The others wait in
-`../../parked/140-more-countries/`. She starts with run, pass, shoot, throw, header, jump shot, tackle and jump. The places are drawn with
+`../../parked/more-countries/`. She starts with run, pass, shoot, throw, header, jump shot, tackle and jump. The places are drawn with
 fondness: landmarks, landscape, weather. No jokes about people.
 
 | | Country | The place (arena) | Winning teaches her | Gold stamp, and the second thing they teach |

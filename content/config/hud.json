@@ -1,5 +1,6 @@
 {
   "hints": { "moveSeconds": 0.07, "otherSeconds": 0.25, "staysSeconds": 0.4 },
+  "start": { "listenAfterSeconds": 0.7, "remindSeconds": 10, "againSeconds": 15 },
   "sounds": { "moveOfOthers": 0.35, "changePlayer": 0.3, "netAfterSeconds": 0.3 },
   "crowd": { "oohFrom": 2, "wildFrom": 4 },
   "words": {

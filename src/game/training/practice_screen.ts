@@ -5,16 +5,17 @@ import type { Quality } from '../../presentation/arena/piece.ts';
 import { clipCalled } from '../campaign/hello.ts';
 import { isCalm } from '../../presentation/library/lettering.ts';
 import { createShowcase, type View } from '../../presentation/showcase.ts';
-import { pictureButton } from '../campaign/buttons.ts';
-import { icon, isIcon } from '../campaign/icons.ts';
 import type { Input } from '../input/input.ts';
 import { createLiveCaps } from '../input/key_caps.ts';
 import { openMenu } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
+import { icon, isIcon } from '../menus/pieces/icons.ts';
 import '../menus/title.css';
 import { nightStreet } from '../night_street.ts';
 import { gameAudio } from '../sound.ts';
 import { type Lesson, lessons } from './course.ts';
+import { openHowToPlay } from './how_to_play.ts';
 import type { KeptLearnt } from './kept.ts';
 import { createStars } from './stars.ts';
 import { travel, zoom } from './travel.ts';
@@ -87,19 +88,18 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
     return [lesson.id, card] as const;
   }));
   const isLearnt = ({ id }: Lesson) => (stars[id] ?? 0) >= STARS;
-  const title = el('h1');
+  const title = el('h1', { className: 'dialog-title' });
   const list = el('div', { className: 'cards' });
   const says = el('p');
   const bubble = el('div', { className: 'coach-says speaks' }, el('strong', {}, coach.name), says);
-  const home = pictureButton('Home', 'home', 'corner left', () => leave(onHome));
-  home.dataset.back = '';
-  const back = backButton(input);
-  const free = pictureButton('Just play', 'play', 'just-play', () => leave(() => {
+  const free = pictureButton('Just play', 'play', 'purple', () => leave(() => {
     zoom(page, free, 'gone');
     onFree();
   }));
-  const page = el('div', { className: 'lessons' }, title, list, free);
-  const screen = el('section', { className: 'title practice', ariaLabel: 'Practice' }, bubble, page, home, back);
+  const how = pictureButton('How to play', 'book', 'purple', () => showHow());
+  const others = el('div', { className: 'others' }, free, how);
+  const page = el('div', { className: 'lessons' }, title, list, others);
+  const screen = el('section', { className: 'title practice', ariaLabel: 'Practice' }, bubble, page, backButton(input));
 
   const groups = new Map(Object.entries(cfg('training.groups')).map(([name, { icon: picture, about }]) => {
     const inIt = all.filter(({ group }) => group === name);
@@ -121,9 +121,7 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
     list.style.setProperty('--columns', String(columns));
     list.replaceChildren(...cardsToShow);
     says.textContent = words;
-    home.hidden = open !== undefined;
-    free.hidden = open !== undefined;
-    back.hidden = open === undefined;
+    others.hidden = open !== undefined;
   }
   function showGroups() {
     const last = open;
@@ -147,6 +145,22 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
     if (card) travel(page, card, 'out', showGroups);
     else showGroups();
   }
+  const listen = () => openMenu(screen, { input, back: () => (open === undefined ? leave(onHome) : goOut()) });
+  let closeHow: (() => void) | undefined;
+  /** The whole game in a few pictures, over this page. The last one leads to the first lessons. */
+  function showHow() {
+    if (isLeaving) return;
+    closeMenu?.();
+    screen.inert = true;
+    const goOn = (then: () => void) => () => {
+      closeHow = undefined;
+      screen.inert = false;
+      closeMenu = listen();
+      then();
+    };
+    const [first] = groups;
+    closeHow = openHowToPlay(menu, { input, onClose: goOn(() => how.focus()), onTry: goOn(() => first && goInto(...first)) });
+  }
   const cameFrom = all.find(({ id }) => id === from);
   if (cameFrom) showGroup(cameFrom.group);
   else showGroups();
@@ -161,7 +175,7 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
     ready: showcase.ready,
     begin() {
       look();
-      closeMenu = openMenu(screen, { input, back: () => (open === undefined ? leave(onHome) : goOut()) });
+      closeMenu = listen();
       if (cameFrom) showGroup(cameFrom.group, from);
       else showGroups();
       showcase.play('waveHello', coach.id);
@@ -170,6 +184,7 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
     dispose() {
       isLeaving = true;
       cancelAnimationFrame(frame);
+      closeHow?.();
       closeMenu?.();
       showcase.dispose();
       container.remove();

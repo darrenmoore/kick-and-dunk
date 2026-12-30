@@ -11,23 +11,26 @@
 @keyframes speaks { from { transform: scale(0.7); } }
 
 .practice { display: block; }
-#menu .practice > .corner { position: absolute; }
-.practice > .coach-says { position: absolute; top: 11em; left: 2em; width: 24em; box-sizing: border-box; padding: 1.1em 1em 0.8em; font-size: 1em; box-shadow: 0 0.5em 0 rgb(20 4 60 / 45%); }
+.practice > .coach-says { position: absolute; top: 13em; left: 2em; width: 24em; box-sizing: border-box; padding: 1.1em 1em 0.8em; font-size: 1em; box-shadow: 0 0.5em 0 rgb(20 4 60 / 45%); }
 .practice > .coach-says p { font-size: 2em; }
 .practice > .coach-says strong { font-size: 1.5em; }
 .practice > .coach-says::after { content: ''; position: absolute; top: 100%; left: 40%; border: solid transparent; border-width: 1.6em 1.1em 0; border-top-color: #2a1259; }
-#menu .title.practice > .piece.back { position: absolute; top: 1.6em; left: 2em; }
 .practice [hidden] { display: none !important; }
 /* What was there, while it goes away over what is there now. */
 .practice.was-here { z-index: 1; pointer-events: none; }
 .practice .lessons { position: absolute; top: 50%; right: 4em; width: 60em; display: grid; justify-items: center; gap: 2em; translate: 0 -50%; }
-.practice h1 { margin: 0; padding: 0 0.1em; background: linear-gradient(#fff9b8 20%, #ffd91f 52%, #ffa514 56%) text; color: transparent; font: inherit; font-size: 4.6em; line-height: 1.1; text-transform: uppercase; filter: drop-shadow(0 0.06em 0 #a63c00); }
 .practice .cards { display: grid; grid-template-columns: repeat(var(--columns), 1fr); gap: 2em; width: 100%; }
 #menu .practice :is(.lesson-card, .group-card) { display: grid; justify-items: center; align-content: center; align-items: center; gap: 0.6em; height: 15em; padding: 0.8em; border: 0.24em solid #6d5ce0; border-radius: 1.6em; background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%)); box-shadow: 0 0.4em 0 rgb(14 4 50 / 75%); font-size: 1em; text-transform: none; }
 #menu .practice .lesson-card b { font-size: 2.2em; line-height: 1.05; }
-.practice .lesson-card kbd { min-width: 1.6em; padding: 0.15em 0.45em; border: 0.1em solid #fff; border-radius: 0.35em; font: inherit; font-size: 2.1em; font-style: normal; }
+.practice .lesson-card kbd { font: inherit; font-size: 2.1em; font-style: normal; }
+.practice .lesson-card kbd:not(.round) { min-width: 1.6em; padding: 0.15em 0.45em; border: 0.1em solid #fff; border-radius: 0.35em; }
 #menu .practice .lesson-card > svg { width: 3.6em; height: 3.6em; }
 .practice .lesson-card .stars { font-size: 2.2em; }
+/* The third row, in the same two columns. */
+.practice .others { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 2em; width: 100%; }
+#menu .practice .others button { min-width: calc(20 * var(--u)); }
+/* The page under How to play. */
+.practice[inert]:not(.was-here) > * { visibility: hidden; }
 /* The picture on the left, and three short lines beside it. */
 #menu .practice .group-card { grid-template-columns: 6em 1fr; justify-items: start; column-gap: 1.6em; padding: 0 1.8em; text-align: left; }
 #menu .practice .group-card > svg { grid-row: 1 / 4; width: 6em; height: 6em; }
@@ -37,14 +40,16 @@
 #menu .practice .count svg { width: 1.2em; height: 1.2em; fill: #ffd21f; }
 #menu .practice .learnt { border-color: #ffd21f; }
 #menu .practice .next { border-color: #fff3b0; color: #3a1405; background: linear-gradient(#fff07a, #ffd21f 45%, #ffb300 55%, #ff9500); }
-.practice .next kbd { border-color: #3a1405; }
+.practice .lesson-card.next kbd { border-color: #3a1405; }
 #menu .practice .next .count svg { fill: #3a1405; }
 #menu .practice .next .stars svg:not(.has) { fill: rgb(58 20 5 / 25%); stroke: #3a1405; }
-#menu .practice :is(.lesson-card, .group-card):is(:focus, [data-chosen], .pressed) { scale: 1.04; outline: 0.42em solid #fff; outline-offset: 0.16em; z-index: 1; }
-#menu .practice .just-play { height: 2.5em; padding: 0 1.4em; border: 0.12em solid #c99bff; border-radius: 0.7em; background: linear-gradient(#7b45e6, #4c1fae); box-shadow: 0 0.22em 0 #250a63; font-size: 1.8em; }
+/* In the picture of what goes away: see travel.ts. */
+#menu .practice .pressed { scale: 1.04; outline: 0.42em solid #fff; outline-offset: 0.16em; z-index: 1; }
 
 /* Nobody keeps a score in a lesson, and the big line says which button. */
 .teaching :is(.scoreboard, .hints), .no-hype .hype-bar { display: none; }
+/* What it said about her last trick would lie under Back. */
+.picture:has(.well-done) .hud { visibility: hidden; }
 
 /* On the pitch. What the coach says is on top, and the button in the middle, big enough to read from the sofa. */
 .picture > .lesson { position: absolute; inset: 0; container-type: size; pointer-events: none; }
@@ -60,17 +65,14 @@
 .lesson-line[data-tone='yes'] { border-color: #6dff8a; color: #6dff8a; }
 .lesson-line .stars { margin-left: 0.3em; }
 
-/* Over the rules for .pause-card in hud.css, which are for the menu of a match. */
-.pause-card.well-done { width: min(86vh, 92vw); gap: 0; justify-items: center; padding: 0 5vh 5vh; }
-.pause-card.well-done > .dialog-title { margin: 0; font-size: calc(var(--dialog-title) * 1.3); white-space: nowrap; }
-.pause-card.well-done > p { margin: 1.4vh 0 0; font: italic 900 max(24px, 3.6vh)/1.15 var(--comic); text-wrap: balance; }
-.pause-card.well-done button { min-width: 0; margin: 0; }
-.pause-card.well-done > .yellow { width: 100%; margin-top: 4vh; padding: 2.8vh; font-size: max(32px, 5vh); }
-.well-done .others { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 24px; width: 86%; margin-top: max(26px, 4vh); }
-.pause-card.well-done .others button { padding: 1.7vh 14px; border: 3px solid #c99bff; background: linear-gradient(#7b45e6, #4c1fae); box-shadow: 0 4px 0 #250a63; font-size: max(20px, 2.8vh); white-space: nowrap; }
+/* After a lesson, on top of .pause-card in hud.css. */
+.pause-card.well-done { --dialog-title: calc(6.2 * var(--u)); width: max-content; min-width: calc(50 * var(--u)); max-width: 92vw; justify-items: center; gap: 0; padding: 0 calc(4 * var(--u)) calc(3 * var(--u)); }
+.well-done > .dialog-title { white-space: nowrap; }
+.well-done > p { margin: calc(0.8 * var(--u)) 0 calc(0.8 * var(--u)); font: italic 900 calc(2.1 * var(--u))/1.15 var(--comic); text-wrap: balance; }
+.well-done > button { min-width: calc(20 * var(--u)); margin-top: calc(2.1 * var(--u)); }
 
 /* They stand on the edge of the card, half out of it. */
-.big-stars { display: flex; justify-content: center; align-items: flex-end; margin-top: -11vh; font-size: 17vh; filter: drop-shadow(0 0.05em 0.09em rgb(255 150 0 / 55%)); }
+.big-stars { display: flex; justify-content: center; align-items: flex-end; margin-top: calc(-6 * var(--u)); font-size: calc(9.5 * var(--u)); filter: drop-shadow(0 0.05em 0.09em rgb(255 150 0 / 55%)); }
 .big-stars svg { width: 1em; height: 1em; overflow: visible; filter: drop-shadow(0 0.055em 0 #a63c00); animation: star-lands 420ms cubic-bezier(.3, 0, .4, 1) both; }
 .big-stars svg:first-child { rotate: -14deg; margin-right: -0.1em; animation-delay: 180ms; }
 .big-stars svg:last-child { rotate: 14deg; margin-left: -0.1em; animation-delay: 380ms; }

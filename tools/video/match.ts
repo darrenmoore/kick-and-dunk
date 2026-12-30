@@ -16,7 +16,7 @@ const real = createInput();
 /** One list of presses for each person, and where in it they are. */
 const persons = (Array.isArray(presses) ? [presses] : plan.people.map((id) => presses[id] ?? [])).map((list) => ({ list, at: 0, step: 0 }));
 const game = startGame(document.querySelector<HTMLElement>('#game')!, {
-  mode: 'match', opening: address.has('opening'),
+  mode: 'match', opening: address.has('opening'), waits: false,
   plan: { ...plan, start() { const running = plan.start(); state = running.match.state; return running; } },
   input: { ...real, lastUsed: () => 'gamepad', padMake: () => 'playstation',
     // Nobody holds a controller here, and the game would stop to ask for it.

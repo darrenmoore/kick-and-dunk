@@ -1,4 +1,4 @@
-# Gotchas: from the title to Rematch
+# Gotchas: from the title to playing again
 
 **A test match never ends.** Level at the end of time means golden goal, which goes on until somebody scores. Against `hard`,
 doing nothing ends it soonest.
@@ -13,6 +13,8 @@ put `player`, `against`, `arena`, `match` and `difficulty` in the address, or re
 still differ, because they depend on what this computer has seen.
 
 **The time stands still although nobody paused.** It does after a score, during a kick-off and while the last shot is on its way.
+
+**A script waits for a match that never begins.** It has to press something first: `pressToStart(page)`, see [README.md](README.md#a-match-waits-for-a-press).
 
 **Something you put on the pause card or an ending cannot be chosen with a gamepad.** Only one menu listens at a time. Close
 the one before with what `openMenu()` gave back, and open yours after its buttons are on the page.

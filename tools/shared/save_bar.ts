@@ -97,7 +97,7 @@ export function createSaveBar<T extends { id: string; name: string }, E extends 
   });
   undoButton.addEventListener('click', () => shown && onUndo(shown));
 
-  return { show };
+  return { show, save: (entry: E) => void save(entry) };
 }
 
 /** A message over the picture, with a button for each action. */

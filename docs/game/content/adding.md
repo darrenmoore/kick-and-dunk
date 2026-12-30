@@ -64,17 +64,17 @@ An entry in `match-types.json`: [../match/adding.md](../match/adding.md#a-match-
    - under `keyboard` for somebody who has a whole keyboard, or `gamepad` for a gamepad. Everybody can pick from these;
    - under `sharedKeyboard` for one of **two people at one keyboard**, with `side` as well: `left` or `right`. All of its keys have to be on that half
      (`sideOf()` in `names.ts`), because the half that somebody presses first is theirs. The first of each side is the usual one. A second one for a side shows
-     as a choice in the Controls screen by itself.
+     as a choice on the Controls page of Settings by itself.
 2. Bind every action in `actions`, with no key used twice. The test checks both.
 3. Keys are browser `code` names (`KeyZ`, `ArrowUp`), which mean a place on the keyboard, not a letter.
    Gamepad numbers are the browser's standard layout. Each needs a name to show in
    `src/game/input/names.ts`; a test checks. A name with a `/` is the PlayStation one and then the Xbox one, and she
    sees only hers. The pictures on the four round buttons are in `key_caps.ts`. Show a key or button with its `capFor()`.
-4. A new action goes in `actions` and in every preset. The controls screen shows it by itself. For it to do
+4. A new action goes in `actions` and in every preset. Change buttons in Settings shows it by itself. For it to do
    something, follow "Another button" in [../engine/adding.md](../engine/adding.md#another-button).
 
 Pick keys for half a keyboard so that hands do not cross, and so that few are held at once: a direction, `run` and one more. No Shift: pressing it five times
-opens a window of Windows. Many keyboards miss keys when several are held, and the Controls screen shows it: hold them all, and count what lights up at the bottom.
+opens a window of Windows. Many keyboards miss keys when several are held, and Change buttons shows it: hold them all, and count what lights up at the bottom.
 
 `menuButtons` is what a gamepad does in menus. Players cannot change it, so they can always get back out.
 
@@ -84,7 +84,7 @@ opens a window of Windows. Many keyboards miss keys when several are held, and t
 2. Either add it to every file in `content/<kind>/` and `tests/fixtures/content/<kind>/`, or have the
    parser fill in the usual value when it is missing, as `parseItem` in `arena.ts` does. For players, also
    add it to `new` in `characters.json`. Leave `old-park.json` in the fixtures alone: it is broken on purpose.
-3. Run `npx vitest run`, then `npm run test:e2e`: only the browser tests read the fixtures. Then open the
+3. Run `npx vitest run`, then the browser test of the tool, because only browser tests read the fixtures. Then open the
    tool: nothing should be listed as not opening.
 
 ## A new kind of saved file

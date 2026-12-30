@@ -3,13 +3,13 @@ import { cfg } from '../../content/config.ts';
 import { isOwnTeam, matchType, pitchSize, team } from '../../content/lookup.ts';
 import type { Quality } from '../../presentation/arena/piece.ts';
 import { createLettering, isCalm, takeLettersOut } from '../../presentation/library/lettering.ts';
-import { pictureButton, replay } from '../campaign/buttons.ts';
-import { icon } from '../campaign/icons.ts';
 import type { Input } from '../input/input.ts';
 import { openMenu } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
-import { settingCard } from '../menus/pieces/card.ts';
+import { pictureButton, replay } from '../menus/pieces/button.ts';
+import { iconPicture, settingCard } from '../menus/pieces/card.ts';
 import { openChoices, type Option } from '../menus/pieces/choices.ts';
+import { overPage } from '../menus/pieces/page.ts';
 import '../menus/title.css';
 import { perSide, type Plan } from '../setup.ts';
 import { gameAudio } from '../sound.ts';
@@ -73,7 +73,7 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
     { id: 'place', label: 'Where', question: 'Where do you play?', isMain: always, options: () => all.place.map((arena) => ({ id: arena.id, name: arena.name, picture: arenaPicture(arena), wide: true })), ...plain('place') },
     { id: 'kind', label: 'Match', question: 'What kind of match?', isMain: always, options: () => all.kind.map((id) => ({ id, name: matchType(id).label, words: `${matchType(id).blurb} ${aSide(id)}`, picture: kindPicture(id, all.kind, twoNow()) })), ...plain('kind') },
     // Not part of the choice that is kept: only for as long as two people are here.
-    { id: 'way', label: 'How', question: 'How do you two play?', isMain: () => twoNow() !== undefined, options: () => WAYS.map((way) => ({ ...way, picture: icon(way.id === 'against' ? 'bolt' : 'two').replace('<svg', '<svg class="way"') })), now: () => twoNow() ?? '', with: (from) => from },
+    { id: 'way', label: 'How', question: 'How do you two play?', isMain: () => twoNow() !== undefined, options: () => WAYS.map((way) => ({ ...way, picture: iconPicture(way.id === 'against' ? 'bolt' : 'two') })), now: () => twoNow() ?? '', with: (from) => from },
     { id: 'against', label: 'Against', question: 'Who do you play?', isMain: () => twoNow() === undefined, options: () => all.against.map((id) => ({ id, name: team(id).label, words: stylesSay[homeOf(id)?.id ?? ''] ?? words.anyStyle, picture: teamPicture(id), color: colorOf(id) })), ...plain('against') },
     { id: 'level', label: 'How hard', question: 'How good are they?', isMain: never, options: () => all.level.map((id) => ({ id, name: levelName(id), words: words.levels[id], picture: levelPicture(id) })), ...plain('level') },
     { id: 'size', label: 'Pitch size', question: 'How big is the pitch?', isMain: never, options: () => all.size.map((id) => ({ id, name: pitchSize(id).label, words: pitchSize(id).blurb, picture: sizePicture(id) })), ...plain('size') },
@@ -88,9 +88,9 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
   const cards = new Map(parts.map((part) => [part, settingCard(part.label, () => openPart(part))] as const));
   const middle = el('div', { className: 'settings-middle' });
   const sweep = el('i', { className: 'sweep', ariaHidden: 'true' });
-  const play = pictureButton('Play', 'play', 'start', () => start());
-  const more = pictureButton('More', 'plus', 'more-choices', () => openMore());
-  const luck = pictureButton('Surprise me!', 'dice', 'surprise', () => {
+  const play = pictureButton('Play', 'play', 'yellow', () => start());
+  const more = pictureButton('More', 'plus', 'purple more-choices', () => openMore());
+  const luck = pictureButton('Surprise me!', 'dice', 'purple surprise', () => {
     closeOver?.();
     comeBack(play);
     void spin();
@@ -168,7 +168,7 @@ export function createArcadeScreen({ stage, menu, input, address, quality, mute,
       close();
       comeBack(more);
     };
-    const panel = el('section', { className: 'pick-one more-panel', ariaLabel: 'More' }, el('header', {}, backButton(input), el('h2', {}, 'More')), el('div', { className: 'more-cards' }, ...shown), luck);
+    const panel = overPage(input, 'More', el('div', { className: 'pick-one more-panel' }, el('h2', { className: 'dialog-title' }, 'More'), el('div', { className: 'more-cards' }, ...shown), luck));
     screen.append(panel);
     const closePanel = openMenu(panel, { input, back: toPlay });
     (from ?? shown[0])?.focus();

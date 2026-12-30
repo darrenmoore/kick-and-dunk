@@ -9,7 +9,7 @@ src/game/main.ts            title, menus, the wipe, and starting and leaving a g
 src/game/night_street.ts    how the arena is dressed for the title and the endings
 src/game/menus/
   title_scene.ts            who stands where on the title
-  front_page.ts, title.css  the logo landing, Campaign, Arcade and the other buttons
+  front_page.ts, title.css  the logo landing, Campaign, Arcade, and a row with Practice, Teams and Settings
   logo.ts                   the logo as shapes
   wipe.ts                   the bands that hide one screen changing into another
 src/presentation/
@@ -38,6 +38,8 @@ Low, close cameras show up two things: heads all line up with the camera's heigh
 stand beside the ones in front and not behind them, and hair is wide. Look at a picture after moving anybody.
 
 ## Gotchas
+
+**They hardly jump before the title goes.** That is meant: the wipe comes over them after `cheerMs`, so that the next page is there sooner.
 
 **Somebody else stands in front on the title.** That is whoever she chose to be in Arcade, and the one who has that place in the list goes to theirs.
 

@@ -1,0 +1,3 @@
+/* In the place of the countdown, over the fence, because she stands right under it. */
+.ready { display: grid; place-items: center; padding-top: 0.2em; font-size: 5.6cqw; transform-origin: 50% 100%; }
+.ready[hidden] { display: none; }

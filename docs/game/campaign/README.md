@@ -39,16 +39,18 @@ one of the seven (Our team on the map, and the tour asks once before the first m
 | `&campaign=gold&at=usa` | The page after a win with a new gold stamp |
 | `&campaign=learn&at=japan` | Straight to the lesson with that captain |
 | `&campaign=crowned&at=final` | The passport after the first cup, and then the map with the banner |
-| `&minutes=0.1`, `&mute`, `&quality=low`, `&assist=1` | As in [a match](../engine/testing.md#in-the-browser) |
+| `&minutes=0.1`, `&mute`, `&quality=low`, `&assist=1` | As in [a match](../tests/browser.md#address-settings) |
 
 ## How it must stay
 
 - **From the map to playing in under five seconds** if she presses through. A press during the sweep to hello skips hello, and the match
-  comes behind the same sweep. "Again" goes straight to the match.
+  comes behind the same sweep. "Again" goes straight to the match. But hello never goes on by itself: it waits for Play.
+- **Nothing of a landmark is under the words.** The name, the kind of match and the words of the gold stamp come down to about 195 pixels at 1280 by 720.
+  `map.camera.height` in `tour.json` moves the world: higher puts it lower in the picture.
 - **Back is always back.** Escape and the gamepad's back button go from hello to the map, and during the sweep they are not a press to hurry.
 - **She is never told of something that she cannot do.** The words of a gold stamp are on the map and in hello once she has the first stamp and the moves
   for it (`goldToTry()`). Without a super she has no Hype bar.
-- **Winning always gives the stamp,** and losing takes nothing away. After a match of the tour comes the map, never Rematch.
+- **Winning always gives the stamp,** and losing takes nothing away. After a match of the tour comes the map, never a new match in Arcade.
 - **A match of the tour can be watched again.** The numbers of the country are laid before the match is made, and a saved game keeps the
   settings of its start, and the moves of both sides. A test plays one again after they have been put back.
 - **How far she is goes through `progress.ts` only.** It has one set for each [profile](../profiles/README.md).
@@ -57,7 +59,7 @@ one of the seven (Our team on the map, and the tour asks once before the first m
 
 ## A kind of match for each country
 
-`match` in a country file is a [match type](../match/adding.md#a-match-type). Its `label` is beside Play on the map and under the name in hello, and the
+`match` in a country file is a [match type](../match/adding.md#a-match-type). Its `label` is under the name of the country, on the map and in hello, and the
 captain says the rule in their one line. Without this all five were three minutes of one player and a keeper each, and by the fourth nothing was new.
 
 | Country | Kind | What is different |
@@ -119,7 +121,7 @@ goal belongs to whoever she was when it was shot. It counts only when she wins. 
 5. `npx vitest run tour`, then look at the map, hello, won and lost with `at=<id>`, also at 1024x768.
 6. How good they are: `skill` has only the numbers that differ from the kind of match and from the style with the same name as the country in
    `difficulty.json`. With a style they are only for the home team. Without one they go over the level, and her own friends change too, so give it one. Play at least 40 matches with the clumsy script that knows her moves (`knowingMoves(createClumsy(…))` in `tests/simulation/`) and has those she would have by then, which is the third thing `planCountry()` takes: `laySkill()`, `planCountry()` with
-   `assist=0`, `start()`, and step it to the end, in a throwaway test as in [../engine/testing.md](../engine/testing.md#measure-instead-of-guessing).
+   `assist=0`, `start()`, and step it to the end, in a throwaway test as in [../tests/simulation.md](../tests/simulation.md#measure-instead-of-guessing).
    On 30 December, without quiet help, she won 75 of 80 in Thailand, 62 in Japan, 50 in the USA, 45 in Brazil and 30 in the final. Another 40 matches can be 5 wins off.
    Measure again after a change to `difficulty.json`, the simulation or a match type: each moves all of them.
 7. More than four before the final need more places in `guests.groupsAt` in `tour.json`, or the last ones do not come to watch it.
