@@ -18,7 +18,7 @@ description: Run the game or a dev tool in a browser to see a change working, ta
 If you could not open a browser, say so. Do not call a visual change done from a passing typecheck.
 
 The game's address takes settings: `/?play&seed=42&mute` skips the front page. The list, and how to play it with
-scripted keys, is in `docs/game/engine/testing.md`.
+scripted keys, is in `docs/game/tests/browser.md`.
 
 ## What somebody played
 

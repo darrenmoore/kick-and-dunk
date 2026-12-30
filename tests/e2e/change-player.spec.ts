@@ -1,26 +1,32 @@
-import { expect, test } from '@playwright/test';
+import { expect, glimpse, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
 test('whoever chose it in Settings can change player in a match, also after a reload', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-  const row = page.getByRole('group', { name: 'Change player' });
+  const row = page.getByRole('button', { name: /^Change player/ });
+  const openPlaying = async () => {
+    for (const name of ['Settings', 'Playing']) await page.getByRole('button', { name, exact: true }).click();
+  };
   const hint = page.locator('.hint.for-switch');
 
   await page.goto('/?mute');
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(row.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');
-  await row.getByRole('button', { name: 'Button' }).click();
-  await expect(row.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'false');
+  await openPlaying();
+  await expect(row).toHaveAccessibleName('Change player: Off');
+  await row.click();
+  await page.getByRole('button', { name: 'Button', exact: true }).click();
+  await expect(row).toHaveAccessibleName('Change player: Button');
 
   await page.goto('/?play&mute&quality=low&match=big-match&seed=5');
+  await pressToStart(page);
   // Only once somebody else has the ball: with it she passes instead.
-  await expect(hint).toHaveText(/Change player/, { timeout: 40_000 });
+  await glimpse(hint.filter({ hasText: /Change player/ }), 40_000);
   await page.keyboard.press('KeyV');
 
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(row.getByRole('button', { name: 'Button' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('From the next match')).toBeVisible();
+  await openPlaying();
+  await expect(row).toHaveAccessibleName('Change player: Button');
+  await expect(page.getByText('from the next match')).toBeVisible();
   expect(errors).toEqual([]);
 });

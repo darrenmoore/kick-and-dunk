@@ -26,28 +26,28 @@ Where to look first, from 010, on this PC's Intel UHD 630 with ten players at 16
   and its shadow. On Low they are about 46 since 30 December.
 - Drawing fewer pixels helped the most: three quarters of the resolution held 60.
 
+## Quicker checks
+
+Checking one small change should take about a minute. On 30 December one menu style file went from 4 min 45 s to 66 s, with the processor at 100%. How testing works now is in
+[docs/game/tests](../../../game/tests/README.md).
+
+- [x] The clock of the browser tests goes four times as fast. All of them: from 17 to 21 minutes down to 7.5, with a quicker start
+- [x] `npm run check` starts one browser test for a small change
+- [x] Saving a file in another session does not reload the page of a test any more
+- [ ] One full run with everything green. The last one, 7.5 minutes on 30 December, had 81 of 82: one test missed the look round the arena. It was mended, and then passed
+      five times in a row
+- [ ] The tests that depend most on timing, five times in a row
+
 ## Done when
 
 - [ ] A full match holds 60 frames a second on her computer
 
-## Done already, as 070-polish
+## Done already
 
-- [x] Everything in [notes.md](notes.md), 29 December: the home screen, Settings, How to play, Practice, the Well done card and the pause menu
-- [x] Who is playing is in the top left of the home screen, with their face
-- [x] Changing the controls, for one person (020) and for each of two (100)
-- [x] The passport and the hello of a country are in `tests/e2e/buttons.spec.ts`
-- [x] A replay of a great goal, from beside the goal or the hoop, always skippable (055). 30 December: about three seconds, partly slow, and at most three in
-      a match. From right behind the goal the fence was in the way. How it works is in `docs/game/camera/`. Whether it is fun is in [qa-1](../qa-1/README.md)
-- [x] The ball can always be seen, also during a super move and the celebration (027, 060). 30 December: three matches (two, three and five a side) were drawn with
-      and without the ball, over 5,000 pictures in play and 800 of those during a super. It was always in the picture, and never hidden in a super. A keeper who
-      dived and held it had their head over it for a third of a second, so it shines through them now. That left two pictures in which it was hard to see, each
-      gone in under a tenth of a second. After a score the camera leaves it on purpose, for whoever scored. The words on the screen were not measured
 - [x] A Low of their own for the players, who only had fewer dots there (027). 30 December, ten players at 1280 by 720: 46 draws in place of 418, and about
       180,000 triangles in place of 284,000. From the camera of a match they look the same, and High did not change
 - [x] The first goal and the first hoop of a match are as smooth as the tenth: the hoop stalled for under a tenth of a second (027). 30 December: it was the glow
       of the points under the words, painted for the first time. It is painted behind the loading picture now. The longest picture of the first hoop went from
       100 to 33 thousandths of a second on High, and from 50 to 33 on Low
-- [x] A test that every arena piece can be built (027): `tests/unit/arena-build.test.ts`, 30 December. It found one thing: with no boats at all, the surfer
-      of `sailing-boats` was nowhere
 - [x] Measuring scripts that are still needed go from `temp/show/` to `scripts/` (027). 30 December: one, made new as `scripts/first-score.mjs`, because the old
       ones needed an old copy of the game. The frames a second with effects on are in `library-fps.mjs` already

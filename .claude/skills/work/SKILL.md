@@ -12,10 +12,11 @@ docs/build/
   active/qa-1/         things that are built and still have to be tried, from every folder
   done/initial/        not a piece of work: pictures, roadmap, and PROGRESS.md with the order and the play sessions
   done/010-<name>/     finished
-  parked/              only if the owner asks: work that is paused, or ideas for later
+  parked/<name>/       only if the owner asks: work that is paused, or ideas for later. No numbers: they have no order
 ```
 
-- **The parent folder is the status.** Move the folder to change it, with `git mv`, and never rename it: links and code comments use its number.
+- **The parent folder is the status.** Move the folder to change it, with `git mv`, and correct the links to it. Keep its name, except that a
+  number goes when it is parked. Pictures live in the folder they belong to, and move with it.
 - **The lowest number in `active/` is next,** unless "What comes next" in `PROGRESS.md` gives another order.
 - **Numbers go up in tens,** so that something can be slotted in between (`015-...`).
 - **One piece at a time.** If another one is half done, say so before starting, and let the owner choose.
@@ -80,7 +81,8 @@ session. Build nothing more. The folder stays in `active/`. It moves to `parked/
 
 ## `/work done <number>`: finish
 
-1. **Go through the steps and "Done when" one at a time,** and say how each was checked. Never tick what was not checked.
+1. **Go through the steps and "Done when" one at a time,** and say how each was checked. Never tick what was not checked. Run all browser tests
+   now, once: `npm run check -- --all`. While building, only what each change touches (`docs/game/tests/`).
 2. **Something still to build?** Say so and stop. It stays in `active/` unless the owner says otherwise.
 3. **Only checks left?** Copy each one to the `qa-` folder in `active/`, with this folder's number: things to try on the TV, to measure, or marked
    (owner) because they need a person. Say at the top of the README that they are there. The owner asked for this, so that built work does not

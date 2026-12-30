@@ -27,7 +27,8 @@ page there wrong, fix the page in the same piece of work.
 |---|---|
 | `npm run dev` | The game and the server together, at http://localhost:5280 |
 | `npm test` | All tests. `npx vitest run <word>` runs the files whose path matches |
-| `npm run test:e2e` | Browser tests, on their own ports with their own players from `tests/fixtures/` |
+| `npx playwright test <word>.spec` | The browser tests of one screen. All of them only at the end of a piece of work: `docs/game/tests/` says what to run when |
+| `npm run check <files>` | For every change: types, unit tests and one browser test of the files you changed. `-- --all` for everything |
 | `node scripts/screenshot.mjs tools/character/ <name>` | Picture of a page on the running dev server, in `temp/screenshots/`. No leading slash on the path |
 | `node scripts/game.mjs 12` | What happened in game 12 that somebody played: who scored, how and from where. The last one without a number |
 | `node scripts/passes.mjs 12` | How many passes got to each person in game 12 |
@@ -57,6 +58,7 @@ tests/            unit/ simulation/ e2e/ fixtures/
 marketing/        scripts/ what a video shows, written before filming; videos/ the finished ones (docs/game/marketing-video/)
 docs/build/       active/ and done/: one numbered folder per piece of work
 docs/game/        how each part works and how to add to it, for agents
+docs/research/    other football and basketball games, and what we can take from them. GAMES.md is the list
 ```
 
 ## Rules
@@ -81,7 +83,7 @@ docs/game/        how each part works and how to add to it, for agents
 - **Game code asks for actions, not keys.** It sees `pass` or `shoot`; only the input code knows which
   key or button that was, because players can change them.
 - **The server stays thin.** It serves the built game and lets tools load and save `content/` files,
-  keeps voices recorded in the sound tool in `assets/audio/`, and the matches people played in `temp/games/`.
+  keeps voices recorded in the sound tool or made in the voices tool in `assets/audio/`, and the matches people played in `temp/games/`.
   No accounts, database or game rules. The game itself must play without it. It listens on localhost
   only, because it writes files into this repo.
 - **Nothing from the internet at runtime.** No CDN links, no external services. Note where each
@@ -105,6 +107,7 @@ docs/game/        how each part works and how to add to it, for agents
 | Writing a test, or wondering if one is needed | `test` |
 | Seeing a change run in the browser, or setting up a play session | `playtest` |
 | Committing | `commit` |
+| Something went wrong or took too long, and the next agent should know: `/improve` | `improve` |
 
 Edit skills in `.agents/skills/`, then run `npm run skills:sync`; `.claude/skills/` is a copy. When a
 skill is wrong or missing something that cost time, fix it in the same piece of work and say so. Add a

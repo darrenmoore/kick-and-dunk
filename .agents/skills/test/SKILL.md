@@ -36,8 +36,8 @@ the events:
 
 ## Running
 
-`npx vitest run <word>` while working, `npm test` before a commit. If a test passes and then fails with
-nothing changed, treat it as a real bug in the seeding or the stepping; do not re-run until it is green.
+What to run for a change, how long it takes, and how the browser tests work: `docs/game/tests/README.md`. In short:
 
-If every file fails with `reading 'config'` before a single test runs, nothing is broken: the shell is in
-`c:\dev\…` with a small `c`, and vitest wants the capital. Start it from the same path with a capital `C:`.
+- **One change: only what it touches.** `npm run check <files you changed>`, about a minute for a menu. For a bug or a rule, one run that fails before the fix and one that passes after it.
+- **All browser tests once, at the end of a piece of work,** never for each change.
+- A test of the simulation that passes and then fails with nothing changed is a real bug in the seeding or the stepping. Do not re-run it until it is green.

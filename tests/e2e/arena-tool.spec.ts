@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 test('a changed arena is the same after a reload', async ({ page }) => {
   const errors: string[] = [];

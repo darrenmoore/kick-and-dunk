@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 test('the tour asks once which team is hers, and it is hers everywhere after a reload', async ({ page }) => {
   test.setTimeout(100_000);

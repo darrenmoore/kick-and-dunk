@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, gameTime, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
 interface Pads { hold(pad: number, button: number, down: boolean): void; stick(pad: number, x: number, y: number): void; unplug(pad: number, away: boolean): void }
 declare global { interface Window { pads: Pads } }
@@ -26,7 +27,7 @@ test('two people with a gamepad each join, play until the end and have a rematch
     for (const down of [true, false]) {
       await page.evaluate(([p, b, isDown]) => window.pads.hold(p, b, isDown), [pad, button, down] as const);
       // Longer than two presses may be one press of one gamepad.
-      await page.waitForTimeout(150);
+      await gameTime(page, 150);
     }
   };
 
@@ -79,6 +80,12 @@ test('two people with a gamepad each join, play until the end and have a rematch
   await expect(isMe).toBeVisible();
   await tap(1, B);
   await expect(first).toContainText('Pick your team');
+  // The second half of a double click on Back lands on the Back of this page, and does not count.
+  await second.getByRole('button', { name: 'New team' }).click();
+  await expect(isMe).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).dblclick();
+  await expect(page.getByRole('heading', { name: 'Who is playing?' })).toBeVisible();
+  await expect(first).toContainText('Pick your team');
   await tap(0, B);
   await expect(first).toContainText('Press any button!');
   await expect(second).toContainText('Then you!');
@@ -116,16 +123,18 @@ test('two people with a gamepad each join, play until the end and have a rematch
   await page.evaluate(() => window.pads.unplug(0, false));
   await expect(page.getByRole('heading', { name: 'Having a rest' })).toBeVisible();
   // At once it could still be somebody trying to shoot.
-  await page.waitForTimeout(800);
+  await gameTime(page, 800);
   await tap(0, A);
   await expect(carryOn).toBeHidden();
+  // All of that was before the match had begun. The second of them can start it too.
+  await pressToStart(page, { press: () => tap(1, A) });
 
-  const rematch = page.getByRole('button', { name: 'Rematch' });
-  await expect(rematch).toBeEnabled({ timeout: 80_000 });
-  await tap(1, DOWN);
-  await expect(rematch).toBeFocused();
+  const again = page.getByRole('button', { name: 'Again', exact: true });
+  await expect(again).toBeEnabled({ timeout: 80_000 });
+  await tap(1, RIGHT);
+  await expect(again).toBeFocused();
   await tap(1, A);
-  await expect(rematch).toBeHidden();
+  await expect(again).toBeHidden();
   await expect(page.locator('.hud .hints')).toHaveCount(2, { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
@@ -143,7 +152,7 @@ test('one on the keyboard and one on a gamepad pick their players at the same ti
   const tap = async (button: number) => {
     for (const down of [true, false]) {
       await page.evaluate(([i, isDown]) => (window as unknown as { press(i: number, down: boolean): void }).press(Number(i), Boolean(isDown)), [button, down]);
-      await page.waitForTimeout(150);
+      await gameTime(page, 150);
     }
   };
   await page.goto('/?mute&quality=low');

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, gameTime, type Page, test } from './test.ts';
 
 const card = (page: Page, name: string) => page.locator('.my-player .choice').filter({ hasText: name }).first();
 /** A picture that lost its canvas is not there, or is all one colour. */
@@ -78,24 +78,57 @@ test('a PlayStation gamepad is enough, and every picture is still there after op
   const push = async (button: number) => {
     for (const isDown of [true, false]) {
       await page.evaluate(([which = 0, down]) => { (window as unknown as { pad: { buttons: { pressed: boolean }[] } }).pad.buttons[which as number]!.pressed = Boolean(down); }, [button, isDown]);
-      await page.waitForTimeout(70);
+      await gameTime(page, 70);
     }
   };
-  const [CROSS, CIRCLE, L1, R1] = [0, 1, 4, 5] as const;
+  const [CROSS, CIRCLE, L1, R1, UP, DOWN, LEFT, RIGHT] = [0, 1, 4, 5, 12, 13, 14, 15] as const;
 
   await page.goto('/?mute&quality=low&my-player');
   await expect(card(page, 'Ponytail')).toBeFocused({ timeout: 30_000 });
   await push(R1);
   await expect(card(page, 'No hat')).toBeFocused();
   await expect(page.locator('.my-player .cap').first()).toHaveText('L1');
+  // Out of the cards at the side, and not to a tab, which would open.
+  await push(LEFT);
+  await expect(page.getByRole('button', { name: 'Turn right' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Hats' })).toHaveAttribute('aria-current', 'true');
   await push(L1);
   await push(L1);
-  // Round the end, to the colours.
-  await expect(page.getByRole('button', { name: 'Colours' })).toHaveAttribute('aria-current', 'true');
+  // Round the end, to the last one.
+  await expect(page.getByRole('button', { name: 'Hands and capes' })).toHaveAttribute('aria-current', 'true');
   await push(R1);
+
+  // Past the edge of the hair there is more of it, and going back the same way leads to where she was.
+  await expect(card(page, 'Ponytail')).toBeFocused();
+  for (let i = 0; i < 4; i++) await push(RIGHT);
+  await expect(card(page, 'Long plait')).toBeFocused();
+  await expect(page.getByText('2 of 2')).toBeVisible();
+  await expect(card(page, 'Ponytail')).toHaveCount(0);
+  await push(LEFT);
+  await expect(card(page, 'Dreads')).toBeFocused();
+  for (let i = 0; i < 3; i++) await push(DOWN);
+  await expect(card(page, 'Big curls')).toBeFocused();
+  await push(CROSS);
+  await expect(card(page, 'Big curls')).toHaveAttribute('aria-current', 'true');
+  // What she has on is there at once when she comes back to it.
+  await push(R1);
+  await expect(card(page, 'No hat')).toBeFocused();
+  await push(L1);
+  await expect(card(page, 'Big curls')).toBeFocused();
+  for (let i = 0; i < 3; i++) await push(UP);
+  await expect(card(page, 'Dreads')).toBeFocused();
+  for (let i = 0; i < 3; i++) await push(LEFT);
+  await push(CROSS);
+  await expect(card(page, 'Ponytail')).toHaveAttribute('aria-current', 'true');
   const luck = page.getByRole('button', { name: 'Surprise me!' });
   await luck.focus();
-  await push(CROSS);
+  // However often she presses it, Put back leads to how she was before the first one.
+  const saved = () => page.evaluate(() => localStorage.getItem('kick-and-dunk.my-player'));
+  for (let i = 0; i < 2; i++) {
+    const last = await saved();
+    await push(CROSS);
+    await expect.poll(saved).not.toBe(last);
+  }
   await expect(page.getByRole('button', { name: 'Put back' })).toBeVisible();
   await page.getByRole('button', { name: 'Put back' }).focus();
   await push(CROSS);

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, holdKey, type Page, realTime, test } from './test.ts';
 
 /** A match that is over at once and ends as the next word of `window.results` says, because nobody can count on winning a real one.
  * With "gold" she does five different moves in it first. */
@@ -32,10 +32,11 @@ test('the whole tour from the title, losing now and then, and carrying on after 
   await page.route('**/src/game/play.ts*', (route) => route.fulfill({ contentType: 'text/javascript', body: QUICK_MATCH }));
   await page.addInitScript(() => { sessionStorage.results ??= JSON.stringify(['lost', 'won', 'won', 'lost', 'won', 'won', 'won gold']); });
   const campaign = page.getByRole('button', { name: 'Campaign' });
-  const play = page.getByRole('button', { name: 'Play', exact: true });
-  const go = page.getByRole('button', { name: 'Go!' });
-  const again = page.getByRole('button', { name: 'Again!' });
-  const next = page.getByRole('button', { name: 'Next' });
+  const play = page.getByRole('region', { name: 'The map' }).getByRole('button', { name: 'Play', exact: true });
+  const hello = page.getByRole('region', { name: /^Hello from/ });
+  const go = hello.getByRole('button', { name: 'Play' });
+  const again = page.getByRole('button', { name: 'Again', exact: true });
+  const next = page.getByRole('button', { name: 'Next', exact: true });
   const place = (name: string) => expect(page.getByRole('heading', { name })).toBeVisible();
   const playThere = async () => {
     await play.press('Enter');
@@ -71,8 +72,8 @@ test('the whole tour from the title, losing now and then, and carrying on after 
   await goOn('Learn it!');
   const line = page.locator('.lesson-line');
   await expect(line).toContainText('Press', { timeout: 40_000 });
-  await page.keyboard.press('c', { delay: 80 });
-  await expect(page.getByRole('button', { name: 'All done!' })).toBeFocused({ timeout: 30_000 });
+  await holdKey(page, 'c', 80);
+  await expect(next).toBeFocused({ timeout: 30_000 });
   await page.keyboard.press('Enter');
   await place('USA');
   await playThere();
@@ -90,7 +91,7 @@ test('the whole tour from the title, losing now and then, and carrying on after 
 
   // The first time she wins the cup, the passport opens by itself and the medal lands in it.
   await expect(page.getByRole('listitem', { name: 'World Champion' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Map' })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Passport' }).getByRole('button', { name: 'Back' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(play).toBeFocused();
   await page.getByRole('button', { name: 'Passport' }).press('Enter');
@@ -109,7 +110,7 @@ test('the whole tour from the title, losing now and then, and carrying on after 
   await expect(page.getByRole('button', { name: 'Passport' })).toBeFocused();
 
   // Back on the title, everything there still works.
-  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await expect(campaign).toBeFocused();
   await expect(page.locator('.tour')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -126,4 +127,21 @@ test('a tour from before there were moves to learn has everything it had, and no
   await page.getByRole('button', { name: 'My moves' }).click();
   await expect(toLearn(page, 'Wall Run', 'Once more')).toBeVisible();
   await expect(toLearn(page, 'Dodge', 'Once more')).toBeVisible();
+});
+
+test('Next after a lesson with a captain counts once, however quickly she presses again', async ({ page }) => {
+  await page.goto('/?mute&quality=low&campaign=learn&at=brazil&seed=3');
+  await expect(page.locator('.lesson-line')).toContainText('Press', { timeout: 40_000 });
+  await holdKey(page, 'c', 80);
+  const next = page.getByRole('region', { name: 'Well done' }).getByRole('button', { name: 'Next' });
+  await expect(next).toBeFocused({ timeout: 30_000 });
+  await realTime(page, async () => {
+    await page.keyboard.press('Enter');
+    // At once, and not when the map is there.
+    await expect(next).toHaveCount(0, { timeout: 250 });
+    // Nor can the lesson that is over be paused on the way out.
+    await page.keyboard.press('Escape');
+  });
+  await expect(page.getByRole('region', { name: 'The map' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.pause-card')).toHaveCount(0);
 });

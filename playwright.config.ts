@@ -36,14 +36,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'npx tsx server/index.ts',
+      // Not through npx: that takes several seconds to start anything on this computer.
+      command: 'node node_modules/tsx/dist/cli.mjs server/index.ts',
       url: 'http://127.0.0.1:3290/api/health',
       env: { PORT: '3290', CONTENT_DIR: contentDir, ASSETS_DIR: assetsDir, GAMES_DIR: gamesDir },
       reuseExistingServer: false,
     },
     {
       // Vite refuses to run twice for one project unless told that is meant.
-      command: 'npx vite --bypass-lock',
+      command: 'node node_modules/vite/bin/vite.js --bypass-lock --config tests/e2e/vite.config.ts',
       url: 'http://localhost:5290',
       env: { APP_PORT: '5290', PORT: '3290', ASSETS_DIR: assetsDir },
       reuseExistingServer: false,

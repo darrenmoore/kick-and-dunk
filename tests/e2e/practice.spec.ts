@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, gameTime, holdKey, type Page, realTime, test } from './test.ts';
 
 function watchForErrors(page: Page) {
   const errors: string[] = [];
@@ -14,7 +14,11 @@ test('before the first match she is asked once whether she wants to learn, and o
   await page.evaluate(() => localStorage.removeItem('kick-and-dunk.training'));
   await page.reload();
   await page.getByRole('button', { name: 'Arcade' }).click();
-  await expect(page.getByRole('button', { name: 'Yes, show me!' })).toBeFocused();
+  // Back is no answer, so she is asked again.
+  await expect(page.getByRole('button', { name: 'Show me!' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Arcade' }).click();
+  await expect(page.getByRole('button', { name: 'Show me!' })).toBeFocused();
   await page.keyboard.press('Enter');
 
   // What comes first is chosen already, on both pages. Flick it up is beside it, and needs one press.
@@ -29,7 +33,7 @@ test('before the first match she is asked once whether she wants to learn, and o
   for (const stars of ['0 of 3 stars', '1 of 3 stars', '2 of 3 stars']) {
     await expect(line).toContainText('Press');
     await expect(line.getByRole('img', { name: stars })).toBeVisible();
-    await page.keyboard.press('c', { delay: 80 });
+    await holdKey(page, 'c', 80);
     await expect(line).not.toContainText('Press');
   }
   await expect(done.getByRole('button', { name: 'Next: Pass' })).toBeFocused();
@@ -54,24 +58,27 @@ test('before the first match she is asked once whether she wants to learn, and o
 
 test('somebody quick goes in and out of a group without waiting, and a double click counts as one', async ({ page }) => {
   await page.goto('/?mute&quality=low&seed=3&practice');
-  const [tricks, first, home] = [page.getByRole('button', { name: /^Tricks/ }), page.getByRole('button', { name: /Rainbow Flick/ }), page.getByRole('button', { name: 'Home' })];
+  const [tricks, first] = [page.getByRole('button', { name: /^Tricks/ }), page.getByRole('button', { name: /Rainbow Flick/ })];
   await expect(page.getByRole('button', { name: /^First steps/ })).toBeFocused({ timeout: 30_000 });
   await expect(page.locator('.wipe')).toHaveCount(0, { timeout: 30_000 });
   await tricks.focus();
-  for (const key of ['Enter', 'Escape', 'Enter', 'Escape', 'Enter']) await page.keyboard.press(key);
-  await expect(first).toBeFocused();
+  // Before the page has finished growing or shrinking.
+  await realTime(page, async () => {
+    for (const key of ['Enter', 'Escape', 'Enter', 'Escape', 'Enter']) await page.keyboard.press(key);
+    await expect(first).toBeFocused();
+  });
   await page.keyboard.press('Escape');
   await expect(tricks).toBeFocused();
 
-  // Under the mouse is something else by the second click: a lesson, and then Home.
+  // Under the mouse is something else by the second click: a lesson, and then the way out of Practice.
   await tricks.dblclick();
   await expect(first).toBeFocused();
-  await page.waitForTimeout(700);
+  await gameTime(page, 700);
   await expect(page.getByRole('heading', { name: 'Tricks' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).dblclick();
   await expect(tricks).toBeFocused();
-  await page.waitForTimeout(700);
-  await expect(home).toBeVisible();
+  await gameTime(page, 700);
+  await expect(page.getByRole('heading', { name: 'Practice' })).toBeVisible();
   await expect(page.locator('.was-here')).toHaveCount(0);
 });
 
@@ -86,7 +93,7 @@ test('a PlayStation gamepad is enough for a lesson, with its own signs on every 
   const tap = async (button: number) => {
     for (const down of [true, false]) {
       await page.evaluate(([i, isDown]) => (window as unknown as { hold(i: number, down: boolean): void }).hold(Number(i), Boolean(isDown)), [button, down]);
-      await page.waitForTimeout(100);
+      await gameTime(page, 100);
     }
   };
   const [CROSS, CIRCLE, SQUARE, OPTIONS] = [0, 1, 2, 9];
@@ -122,5 +129,32 @@ test('a PlayStation gamepad is enough for a lesson, with its own signs on every 
   await page.getByRole('button', { name: 'Stop playing' }).focus();
   await tap(CROSS);
   await expect(page.getByRole('region', { name: 'Practice' })).toBeVisible({ timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+test('How to play shows one picture after the other, with only the keys, and the last one leads to the first lessons', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.goto('/?mute&quality=low&seed=3&practice');
+  await expect(page.getByRole('button', { name: /^First steps/ })).toBeFocused({ timeout: 30_000 });
+  await expect(page.locator('.wipe')).toHaveCount(0, { timeout: 30_000 });
+  const [how, next] = [page.getByRole('button', { name: 'How to play' }), page.getByRole('button', { name: 'Next' })];
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight']) await page.keyboard.press(key);
+  await expect(how).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Score this way!' })).toBeVisible();
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('2 of 7')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('1 of 7')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(how).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Try it!' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Run faster/ })).toBeFocused();
   expect(errors).toEqual([]);
 });

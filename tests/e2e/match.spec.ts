@@ -1,49 +1,56 @@
-import { expect, test } from '@playwright/test';
+import { expect, gameTime, glimpse, holdKey, realTime, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
-test('a match ends, Rematch starts again from nothing, and there is a way back to the menu', async ({ page }) => {
+test('a match ends, Again starts again from nothing, and there is a way back to the menu', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   const score = page.getByRole('status').filter({ hasText: 'Blue' });
   const result = page.getByRole('img', { name: /^(You win|Try again|So close)/ });
-  const rematch = page.getByRole('button', { name: 'Rematch' });
-  const back = page.getByRole('button', { name: 'Back to Arcade' });
+  const again = page.getByRole('button', { name: 'Again', exact: true });
+  const other = page.getByRole('button', { name: 'New match' });
 
   // She does nothing at all, so whoever scores first against her keeper wins it soon after time is up.
   // Without the quiet help, which would make them slower each time she loses.
   await page.goto('/?arcade&minutes=0.05&difficulty=hard&seed=8&assist=0&quality=low');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(score).toHaveText('Blue 0, Red 0');
+  await pressToStart(page);
   await expect(result).toBeVisible({ timeout: 60_000 });
   await expect(result).not.toHaveAccessibleName(/Blue 0, Red 0/);
   await expect(score).toHaveCount(0);
 
-  await expect(back).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(rematch).toBeFocused();
+  await expect(other).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(again).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(score).toHaveText('Blue 0, Red 0');
   await expect(result).toHaveCount(0);
   // A whole match again, and not the golden goal that the last one ended in.
   await expect(page.locator('.scoreboard .period')).toHaveText('Time left');
   await expect(page.locator('.scoreboard .time')).toHaveText('00:03');
+  await pressToStart(page);
 
-  await expect(result).toBeVisible({ timeout: 60_000 });
+  // Straight away, or it would have been quiet for long enough before she taps.
+  await glimpse(result, 60_000);
   // Space is for running too, and she has not noticed yet that it is over. It presses a button only after a rest.
-  for (let tap = 0; tap < 15; tap++) {
-    await page.keyboard.press('Space', { delay: 60 });
-    await page.waitForTimeout(140);
-  }
-  await expect(back).toBeFocused();
-  await page.waitForTimeout(1500);
-  await expect(rematch).toBeEnabled();
-  await page.keyboard.press('ArrowDown');
+  await realTime(page, async () => {
+    for (let tap = 0; tap < 15; tap++) {
+      await holdKey(page, 'Space', 60);
+      await gameTime(page, 140);
+    }
+    await expect(other).toBeFocused();
+  });
+  await gameTime(page, 1500);
+  await expect(again).toBeEnabled();
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Space');
   await expect(score).toHaveText('Blue 0, Red 0');
+  await pressToStart(page);
 
   await expect(result).toBeVisible({ timeout: 60_000 });
-  await expect(back).toBeFocused();
+  await expect(other).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeFocused({ timeout: 30_000 });
   // The styles of the match stay loaded. They once put every card's picture on top of its words.
@@ -69,20 +76,21 @@ test('while it is paused the clock and the score stand still, and go on from the
     await page.keyboard.press('Escape');
     await expect(rest).toBeVisible();
     // The text is written only a few times a second.
-    await page.waitForTimeout(500);
+    await gameTime(page, 500);
     const stopped = await clock();
     expect(stopped.phase).toBe('play');
-    await page.waitForTimeout(3000);
+    await gameTime(page, 3000);
     expect(await clock()).toEqual(stopped);
     await page.keyboard.press('Escape');
     await expect(rest).toHaveCount(0);
     const gone = async () => ((await clock()).seconds - stopped.seconds) * way;
-    await expect.poll(gone).toBeGreaterThan(0);
+    await expect.poll(gone, { intervals: [50] }).toBeGreaterThan(0);
     // Had it gone on behind the card, more than the three seconds would be missing.
     expect(await gone()).toBeLessThan(2);
     expect(await clock()).toMatchObject({ isGolden: stopped.isGolden, score: stopped.score });
   };
 
+  await pressToStart(page);
   await expect.poll(async () => (await clock()).phase, { timeout: 40_000, intervals: [100] }).toBe('play');
   await pauseAndGoOn(-1);
   await expect.poll(async () => { const { phase, isGolden } = await clock(); return isGolden && phase === 'play'; }, { timeout: 30_000, intervals: [100] }).toBe(true);
@@ -115,7 +123,7 @@ test('two quick presses of Arcade open one page and two of Play start one match,
   await play.dblclick();
   await expect(page.getByRole('status').filter({ hasText: 'Flash FC' }).first()).toBeAttached({ timeout: 30_000 });
   // Another one would come behind a wipe of its own.
-  await page.waitForTimeout(3000);
+  await gameTime(page, 3000);
   await expect(page.locator('.play')).toHaveCount(1);
 
   // Stopping it is back to where it was chosen.
@@ -129,13 +137,14 @@ test('Space held down from running does not press the button of a card that open
   await page.goto('/?play&mute&quality=low&seed=1');
   const rest = page.getByRole('heading', { name: 'Having a rest' });
   await expect(page.getByRole('status').filter({ hasText: 'Blue' }).first()).toBeVisible({ timeout: 30_000 });
+  await pressToStart(page);
   await page.keyboard.down('Space');
   await page.keyboard.press('Escape');
   await expect(rest).toBeVisible();
   // Down again without having been up is how a held key repeats.
   await page.keyboard.down('Space');
   await page.keyboard.up('Space');
-  await page.waitForTimeout(500);
+  await gameTime(page, 500);
   await expect(rest).toBeVisible();
   await page.keyboard.press('Space');
   await expect(rest).toHaveCount(0);

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test.ts';
 
 // Each stands alone, and between them they open a lot of things.
 test.describe.configure({ mode: 'parallel' });

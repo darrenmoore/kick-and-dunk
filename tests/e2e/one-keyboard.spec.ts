@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, gameTime, holdKey, type Page, realTime, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 import { commandsIn } from '../../src/game/saved/commands.ts';
 import type { SavedGame } from '../../src/game/saved/saved_game.ts';
 
@@ -59,13 +60,15 @@ test('two people at one keyboard join, and run and shoot at the same time', asyn
   await expect(hints.nth(0).locator('kbd')).toContainText(['A', 'W', 'S', 'D']);
   await expect(hints.nth(1).locator('.for-run kbd')).toHaveText('M');
 
+  await pressToStart(page, { press: () => page.keyboard.press('g') });
+
   const speeds = async () => [...((await page.locator('pre').textContent()) ?? '').matchAll(/^own-(?:one|p2): .*?([\d.]+) m\/s/gm)].map(([, speed]) => Number(speed));
   // Away from each other, or they stop when they meet.
   const together = ['a', 'ArrowRight', ' ', 'm'];
   for (const key of together) await page.keyboard.down(key);
   await expect.poll(async () => (await speeds()).filter((speed) => speed > 2).length, { timeout: 30_000, intervals: [100] }).toBe(2);
   for (const key of ['g', '.']) await page.keyboard.down(key);
-  await page.waitForTimeout(400);
+  await gameTime(page, 400);
   for (const key of ['g', '.', ...together]) await page.keyboard.up(key);
 
   // The one on the right can stop it too.
@@ -107,36 +110,48 @@ test('both halves of the keyboard work in the menus, and one press does one thin
   };
   await expect(pause).toPass({ timeout: 20_000 });
   // The other one was still tapping to shoot.
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press('.');
-    await page.waitForTimeout(150);
-  }
-  await expect(carryOn).toBeFocused();
-  await page.waitForTimeout(800);
+  await realTime(page, async () => {
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('.');
+      await gameTime(page, 150);
+    }
+    await expect(carryOn).toBeFocused();
+  });
+  await gameTime(page, 800);
   await page.keyboard.press('g');
   await expect(carryOn).toBeHidden();
 
+  // The key for shooting starts the match, and is not a shot: they are counted below.
+  await pressToStart(page, { press: () => page.keyboard.press('g') });
   // Shooting and running when the other one stops the game, once it has begun.
   await expect(page.locator('.hud .time')).not.toContainText('3:00', { timeout: 30_000 });
   for (const key of ['s', 'g']) await page.keyboard.down(key);
-  await page.waitForTimeout(300);
+  await gameTime(page, 300);
   await pause();
   await hold('g');
   await hold('s');
   await expect(carryOn).toBeFocused();
   for (const key of ['s', 'g']) await page.keyboard.up(key);
 
-  await page.waitForTimeout(800);
+  await gameTime(page, 800);
   await page.keyboard.press('s');
-  await expect(button('Controls')).toBeFocused();
-  await page.keyboard.press('a');
   await expect(button('Settings')).toBeFocused();
-  await page.keyboard.press('ArrowRight');
-  await expect(button('Controls')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(button('Stop playing')).toBeFocused();
+  await page.keyboard.press('w');
+  await expect(button('Settings')).toBeFocused();
   // Held, it opens the page and nothing on it.
   await hold('f');
   await page.keyboard.up('f');
-  await expect(page.getByRole('heading', { name: 'Controls' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.keyboard.press('s');
+  await page.keyboard.press('d');
+  await expect(button('Controls')).toBeFocused();
+  await page.keyboard.press('g');
+  await expect(button('Change buttons')).toBeFocused();
+  await hold('f');
+  await page.keyboard.up('f');
+  await expect(page.getByRole('heading', { name: 'Change buttons' })).toBeVisible();
   await expect(page.locator('.changing')).toHaveCount(0);
 
   // Here the keys are tried out, so they light up and press nothing. The arrows and Enter still do what they do everywhere.
@@ -156,12 +171,22 @@ test('both halves of the keyboard work in the menus, and one press does one thin
   await hold('e');
   await page.keyboard.up('e');
   await expect(page.locator('#action-shoot')).toHaveText('Shoot / DunkE');
+  // While a key is waited for, Escape stops only that. After that it is one step each time.
+  await run.press('Enter');
+  await expect(page.locator('.changing')).toHaveCount(1);
   await page.keyboard.press('Escape');
+  await expect(page.locator('.changing')).toHaveCount(0);
+  await expect(run).toHaveText('Run fasterR');
+  for (const name of ['Change buttons', 'Controls', 'Settings']) {
+    await page.keyboard.press('Escape');
+    await expect(button(name)).toBeFocused();
+  }
+  await page.keyboard.press('w');
 
   // The new key for shooting presses, the old one does not.
   await expect(carryOn).toBeFocused();
   await page.keyboard.press('g');
-  await page.waitForTimeout(200);
+  await gameTime(page, 200);
   await expect(carryOn).toBeVisible();
   const number = Number(/\d+/.exec((await page.locator('.pause-card').getByText(/Game \d+/).textContent()) ?? '')?.[0]);
   const shots = async (id: string) => {
@@ -170,11 +195,11 @@ test('both halves of the keyboard work in the menus, and one press does one thin
   };
   // Pressed once in the match, when it was stopped in the middle of it.
   await expect.poll(() => shots('own-one')).toBe(1);
-  await page.keyboard.press('e', { delay: 300 });
+  await holdKey(page, 'e', 300);
   await expect(carryOn).toBeHidden();
   // Once this later one has been written down, so has whatever came before it.
-  await page.waitForTimeout(300);
-  await page.keyboard.press('.', { delay: 300 });
+  await gameTime(page, 300);
+  await holdKey(page, '.', 300);
   await pause();
   await expect.poll(() => shots('own-p2')).toBe(1);
   expect(await shots('own-one')).toBe(1);
@@ -194,7 +219,7 @@ test('both halves of the keyboard work in the menus, and one press does one thin
   await expect(campaign).toBeHidden({ timeout: 30_000 });
   const chosen = page.locator('#menu [data-chosen]');
   await expect(chosen).toBeVisible({ timeout: 30_000 });
-  await page.waitForTimeout(1500);
+  await gameTime(page, 1500);
   const was = await chosen.textContent();
   for (const key of ['w', 's', 'a', 'd', 'g', '.']) {
     await page.keyboard.press(key);
@@ -203,7 +228,7 @@ test('both halves of the keyboard work in the menus, and one press does one thin
   expect(errors).toEqual([]);
 });
 
-test('two people at one keyboard press Rematch with their own keys, and not by tapping on when it is over', async ({ page }) => {
+test('two people at one keyboard press Again with their own keys, and not by tapping on when it is over', async ({ page }) => {
   test.setTimeout(150_000);
   const errors = await begin(page);
   await page.goto('/?mute&quality=low&minutes=0.05&difficulty=hard&seed=8&assist=0');
@@ -226,25 +251,29 @@ test('two people at one keyboard press Rematch with their own keys, and not by t
   await expect(button(/^Play$/)).toBeFocused();
   await page.keyboard.press('.');
 
-  const rematch = button('Rematch');
+  await pressToStart(page, { press: () => page.keyboard.press(',') });
+  const again = button(/^Again$/);
   const tap = async () => {
     await page.keyboard.press('g');
-    await page.waitForTimeout(150);
+    await gameTime(page, 150);
   };
   // Left alone the computer scores. Somebody who shoots at everything can keep it nil all for minutes.
-  await expect(page.getByText(/(Sky FC|Red) [1-9]/).first()).toBeAttached({ timeout: 80_000 });
+  const scored = page.getByText(/(Sky FC|Red) [1-9]/);
+  await expect.poll(() => scored.count(), { timeout: 80_000, intervals: [50] }).toBeGreaterThan(0);
   // Still trying to shoot as it ends, and for a while after.
-  await expect(async () => {
-    await tap();
-    await expect(rematch).toBeEnabled({ timeout: 50 });
-  }).toPass({ timeout: 100_000, intervals: [0] });
-  for (let i = 0; i < 10; i++) await tap();
-  await expect(rematch).toBeVisible();
-  await page.waitForTimeout(1500);
-  await page.keyboard.press('s');
-  await expect(rematch).toBeFocused();
+  await realTime(page, async () => {
+    await expect(async () => {
+      await tap();
+      await expect(again).toBeEnabled({ timeout: 50 });
+    }).toPass({ timeout: 100_000, intervals: [0] });
+    for (let i = 0; i < 10; i++) await tap();
+    await expect(again).toBeVisible();
+  });
+  await gameTime(page, 1500);
+  await page.keyboard.press('d');
+  await expect(again).toBeFocused();
   await page.keyboard.press('g');
-  await expect(rematch).toBeHidden();
+  await expect(again).toBeHidden();
   await expect(page.locator('.hud .hints')).toHaveCount(2, { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
@@ -279,7 +308,7 @@ test('a name can still be typed with the keys of the two halves', async ({ page 
 test('each has keys of their own that never clash, and both are there again after a reload', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = await begin(page);
-  const controls = page.getByRole('button', { name: 'Controls', exact: true });
+  const settings = page.getByRole('button', { name: 'Settings', exact: true });
   const shoot = page.getByRole('button', { name: /^Shoot/ });
   const tab = (name: string) => page.locator('.whose').getByRole('button', { name: new RegExp(`^${name}`) });
   const home = async () => {
@@ -288,9 +317,10 @@ test('each has keys of their own that never clash, and both are there again afte
     await expect(page.locator('.hud .hints')).toHaveCount(2, { timeout: 30_000 });
     await expect(async () => {
       await page.keyboard.press('Escape');
-      await expect(controls).toBeVisible({ timeout: 500 });
+      await expect(settings).toBeVisible({ timeout: 500 });
     }).toPass({ timeout: 20_000 });
-    await controls.click();
+    await settings.click();
+    for (const name of ['Controls', 'Change buttons']) await page.getByRole('button', { name, exact: true }).click();
   };
   await page.goto('/?mute&quality=low');
   await twoPlayers(page);
@@ -332,7 +362,7 @@ test('each has keys of their own that never clash, and both are there again afte
   await sayAgain();
   // So does going back with the keys at the right, and that press is not an answer already.
   await page.keyboard.press('Backspace');
-  await page.waitForTimeout(400);
+  await gameTime(page, 400);
   await sayAgain();
   await expect(half(page, first)).toContainText('Keyboard, left side');
   // A gamepad that is nobody's says the same, also when somebody has picked a face already.
@@ -340,7 +370,7 @@ test('each has keys of their own that never clash, and both are there again afte
   await expect(half(page, first)).toContainText('Sky FC is ready!');
   for (const down of [true, false]) {
     await page.evaluate((isDown) => (window as unknown as { pressPad(down: boolean): void }).pressPad(isDown), down);
-    await page.waitForTimeout(200);
+    await gameTime(page, 200);
   }
   await sayAgain();
   await page.keyboard.press('f');
@@ -373,7 +403,9 @@ test('after two at one keyboard, whoever plays the Campaign has all of it, and o
   }).toPass({ timeout: 30_000 });
   await campaign.click();
   await page.getByRole('button', { name: 'Play', exact: true }).click({ timeout: 30_000 });
+  await page.getByRole('region', { name: /^Hello from/ }).getByRole('button', { name: 'Play' }).click({ timeout: 30_000 });
   await expect(page.locator('.hud .hints')).toHaveCount(1, { timeout: 40_000 });
+  await pressToStart(page);
   // The arrows were the other one's a moment ago.
   await page.keyboard.down('ArrowRight');
   const speed = async () => Number(/^own-one: .*?([\d.]+) m\/s/m.exec((await page.locator('pre').textContent()) ?? '')?.[1]);
@@ -381,11 +413,12 @@ test('after two at one keyboard, whoever plays the Campaign has all of it, and o
   await page.keyboard.up('ArrowRight');
 
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Controls', exact: true }).click();
   await expect(page.locator('.whose button')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Arrows + Z X C' })).toBeVisible();
-  await page.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await expect(page.getByRole('group', { name: /^Change player/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Playing', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Change player/ })).toHaveCount(1);
   expect(errors).toEqual([]);
 });

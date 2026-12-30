@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { expect, test } from '@playwright/test';
+import { expect, gameTime, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
 // Browsers hear a gamepad wherever somebody is using it, so the owner's own match would steer the one in here.
 test.beforeEach(({ page }) => page.addInitScript(() => void (navigator.getGamepads = () => [])));
@@ -18,11 +19,11 @@ test('a match that was played is kept, can be read and played again in Node, and
   } })));
   // Scripts are not kept unless they ask.
   await page.goto('/?play&keep&mute&quality=low&minutes=0.15&difficulty=hard&seed=5');
-  await page.getByRole('img', { name: 'The game' }).waitFor();
+  await pressToStart(page);
   await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(6000);
+  await gameTime(page, 6000);
   await page.keyboard.down('KeyX');
-  await page.waitForTimeout(300);
+  await gameTime(page, 300);
   await page.keyboard.up('KeyX');
   await page.keyboard.up('ArrowRight');
 
@@ -33,7 +34,7 @@ test('a match that was played is kept, can be read and played again in Node, and
   await page.screenshot({ path: 'temp/screenshots/saved-pause.png' });
   await page.getByRole('button', { name: 'Carry on' }).click();
 
-  await expect(page.getByRole('button', { name: 'Back to Arcade' })).toBeFocused({ timeout: 90_000 });
+  await expect(page.getByRole('button', { name: 'New match' })).toBeFocused({ timeout: 90_000 });
   await expect(number).toHaveText(said ?? '');
   await page.screenshot({ path: 'temp/screenshots/saved-ending.png' });
 
@@ -63,7 +64,7 @@ test('a match played by a script is not kept, and the page says so when there is
   page.on('request', (request) => void (request.url().includes('/api/games') && request.method() === 'POST' && sent++));
   await page.goto('/?play=practice&mute&quality=low&seed=1');
   await page.getByRole('img', { name: 'The game' }).waitFor();
-  await page.waitForTimeout(5000);
+  await gameTime(page, 5000);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Having a rest' })).toBeVisible();
   await expect(page.locator('.game-number')).toBeHidden();
@@ -83,7 +84,7 @@ test('closing the page in the middle keeps what was played until then', async ({
   const first = await lastStep();
   await page.keyboard.down('ArrowRight');
   // Less than until it would have sent something by itself.
-  await page.waitForTimeout(4000);
+  await gameTime(page, 4000);
   await page.goto('about:blank');
   await expect.poll(lastStep).toBeGreaterThan(first + 60);
 });

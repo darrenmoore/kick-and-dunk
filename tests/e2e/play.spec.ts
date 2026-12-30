@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, glimpse, test } from './test.ts';
 
 test('she can press Practice, run to the ball and score', async ({ page }) => {
   const errors: string[] = [];
@@ -17,7 +17,7 @@ test('she can press Practice, run to the ball and score', async ({ page }) => {
   await page.keyboard.up('KeyX');
   await page.keyboard.up('ArrowRight');
 
-  await expect(page.getByRole('img', { name: /go+al!/i })).toBeVisible();
+  await glimpse(page.getByRole('img', { name: /go+al!/i }));
   await expect(score).toHaveText('Blue 1');
   expect(errors).toEqual([]);
 });

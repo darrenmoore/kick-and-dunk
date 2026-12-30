@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
 /** Where the test's own server would keep somebody: see playwright.config.ts. */
 const COPIES = 'temp/e2e-content/progress';
@@ -57,6 +58,7 @@ test('two people are both there after a refresh, each with their own look and st
 
   await page.goto('/?arcade&mute&minutes=0.05&difficulty=hard&seed=8&assist=0&quality=low');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await pressToStart(page);
   await expect(page.getByRole('img', { name: /^(You win|Try again|So close)/ })).toBeVisible({ timeout: 60_000 });
   expect(asked).toEqual([]);
   expect(existsSync(COPIES)).toBe(false);
@@ -81,6 +83,7 @@ test('a profile and a match made by a script leave the server\'s folder exactly 
     await expect(face(page, 'Real')).toHaveCount(0);
     await page.goto('/?arcade&mute&minutes=0.05&difficulty=hard&seed=8&assist=0&quality=low');
     await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await pressToStart(page);
     await expect(page.getByRole('img', { name: /^(You win|Try again|So close)/ })).toBeVisible({ timeout: 60_000 });
     // Saving waits a moment, and tries again when the page goes away.
     await page.goto('/?mute&quality=low');

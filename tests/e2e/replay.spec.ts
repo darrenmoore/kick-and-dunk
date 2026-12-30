@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, gameTime, glimpse, holdKey, type Page, realTime, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 import type { Match, MatchSetup } from '../../src/simulation/types.ts';
 
 declare global { interface Window { played: { match: Match; setup: MatchSetup; mine: string } } }
@@ -12,6 +13,7 @@ async function aboutToScore(page: Page, left: number) {
     await route.fulfill({ response, body: (await response.text()).replace('const stepper =', 'window.played = { match, setup: recipe.setup, mine }; const stepper =') });
   });
   await page.goto('/?play&mute&quality=low&seed=3&assist=0&minutes=2');
+  await pressToStart(page);
   await page.waitForFunction(() => window.played?.match.state.clock?.phase === 'play', null, { timeout: 40_000 });
   await page.evaluate(async (seconds) => {
     const scenes: typeof import('../../src/simulation/moves/scenes.ts') = await import('/src/simulation/moves/scenes.ts' as string);
@@ -20,7 +22,7 @@ async function aboutToScore(page: Page, left: number) {
     for (const player of match.state.players) if (player.id !== mine) player.position.x = -Math.abs(player.position.x);
     if (match.state.clock) match.state.clock.seconds = seconds;
   }, left);
-  await page.keyboard.press('KeyC', { delay: 80 });
+  await holdKey(page, 'KeyC', 80);
 }
 const now = (page: Page) => page.evaluate(() => {
   const { tick, score, clock } = window.played.match.state;
@@ -34,7 +36,7 @@ test('a great goal is seen again while the match waits, a pause holds it, and an
   const picture = page.locator('.picture');
   const sign = page.locator('.replay-sign');
   await aboutToScore(page, 60);
-  await expect(sign).toBeVisible();
+  await glimpse(sign);
   await expect(picture).toHaveAttribute('data-moment', 'replay');
   const waiting = await now(page);
   expect(Object.values(waiting.score).sort()).toEqual([0, 1]);
@@ -42,16 +44,18 @@ test('a great goal is seen again while the match waits, a pause holds it, and an
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Having a rest' })).toBeVisible();
   // Longer than all of it takes.
-  await page.waitForTimeout(5000);
+  await gameTime(page, 5000);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Having a rest' })).toHaveCount(0);
   await expect(sign).toBeVisible();
   expect(await now(page)).toEqual(waiting);
 
   // A press before the first picture after a pause still belongs to the pause, and a script can be that quick.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await page.keyboard.press('KeyX');
-  await expect(sign).toBeHidden({ timeout: 700 });
+  await realTime(page, async () => {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.keyboard.press('KeyX');
+    await expect(sign).toBeHidden({ timeout: 700 });
+  });
   await expect.poll(async () => (await now(page)).tick).toBeGreaterThan(waiting.tick + 60);
   await expect(picture).toHaveAttribute('data-moment', '');
   // Playing again, and that goal counted once.
@@ -63,8 +67,8 @@ test('a great goal is seen again while the match waits, a pause holds it, and an
 test('a match that ends with a great goal ends after it has been seen again', async ({ page }) => {
   test.setTimeout(90_000);
   await aboutToScore(page, 0.4);
-  await expect(page.locator('.replay-sign')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Full time!' })).toBeVisible();
+  await glimpse(page.locator('.replay-sign'));
+  await glimpse(page.getByRole('img', { name: 'Full time!' }));
   await expect(page.locator('.replay-sign')).toBeHidden();
   await expect(page.getByRole('img', { name: /^You win/ })).toBeVisible({ timeout: 30_000 });
 });

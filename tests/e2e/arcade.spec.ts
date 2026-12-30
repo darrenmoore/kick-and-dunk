@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, gameTime, type Page, test } from './test.ts';
+import { pressToStart } from '../../scripts/press-to-start.mjs';
 
 /** The card for one of the things that can be changed: it says what it is, and what is chosen. */
 const part = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}: `) });
@@ -85,15 +86,17 @@ test('from the title to a match with the arrows and Enter only, and a rematch an
   const score = page.getByRole('status').filter({ hasText: 'Thunder Cats' });
   await press('Enter');
   await expect(score).toHaveText(`Thunder Cats 0, ${theirs} 0`, { timeout: 30_000 });
+  await pressToStart(page);
   await expect(result).toBeVisible({ timeout: 60_000 });
-  const rematch = page.getByRole('button', { name: 'Rematch' });
-  await expect(rematch).toBeEnabled();
-  await press('ArrowDown', 'Enter');
+  const again = page.getByRole('button', { name: 'Again', exact: true });
+  await expect(again).toBeEnabled();
+  await press('ArrowRight', 'Enter');
   await expect(score).toHaveText(`Thunder Cats 0, ${theirs} 0`, { timeout: 30_000 });
+  await pressToStart(page);
 
   // And from the end of it there is a way back to change something.
   await expect(result).toBeVisible({ timeout: 60_000 });
-  await expect(rematch).toBeEnabled();
+  await expect(again).toBeEnabled();
   await press('Enter');
   await expect(play(page)).toBeFocused();
   expect(await labels()).toEqual(chosen);
@@ -153,7 +156,7 @@ test('a gamepad is enough, and what was saved badly is no trouble', async ({ pag
   const tap = async (button: number) => {
     for (const down of [true, false]) {
       await page.evaluate(([i, isDown]) => (window as unknown as { hold(i: number, down: boolean): void }).hold(Number(i), Boolean(isDown)), [button, down]);
-      await page.waitForTimeout(120);
+      await gameTime(page, 120);
     }
   };
   const [A, UP, DOWN, RIGHT] = [0, 12, 13, 15];

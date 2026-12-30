@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 import { GRAPHICS_CARD } from '../../scripts/graphics-card.mjs';
 
 // Chrome's pretend microphone, which beeps once a second.
 test.use({
+  // Sound cannot be hurried, and neither can the pretend microphone.
+  speed: 1,
   permissions: ['microphone'],
   launchOptions: { args: [...GRAPHICS_CARD, '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
 });
@@ -15,9 +17,10 @@ test('a shout is recorded, kept, and still there after a reload', async ({ page 
   const shout = page.getByRole('button', { name: 'GOAL!', exact: true });
   const takeOut = page.getByRole('button', { name: /^Take out number/ });
 
-  await page.goto('/tools/audio/');
-  await page.getByRole('button', { name: 'Match music', exact: true }).click();
+  await page.goto('/tools/audio/#music');
+  await page.getByRole('button', { name: 'Funky House', exact: true }).click();
   await expect.poll(loudness).toBeGreaterThan(0.05);
+  await page.getByRole('link', { name: 'Sounds' }).click();
   await shout.click();
 
   for (const count of [1, 2]) {

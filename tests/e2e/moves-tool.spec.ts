@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, holdKey, test } from './test.ts';
 
 test.beforeEach(({ page }) => page.addInitScript(() => void (navigator.getGamepads = () => [])));
 
@@ -38,7 +38,7 @@ test('she can press the button herself', async ({ page }) => {
   await page.goto('/tools/moves/?mute&quality=low&seed=1&move=rainbow-flick&turn');
   const line = page.locator('#line');
   await expect(line).toContainText('Press');
-  await page.keyboard.press('KeyC', { delay: 80 });
+  await holdKey(page, 'KeyC', 80);
   await expect(line).toContainText('Yes!');
   await expect(line).toContainText('★☆☆');
 });
