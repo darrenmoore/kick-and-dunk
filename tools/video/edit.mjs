@@ -29,7 +29,7 @@ cuts.forEach(({ clip, from, bars: long, volume }, i) => {
   const seconds = (end - start) / FPS;
   // Only the title is allowed to be: a match without a sound is a mistake of ours, and easily missed.
   const { stderr } = spawnSync('ffmpeg', ['-hide_banner', '-ss', String(first / FPS), '-t', String(seconds), '-i', `${CLIPS}/${clip}.wav`, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
-  if (/max_volume: (-inf|-9\d)/.test(stderr) && clip !== 'd-title') console.warn(`${clip} has no sound where the film uses it`);
+  if (/max_volume: (-inf|-9\d)/.test(stderr) && clip !== 'title') console.warn(`${clip} has no sound where the film uses it`);
   const tail = Math.min(TAIL, Math.max(0, (has - first) / FPS - seconds));
   filters.push(`[${n + 1}:a]atrim=start=${first / FPS}:duration=${seconds + tail},asetpts=PTS-STARTPTS,volume=${volume},afade=t=in:d=0.02${tail > 0.02 ? `,afade=t=out:st=${seconds}:d=${tail}` : ''},adelay=${Math.round((start / FPS) * RATE)}S:all=1[a${i}]`);
   at += long;

@@ -15,7 +15,7 @@ tools/video/
   scenes.ts          WHAT TO LOOK FOR: a small story in one shot, which matches to look in, and how well a match tells it
   scenes.find.ts     plays the start of many matches without a screen, and keeps the ones that tell a scene best
   moments.find.ts    the same for whole matches, for single goals and moves. best.mjs lists them
-  showman.ts         the hands that play in both: somebody who does what the hints say
+  showman.ts         the hands that play in both: somebody who does what the hints say, and runs to a star
   match.html, .ts    the real game, playing one of those matches again
   overlay.html, .ts  the words and wipes, on nothing, to lay over the film
   recorder.mjs       our clock, our sound machine, the pictures. Seldom needs a change
@@ -93,6 +93,11 @@ started twice. Or somebody's controller was pressing buttons: a browser that nob
 
 **Another match than the one that was found.** A moment is a seed and the presses of one player. Any change to the simulation, the settings of a match or a move
 makes the same presses play out differently, so a new copy of the game needs new moments. `film` says "this is not the match that was found" when the score is not what it was then.
+
+**Nothing is found, however long it looks.** Mostly the hands never get there, and longer does not help: 680 matches had no plain dunk after a pass. Print what she
+did score with and what came before, for 30 seconds, and choose from that. Or teach `showman.ts` what to go for, as `forGold` does for the golden hoops.
+
+**The best moment is not in the film.** A wipe covers the last third of a second of a cut, so whatever a clip is about has to be over a second before its end.
 
 **The first pictures of a page are a purple loading screen.** `menu()` in `shots.mjs` waits for something on the page (`ready`) and until the wipe has gone.
 

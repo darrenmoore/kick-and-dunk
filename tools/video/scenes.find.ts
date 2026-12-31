@@ -22,7 +22,7 @@ it('looks for a scene', () => {
     const { match, others, recipe } = plan.start();
     const hands = plan.people.map((id, i) => {
       const own = createOwner(recipe.setup, id, 900 + n * 2 + i, 'in the green');
-      return showman(own, id, 77 + n * 2 + i);
+      return showman(own, id, 77 + n * 2 + i, scene.forGold);
     });
     const presses: Record<string, [number, Command][]> = Object.fromEntries(plan.people.map((id) => [id, []]));
     const was: Record<string, string> = {};
@@ -51,7 +51,7 @@ it('looks for a scene', () => {
     if (!found) continue;
     const id = `${process.env.SCENE}-${n}`;
     const scores = log.filter(({ type }) => type === 'goal' || type === 'hoop').map(({ tick, type, team, points }) => ({ tick, type, team, points }));
-    best.push({ score: found.score, found, file: id, text: JSON.stringify({ query, score: found.score, from: found.from, to: found.to, story: found.story, log: scores, presses }) });
+    best.push({ score: found.score, found, file: id, text: JSON.stringify({ query, score: found.score, from: found.from, then: found.then, to: found.to, story: found.story, log: scores, presses }) });
     best.sort((a, b) => b.score - a.score);
     best.length = Math.min(best.length, KEEP);
   }

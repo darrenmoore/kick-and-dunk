@@ -5,12 +5,13 @@ import { MOMENTS } from './places.mjs';
 
 const LEAD = 120;
 /**
- * A bit of a match that `search` found. `from` is the step it begins at; left out, it is where the search says. `glide` moves the camera slowly,
+ * A bit of a match that `search` found. `from` is the step it begins at; left out, it is where the search says, and
+ * `begins: 'then'` is the second place that it names. `glide` moves the camera slowly,
  * and `clean` takes everything away that is laid over the pitch.
  */
-const match = (name, moment, seconds, { from, view = 'follow', hints = false, extra = '', css = '', glide, clean = false } = {}) => {
+const match = (name, moment, seconds, { from, begins = 'from', view = 'follow', hints = false, extra = '', css = '', glide, clean = false } = {}) => {
   const found = existsSync(`${MOMENTS}/${moment}.json`) ? JSON.parse(readFileSync(`${MOMENTS}/${moment}.json`, 'utf8')) : undefined;
-  const fromTick = Math.round(from ?? found?.from ?? 0);
+  const fromTick = Math.round(from ?? found?.[begins] ?? 0);
   return {
     name,
     url: `/tools/video/match.html?moment=${moment}&${found?.query}${extra}`,
@@ -60,24 +61,50 @@ const click = (what) => ({ page }) => page.locator(what).first().click();
 const pad = (pressed) => ({ page }) => page.evaluate((down) => {
   window.pads = [{ index: 0, id: 'DualShock 4 (Vendor: 054c)', connected: true, mapping: 'standard', axes: [0, 0, 0, 0], timestamp: 0, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down && i === 0, touched: false, value: 0 })) }];
 }, pressed);
+const BEAT = BAR / 4;
+/** Whoever joins is who plays in the match after it. */
+const lookOf = (id) => {
+  const { name, number, hair, skin, extras, body } = JSON.parse(readFileSync(`content/characters/${id}.json`, 'utf8'));
+  return { name, number, hair, skin, extras, body };
+};
+const TWO_PEOPLE = {
+  'kick-and-dunk.my-player': { one: { ...lookOf('flash'), club: { name: 'Flash FC', badge: 'bolt', color: 'blue' } }, p2: { ...lookOf('ace'), club: { name: 'Ace FC', badge: 'star', color: 'crimson' } } },
+  'kick-and-dunk.training': { one: { asked: true }, p2: { asked: true } },
+  'kick-and-dunk.profiles': { last: ['one', 'p2'] },
+};
 /** From high above and further away than she ever sees it, coming slowly nearer. */
 const country = (id, moment, turn) => match(`country-${id}`, moment, 3, { view: 'whole', clean: true, glide: { far: [1.16, 0.96], high: [1.05, 0.9], turn } });
 
 export const shots = [
-  match('opening', 'opening-396', 11, { from: 215, view: 'close' }),
+  match('opening', 'opening-253', 11, { from: 215, view: 'close' }),
   // The logo lands while the players are still on their way, so it is put there once more, to land in the picture.
   menu('title', '/', '.title.front', 0.5, 6, { before: ({ page }) => page.evaluate(() => { const logo = document.querySelector('.title.front > :first-child'); logo?.replaceWith(logo.cloneNode(true)); }) }),
-  match('dunk', 'dunk-100', 7, { from: 365 }),
-  // Each one lands on a beat.
-  menu('pick', '/?arcade', '.arcade-setup', 1.2, 6, { css: '.title.arcade-setup .shelf button.card { opacity: 1 !important }', each: inTurn([0.1, ({ page }) => page.locator('.tile[data-part="people"]').focus()], [0.3, press('ArrowUp')], ...[1, 2, 3].map((n) => [0.45 + n * 0.9375, press('ArrowRight')])) }),
+  match('dunk', 'dunk-65', 7),
+  // Each press lands on a beat: colours, a badge, a name, and there is the team.
+  menu('team', '/', '.title.front', 0.5, 6, {
+    async before({ page, run }) {
+      for (const name of [/^Teams/, /^That is me/]) {
+        await page.getByRole('button', { name }).first().click();
+        await run(1);
+      }
+    },
+    each: inTurn(...[[0.5, 'ArrowRight'], [1, 'ArrowRight'], [1.5, 'ArrowRight'], [2, 'ArrowDown'], [3, 'Enter'], [3.5, 'ArrowRight'], [4, 'ArrowRight'], [5, 'Enter']].map(([beat, key]) => [0.05 + beat * BEAT, press(key)]), [0.05 + 6 * BEAT, click('button:has-text("Another name")')], [0.05 + 7 * BEAT, click('button:has-text("That is us")')]),
+  }),
   // From one country to the next, as the plane flies.
   menu('globe', '/?campaign&at=final', '.title.tour', 0.3, 7.5, { each: inTurn(...[0, 1, 2, 3].map((n) => [0.5 + n * 1.6, press('ArrowLeft')])) }),
-  country('thailand', 'thailand-31', [-7, 5]), country('japan', 'japan-57', [6, -6]), country('usa', 'usa-0', [-6, 6]), country('brazil', 'brazil-24', [7, -5]),
+  country('thailand', 'thailand-95', [-7, 5]), country('japan', 'japan-48', [6, -6]), country('usa', 'usa-61', [-6, 6]), country('brazil', 'brazil-49', [7, -5]),
   menu('cup', '/?campaign=crowned&at=final', '.title', 0, 6),
-  menu('arcade', '/?arcade', '.arcade-setup', 1.2, 6.5, { each: inTurn([0.3, ({ page }) => page.getByRole('button', { name: /surprise/i }).click()]) }),
-  menu('join', '/?arcade', '.arcade-setup', 1.2, 5, { keep: { 'kick-and-dunk.arcade': { people: ['flash'], against: 'usa', place: 'skyline-court', kind: 'quick', level: 'medium' } }, each: inTurn([0.1, click('.friend')], [0.7, click('.way')], [1.65, press('KeyD')], [2.15, pad(true)], [2.35, pad(false)]) }),
-  match('duel', 'duel-130', 8, { css: '.hud .hype-bar { visibility: hidden !important }' }),
-  match('mega', 'mega-152', 7.5, { from: 1085, view: 'close' }),
+  menu('two', '/', '.title.front', 0.5, 5, {
+    keep: TWO_PEOPLE, css: '.line { visibility: hidden !important }',
+    async before({ page, run }) {
+      await page.getByRole('button', { name: /^Arcade/ }).first().click();
+      await run(0.8);
+    },
+    each: inTurn([0.45, press('ArrowRight')], [0.45 + BEAT, press('Enter')], [0.45 + 3 * BEAT, press('KeyF')], [0.45 + 4 * BEAT, pad(true)], [0.6 + 4 * BEAT, pad(false)], [0.45 + 5 * BEAT, press('KeyF')], [0.45 + 6 * BEAT, pad(true)], [0.6 + 6 * BEAT, pad(false)]),
+  }),
+  match('duel', 'duel-122', 8, { css: '.hud .hype-bar { visibility: hidden !important }' }),
+  match('golden', 'golden-63', 7, { from: 2703 }),
+  match('mega', 'golden-63', 7.5, { begins: 'then', view: 'close' }),
   {
     name: 'overlay', url: '/tools/video/overlay.html', transparent: true,
     async act({ page, until, roll }) {
