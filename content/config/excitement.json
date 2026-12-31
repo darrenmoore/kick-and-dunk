@@ -36,10 +36,12 @@
   "feel": {
     "followSeconds": 0.5,
     "music": 0.5,
+    "musicWhenDragging": 0.3,
     "crowd": {
       "murmur": { "calm": 0.7, "wild": 1.5 },
       "claps": { "loud": 1, "from": 0.45, "full": 0.8 },
-      "rumble": { "loud": 1, "from": 0.6, "full": 1 }
+      "rumble": { "loud": 1, "from": 0.6, "full": 1 },
+      "comeOn": { "loud": 1, "from": 0.45, "full": 0.9 }
     }
   },
   "sounds": { "turn": "shoe-squeak", "nicked": "yoink" },

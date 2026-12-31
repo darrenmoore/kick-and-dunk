@@ -33,7 +33,7 @@ The owner, 30 December 2026:
 
 ## Where the link goes
 
-On the title, under Arcade, in the same purple. Campaign stays yellow. Practice, Teams and Settings are the row under it, as [design](../../active/design/README.md) has it. That is
+On the title, under Arcade, in the same purple. Campaign stays yellow. Practice, Teams and Settings are the row under it, as [design](../../done/design/README.md) has it. That is
 six buttons, the most that `docs/game/style/` allows, so **How to play has to have left the title first**. Until then the games open from an address, `/?mini`.
 
 ![The title with Mini Games under Arcade](title.jpg)

@@ -18,8 +18,8 @@
 
 Work goes through the numbered folders in `docs/build/active/`. A finished folder moves to `docs/build/done/`.
 
-**What comes next:** `design`, then `catch-and-surprises`, then `optimisations` when nothing else is half built. The owner asked for all of them on
-30 December. What is built and has to be tried is in qa-1.
+**What comes next:** nothing is left to build. A match with their daughter, for what is in `qa-1`.
+The owner asked for all of them on 30 December. What is built and has to be tried is in qa-1.
 `made-voices` came the same day: its samples come first, and the owner says when the rest is built. Without a line like this one, the lowest number is next.
 
 When only checks are left, a folder moves to `done/` and its checks go in `qa-1`.
@@ -57,7 +57,7 @@ When only checks are left, a folder moves to `done/` and its checks go in `qa-1`
 | 085-who-is-playing | Up to five people, each with a face and a name that the game remembers |
 | 086-simple-arcade | Arcade asks one thing at a time: how many, who, and PLAY |
 | 100-two-players | Two people, each with their own keys or gamepad, playing each other or together. Seats and controls for each are remembered |
-| [catch-and-surprises](../../active/catch-and-surprises/README.md) | Thrown balls are caught, four moves from two presses, and surprises in a match. No number yet: the owner says when it starts |
+| catch-and-surprises | Thrown balls are caught, four moves from two presses, and surprises in a match |
 | [made-voices](../../active/made-voices/README.md) | Type some words, pick a style, and hear them shouted in the game |
 | optimisations | Smooth on her computer. It was 070-polish |
 | qa-1 | Everything that is built and still has to be tried, by an agent, the owner or her |

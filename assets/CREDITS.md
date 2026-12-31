@@ -58,6 +58,7 @@ From Freesound's public preview copies, trimmed and levelled.
 | `crowd-oooh-1`, `crowd-oooh-2` | [264499](https://freesound.org/s/264499/) by noah0189 |
 | `crowd-oooh-group` | [870651](https://freesound.org/s/870651/) by CHallSmith |
 | `crowd-wow-*`, `crowd-gasp-*`, `crowd-ohh-*`, `crowd-aww-*`, `crowd-rumble` | The crowds above (`oooh`, `cheer` and `roar`), mixed again by `scripts/sound/crowd.mjs` |
+| `crowd-come-on` | Slow clapping made by `scripts/sound/crowd.mjs` |
 | `crowd-claps` | Clapping made by `scripts/sound/crowd.mjs`, with `crowd-murmur` a long way behind it |
 | `crowd-oooh-silly` | [OoOoOoOoOoOoOo](https://opengameart.org/content/oooooooooooooo) by Nocturnal_Vanguard |
 

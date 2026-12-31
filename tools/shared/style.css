@@ -1,12 +1,6 @@
+@import '../../src/game/menus/pieces/colors.css';
+
 :root {
-  --ink: #14162a;
-  --slate: #1e2140;
-  --raised: #2e3260;
-  --line: #474d8c;
-  --text: #f4f5ff;
-  --soft: #b9bfec;
-  --yellow: #ffd23f;
-  --cyan: #45dcff;
   --green: #3ddc84;
   --radius: 14px;
 }
@@ -38,7 +32,7 @@ button { cursor: pointer; }
   box-shadow: 0 4px 0 var(--line);
   transition: transform 80ms, box-shadow 80ms, background 120ms;
 }
-.big:hover, .buttons button:hover, .zoom button:hover, .stepper button:hover { background: #3b4079; }
+.big:hover, .buttons button:hover, .zoom button:hover, .stepper button:hover { background: var(--raised-more); }
 .big:active, .buttons button:active, .zoom button:active, .stepper button:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--line);
@@ -132,7 +126,7 @@ legend { margin-bottom: 5px; }
   background: var(--raised);
   transition: background 120ms;
 }
-.toggle:hover .chip { background: #3b4079; }
+.toggle:hover .chip { background: var(--raised-more); }
 .toggle input:checked + .chip { color: var(--on-text, var(--ink)); background: var(--on, var(--yellow)); }
 .segments { flex-wrap: nowrap; }
 .segments .toggle { flex: 1; }

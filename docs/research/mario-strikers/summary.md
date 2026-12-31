@@ -22,7 +22,7 @@ Nintendo's arcade football, and the nearest big game to ours: short, loud, no fo
 | Stopping a needle in the green for a goal that nobody can save | A goal without a chance for the keeper feels unfair, and exact timing is hard at eight |
 | A minigame for the keeper against six balls | It stops the match for everybody else |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "fake-shot", "name": "Fake Shot",
+  "moment": "winding-up", "does": "fake", "hint": "Fake it!",
+  "points": 100, "countsWhen": "done",
+  "numbers": { "windUp": 0.12, "recovery": 0.35, "reach": 6, "power": 0, "speed": 9 },
+  "clip": "kick", "contact": 0.3, "trail": false, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": "dodge", "effect": null, "words": null },
+    "act": { "sound": null, "effect": "dust-puff", "words": null },
+    "worked": { "sound": null, "effect": null, "words": "Fooled you!" }
+  }
+}

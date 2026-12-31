@@ -1,7 +1,7 @@
 # Making a video of the game
 
 A trailer or a bit of gameplay, filmed from the real game with its own sounds, and cut to the beat of the music. Finished videos are in
-`marketing/videos/`, named by date and time: `2026-12-29-1130-kick-and-dunk-trailer.mp4`. Everything on the way there goes in `temp/video/`.
+`docs/marketing/videos/`, named by date and time: `2026-12-29-1130-kick-and-dunk-trailer.mp4`. Everything on the way there goes in `temp/video/`.
 
 It is not a recording of the screen. The page is given a clock of ours that moves on by one sixtieth of a second for each picture, so
 the film is perfectly smooth however slow the computer is, and nobody has to play.
@@ -30,9 +30,9 @@ fitting the game they were found in. It starts and stops its own server (5390).
 The first trailer went straight to filming, and the owner turned it down: nearly every shot of a match was the end of an attack, sixteen goals and
 dunks with the same big words and the same close-up. Each clip was fine, and the film was dull.
 
-So write what is seen, second by second, in `marketing/scripts/`, and **get the owner's yes before filming**. Read it as somebody who has never seen
+So write what is seen, second by second, in `docs/marketing/scripts/`, and **get the owner's yes before filming**. Read it as somebody who has never seen
 the game: what do they learn next, and have they seen it before? The owner also picks the music, because an AI cannot hear it.
-`marketing/scripts/2026-12-29-trailer-2.md` is one, and says what was wrong with the first film.
+`docs/marketing/scripts/2026-12-29-trailer-2.md` is one, and says what was wrong with the first film.
 
 ## Make one
 

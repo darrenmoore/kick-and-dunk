@@ -36,6 +36,7 @@ export function startingPlayers({ arena, players, attacks }: MatchSetup): Player
       ball: null,
       charge: 0,
       energy: 1,
+      quick: 0,
       sprinting: false,
       move: null,
       can: {},

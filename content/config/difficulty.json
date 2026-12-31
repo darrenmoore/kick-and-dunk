@@ -30,7 +30,9 @@
       "trickAgainSeconds": { "none": 20, "full": 5 },
       "superAfterSeconds": { "none": 45, "full": 25 },
       "heads": { "none": 0, "full": 0.65 },
-      "readsRuns": { "none": -0.4, "full": 1 }
+      "prizeSeconds": { "none": 5.5, "full": 0.4 },
+      "readsRuns": { "none": -0.4, "full": 1 },
+      "comesOverSeconds": { "none": 10.4, "full": 1.1 }
     },
     "aim": {
       "error": { "none": 0.6, "full": 0.24 },
@@ -68,7 +70,8 @@
     "passing": {
       "wallPass": { "none": -0.1, "full": 1 },
       "toKeeper": { "none": -0.1, "full": 0.6 },
-      "early": { "none": -0.1, "full": 1 }
+      "early": { "none": -0.1, "full": 1 },
+      "fromHands": { "none": 0.1, "full": 0.9 }
     },
     "hoops": {
       "share": { "none": 0, "full": 1 },

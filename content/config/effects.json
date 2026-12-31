@@ -84,7 +84,22 @@
     "rainbow-flick": { "clips": ["rainbow"], "ball": "rainbow" },
     "dodge": { "clips": ["dodge", "dodgeLeap"], "ghosts": true, "mark": "skid" },
     "wall-run": { "clips": ["dash"], "ring": true, "ghosts": true, "mark": "skid", "lines": 2 },
-    "sliding-tackle": { "clips": ["tackle"], "mark": "skid", "lines": 2 }
+    "sliding-tackle": { "clips": ["tackle"], "mark": "skid", "lines": 2 },
+    "slam-it-back": { "clips": ["slamTwo", "slamOne"], "act": ["hoop-slam"], "strength": 0.4, "land": ["dust-puff"], "lines": 2, "stop": 0.05, "shake": 0.5 },
+    "alley-dunk": { "clips": ["slamSpin", "slamOne"], "act": ["hoop-slam"], "strength": 0.5, "land": ["dust-puff"], "lines": 2, "stop": 0.06, "shake": 0.6 },
+    "fake-shot": { "clips": ["kick"], "ghosts": true, "mark": "skid" }
+  },
+  "surprises": {
+    "intoSeconds": 0.45,
+    "awaySeconds": 0.3,
+    "star": { "up": 0.95, "size": 1.35, "falls": 5, "ring": 0.8, "beamHeight": 4.5, "coming": 0.28, "here": 0.09 },
+    "present": {
+      "size": 0.95, "ring": 0.85, "beamHeight": 4.5, "coming": 0.28, "here": 0.09, "from": { "x": 7, "y": 2.5, "z": 3 }, "arc": 4, "turns": 1.5, "hops": 0.12, "opensSeconds": 0.7, "lidUp": 2.2,
+      "colors": { "box": "#8b3fe0", "lid": "#ff5fc4", "ribbon": "#ffd23f" },
+      "trail": { "seconds": 0.4, "width": 0.45, "brightness": 0.9 },
+      "lines": { "seconds": 0.5, "width": 0.3, "brightness": 0.95 }
+    },
+    "goldenHoops": { "thick": 0.055, "beamHeight": 1.8 }
   },
   "ghosts": { "everySeconds": 0.055, "seconds": 0.34, "brightness": 0.62 },
   "crescent": { "seconds": 0.2, "width": 0.3, "brightness": 0.95 },

@@ -15,7 +15,7 @@
 
 .logo { position: relative; will-change: transform; width: 42em; aspect-ratio: 1260 / 760; margin: -2.6em 0 1.6em; font-size: 1em; animation: float 5s 2s ease-in-out infinite alternate; }
 .logo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.logo .backing { filter: drop-shadow(0 .8em 1.4em rgb(20 4 60 / 65%)); animation: land 420ms cubic-bezier(.5, 0, .9, .6) both, thump 380ms 420ms ease-out; }
+.logo .backing { filter: drop-shadow(0 .8em 1.4em var(--shade)); animation: land 420ms cubic-bezier(.5, 0, .9, .6) both, thump 380ms 420ms ease-out; }
 .logo .kick, .logo .dunk { animation: land 420ms cubic-bezier(.5, 0, .9, .6) both, thump 380ms 420ms ease-out; }
 .logo .splash { transform-origin: 50% 55%; animation: burst 520ms 410ms cubic-bezier(.15, 1.5, .4, 1) both; }
 .logo .football { transform-origin: 73.5% 22.5%; animation: drop 620ms 440ms both; }
@@ -51,7 +51,7 @@
   border: 0;
   background: none;
   box-shadow: none;
-  color: #fff;
+  color: white;
   font: inherit;
   text-transform: uppercase;
 }
@@ -76,9 +76,9 @@
 #menu .front .more .purple > svg { width: 1.25em; }
 /* Whoever is playing. Without an edge or a ring, because it is not a button. */
 .front .playing { position: absolute; top: calc(2.82 * var(--u)); left: calc(2.82 * var(--u)); display: flex; align-items: center; gap: .45em; margin: 0; font-size: max(1.5em, 18px); }
-.front .playing i { width: 2.6em; height: 2.6em; overflow: hidden; border-radius: 50%; background: var(--person); box-shadow: 0 0 0 .12em #fff; }
+.front .playing i { width: 2.6em; height: 2.6em; overflow: hidden; border-radius: 50%; background: var(--person); box-shadow: 0 0 0 .12em white; }
 .front .playing img { display: block; width: 100%; }
-.front .playing b { font: italic 900 1.35em/1 var(--comic); text-shadow: 0 .08em .2em rgb(20 5 60 / 90%); }
+.front .playing b { font: italic 900 1.35em/1 var(--comic); text-shadow: 0 .08em .2em var(--shade); }
 /* The flag of the country that comes next, stuck on the corner of the button. */
 .next-prize { position: absolute; top: -.5em; right: -.62em; width: 1.1em; rotate: 9deg; animation: pop 380ms 900ms cubic-bezier(.2, 1.9, .5, 1) backwards; }
 #menu .title .next-prize svg { display: block; width: 100%; }
@@ -88,7 +88,7 @@
  * Campaign is yellow anyway. Only one of these is ever chosen. It stays clear of its neighbours, and the arrow hardly sticks out of the ring,
  * because one of the players has her face right beside Campaign.
  */
-#menu .title.front button:is(:focus, [data-chosen]) { z-index: 1; scale: 1.08; outline: calc(.62 * var(--u)) solid #fff; outline-offset: calc(.3 * var(--u)); filter: brightness(1.06) drop-shadow(0 0 calc(.9 * var(--u)) rgb(255 255 255 / 55%)); }
+#menu .title.front button:is(:focus, [data-chosen]) { z-index: 1; scale: 1.08; outline: calc(.62 * var(--u)) solid white; outline-offset: calc(.3 * var(--u)); filter: brightness(1.06) drop-shadow(0 0 calc(.9 * var(--u)) color-mix(in srgb, white 55%, transparent)); }
 #menu .front:has([data-chosen]) button:not([data-chosen], :hover) { filter: brightness(.78) saturate(.85); }
 .front .yellow:not([data-chosen])::before { display: none; }
 #menu .front [data-chosen]::after {

@@ -113,7 +113,7 @@ export function createPersonMarks(name: string, place = 0) {
   /** Her super is ready. */
   const ready = groundMark(superRing(), cfg('effects.superGold'));
   target.visible = ready.visible = false;
-  return { color, mark, overhead, energy, target, ready, readyShare: 0, object: new Group().add(mark, target, ready, energy.object, overhead.object) };
+  return { color, mark, overhead, energy, target, ready, readyShare: 0, targetShare: 0, object: new Group().add(mark, target, ready, energy.object, overhead.object) };
 }
 export type PersonMarks = ReturnType<typeof createPersonMarks>;
 
@@ -131,6 +131,7 @@ export function createPlayerView(character: Character, side: Side, place = 0, wi
   /** The move that is seen, which may go on a little after it is over in the match. */
   let doing: { id: string; clip: ClipId; through: number; meets?: Vector3 } | undefined;
   /** Both arms are round a ball that the clip knows nothing about. */
+  let hadInHands = false;
   let hugs = false;
   /** How each move was last done, for when it is shown again: a slam dunk may not turn into another one. */
   const done = new Map<string, { clip: ClipId; mirror: boolean }>();
@@ -258,6 +259,10 @@ export function createPlayerView(character: Character, side: Side, place = 0, wi
     if (glide.speed > STANDING) return run('run', glide.speed, seconds);
     if (action === 'jump' && animator.current !== 'dive') return jump(inHands ? 'catch' : 'jump', now, started, seconds);
 
+    // Caught standing up: the knees and arms give a little.
+    const caught = inHands && !hadInHands && action === 'run';
+    hadInHands = inHands;
+    if (caught) animator.play('bob');
     const strike = action === 'pass' ? 'kick' : action;
     if (started && (strike === 'kick' || strike === 'flick' || strike === 'throw')) {
       animator.play(strike);
@@ -282,7 +287,8 @@ export function createPlayerView(character: Character, side: Side, place = 0, wi
       setMirror(false);
       if (moving) return run(inHands ? 'carry' : 'run', speed, seconds);
       // The end of a kick or a landing looks better finished off.
-      if (inHands || clips[animator.current].loop || animator.finished) animator.play(restingClip(now, inHands, clock));
+      const isCatching = animator.current === 'bob' && !animator.finished;
+      if ((inHands && !isCatching) || clips[animator.current].loop || animator.finished) animator.play(restingClip(now, inHands, clock));
     } else if (dancing) animator.play(dance(started && action === 'celebrate' && !isAgain));
     animator.update(seconds);
   }
@@ -390,12 +396,18 @@ export function createPlayerView(character: Character, side: Side, place = 0, wi
       if (person) {
         const { target } = person;
         const to = (seen?.ring ? move?.to : undefined) ?? meeting;
-        target.visible = to !== undefined;
+        const { slideSeconds, fadeSeconds } = cfg('game.cues.meeting');
         if (to) {
-          target.position.setX(to.x).setZ(to.z);
+          // Slides along when the place changes, unless there was nothing to see yet.
+          const nearer = person.targetShare > 0 ? 1 - Math.exp(-seconds / slideSeconds) : 1;
+          target.position.x += (to.x - target.position.x) * nearer;
+          target.position.z += (to.z - target.position.z) * nearer;
           // Closes in as she gets there, or as the ball does.
           target.scale.setScalar(to === meeting ? 0.45 + 0.75 * Math.min(1.5, meeting.seconds) : 0.5 + 0.16 * Math.min(4, Math.hypot(to.x - glide.at.x, to.z - glide.at.z)));
         }
+        person.targetShare = MathUtils.clamp(person.targetShare + (to ? seconds : -seconds) / fadeSeconds, 0, 1);
+        target.visible = person.targetShare > 0;
+        target.material.opacity = person.targetShare;
       }
       if (person) {
         const { ready, mark, energy } = person;

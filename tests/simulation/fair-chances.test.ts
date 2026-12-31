@@ -44,7 +44,7 @@ describe('a keeper by their own goal', () => {
 
   it('remembers hoops as well', () => {
     const [early, late]: [number[], number[]] = [[], []];
-    for (const seed of seeds(40)) {
+    for (const seed of seeds(80)) {
       const [match, random] = [duel(arena, 'hard', seed), createRandom(seed)];
       for (let i = 0; i < 9; i++) {
         const { points: got } = tryTrick(match, 'throw from 4 m', random);

@@ -86,6 +86,16 @@ They played three matches on 29 December, games 28 to 30. What came out of it is
 - [ ] They have talked first, and started the match themselves (match-start)
 - [ ] The reminder after ten seconds sounds nice and is not a nag (match-start)
 - [ ] On the real controller, clicking a stick does not start the match (match-start)
+- [ ] On the TV, nothing is cut off on any screen and everything can be read from the sofa (design)
+- [ ] She is shown each screen and asked "what would you press?" and "how do you get out?" She knows both at once, without help (design)
+- [ ] Every screen with only the real controller. The arrow keys get to everything, and a script went through four screens with a pretended one (design)
+- [ ] She does Give and Go in a match without being told (catch-and-surprises)
+- [ ] The golden hoops get people running, and nobody asks what is going on (catch-and-surprises)
+- [ ] When a match drags, the slow clap sounds friendly and in time, and does not nag. Then the present: she runs for it, and notices that she is faster (catch-and-surprises)
+- [ ] A match that was nearly lost has had an exciting end (catch-and-surprises)
+- [ ] The dodge comes up more often than 7 of the 189 moves of before: `node scripts/game.mjs` (catch-and-surprises)
+- [ ] A whole match on the TV, through Sunshine and Moonlight, stays smooth, also with the fireworks after a goal. If not, the steps are in
+      [optimisations](../../done/optimisations/README.md) (optimisations)
 
 ## An agent can do these
 

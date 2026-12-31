@@ -160,6 +160,9 @@ stay on the ground when she is carried off by balloons, and their bubble would p
 **The bubble lies over the captain's body.** It is placed by eye for the cameras in `tour.after` and for the party `good-game`. Move a
 camera and the bubble has to move too.
 
+**Next always flies on after a win:** to the first country without a stamp, or once she has them all to the one after this, and from the last to the first
+(`placeAfter()` in `progress.ts`). Only a new stamp or a new gold one for the cup stays where it is, because the passport opens there.
+
 **With the cup there is no passport on the page after the match.** It and the bubble hid the captains who came to see it. The stamp lands on the next
 page instead. `CAPTAINS` in `after.ts` has room for seven, the final's own first.
 

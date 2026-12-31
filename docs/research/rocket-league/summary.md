@@ -21,7 +21,7 @@ Football with rocket cars. It also has a basketball mode, Hoops, and a mode with
 | Freezing, spiking or swapping other players | Losing control for no reason of your own is no fun at eight |
 | Flying as the main skill | It takes people hundreds of hours |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

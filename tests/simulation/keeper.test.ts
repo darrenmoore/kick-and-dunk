@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { cfg } from '../../src/content/config.ts';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cfg, resetCfg, setCfg } from '../../src/content/config.ts';
 import { only, plainArena, types, versus } from './practice.ts';
 
 const { goal, hoop } = plainArena();
 const X = { shoot: true };
+
+afterEach(resetCfg);
 
 /** A ball on its way to Kim's goal, on the left, last touched by Bo. Ann and Bo are out of the way. */
 function shotAt(z: number, speed: number, y = 0.8) {
@@ -80,6 +82,7 @@ describe('a keeper', () => {
   });
 
   it('throws it to a teammate with Z', () => {
+    setCfg('game.keeper.rolls', 0);
     const { all, ann, ball } = caught();
     Object.assign(ann.position, { x: -3, z: 2 });
     const events = all(1.2, { kim: { pass: true } });

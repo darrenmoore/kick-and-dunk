@@ -3,6 +3,7 @@ import type { Arena } from '../../content/arena.ts';
 import { cfg } from '../../content/config.ts';
 import { team } from '../../content/lookup.ts';
 import { createRandom } from '../../core/random.ts';
+import { surpriseCalled } from '../../simulation/surprises/index.ts';
 import type { BallState, MatchEvent, MatchState, PlayerState, Vec3 } from '../../simulation/types.ts';
 import { disposeAll } from '../arena/dispose.ts';
 import type { Quality } from '../arena/piece.ts';
@@ -339,7 +340,9 @@ export function createShow({ arena, camera, home = camera, quality, settings, my
     const at = pointBetween(before.position, now.position, share);
     const brightness = trail.brightness * (calm ? whenCalm : 1) * (quality === 'low' ? low : 1);
     const { move } = now;
-    const { lines = 0, ghosts = false } = move ? lookOf(move.id) : {};
+    const isQuick = now.quick > 0;
+    const { lines = isQuick ? LINES.length : 0, ghosts = false } = move ? lookOf(move.id) : {};
+    const party = cfg('effects.partyColors');
     const goes = move !== null && moveOf(move.id)?.trail === true;
     const color = move && isSuper(move.id) ? cfg('effects.superGold') : colourOf(now.team);
     trailOf(now.id).draw({ ...at, y: at.y + trailUp }, now.sprinting || goes ? 1 : 0, color, camera, seconds, { ...trail, brightness: ghosts && !calm ? brightness * cfg('effects.sprint.underGhosts') : brightness });
@@ -348,7 +351,7 @@ export function createShow({ arena, camera, home = camera, quality, settings, my
       const known = trails.get(`${now.id} ${i}`);
       if (!on && !known?.object.visible) return;
       const [x, z] = [Math.cos(now.facing) * side, -Math.sin(now.facing) * side];
-      trailOf(`${now.id} ${i}`).draw({ x: at.x + x, y: at.y + up, z: at.z + z }, on ? 1 : 0, i % 2 ? '#ffffff' : color, camera, seconds, cfg('effects.sprint.lines'));
+      trailOf(`${now.id} ${i}`).draw({ x: at.x + x, y: at.y + up, z: at.z + z }, on ? 1 : 0, isQuick ? party[i % party.length] ?? color : i % 2 ? '#ffffff' : color, camera, seconds, cfg(isQuick ? 'effects.surprises.present.lines' : 'effects.sprint.lines'));
     });
 
     const wait = (dust.get(now.id) ?? 0) - seconds;
@@ -403,6 +406,11 @@ export function createShow({ arena, camera, home = camera, quality, settings, my
           const ball = state.balls.find(({ id }) => id === event.ball);
           return player.play('spark-hit', event.at, { color: colourOfPlayer(state, ball?.lastTouch ?? null), strength: event.strength });
         }
+        case 'surprise':
+          if (event.stage !== 'taken' || settings().calm) return;
+          if (surpriseCalled(event.surprise)?.gives === 'speed' && event.at) player.play('goal-confetti', event.at, { color: colourOf(event.team), strength: 0 });
+          // One without a place is for a whole team, and lights up the whole pitch.
+          return event.at ? player.play('star-ring', event.at, { color: colourOf(event.team), strength: 1 }) : player.play('light-beams', { x: 0, y: 0, z: far }, { color: colourOf(event.team), strength: 1 });
         case 'save':
           // Her keeper stopping one is nearly as good as a goal.
           player.play('kick-burst', event.at, { color: colourOfPlayer(state, event.player), strength: 1 });

@@ -4,7 +4,7 @@ import { loadPlayers } from '../character/players.ts';
 import { chip, createControls, group } from '../shared/controls.ts';
 import { byId, el } from '../shared/dom.ts';
 import { createStand } from '../../src/presentation/stand.ts';
-import { animationShelf, effectShelf, type Exhibit, graphicShelf, type Shelf } from './shelves.ts';
+import { animationShelf, effectShelf, type Exhibit, graphicShelf, menuShelf, type Shelf } from './shelves.ts';
 
 const SLOW = 0.2;
 /** A breath between one playing and the next. */
@@ -49,6 +49,7 @@ const shelves: Readonly<Record<string, Shelf>> = {
   animations: animationShelf(stand, players),
   effects: effectShelf(stand),
   graphics: graphicShelf(byId('layer', HTMLElement)),
+  menus: menuShelf(byId('layer', HTMLElement)),
 };
 
 function play() {

@@ -173,7 +173,7 @@ export function createMatchView(characters: readonly Character[], { people, came
         else if (!drawn.lastHeldBy?.grip.amount) drawn.lastHeldBy = undefined;
         const holder = drawn.lastHeldBy;
         if (holder) holder.grip.covered = [...players.values()].some((other) => other !== holder && other.isInFrontOf(holder.grip.at, camera));
-        drawn.view.draw(before.balls[i] ?? ball, ball, share, seconds, { grip: holder?.grip, up: floatOf(before, now, ball, share), press: isForHer(ball, now) });
+        drawn.view.draw(before.balls[i] ?? ball, ball, share, seconds, { grip: holder?.grip, up: floatOf(before, now, ball, share), press: isForHer(ball, now), met: Object.values(now.meeting).some((meeting) => meeting?.ball === ball.id) });
       });
       const seen = [...balls.values()].map(({ view }) => view.at);
       for (const player of now.players) players.get(player.id)?.drawOverhead(player.charge, gives(helpOf(now, personOf(now, player.id))).stripe, seen, { camera, home }, seconds);
@@ -191,7 +191,7 @@ export function createMatchView(characters: readonly Character[], { people, came
       }, { camera, home }, seconds);
     },
     onEvent(event) {
-      if (event.type === 'kick' && event.timing) players.get(event.player)?.sayHow(event.timing);
+      if ((event.type === 'kick' || event.type === 'throw') && event.timing) players.get(event.player)?.sayHow(event.timing);
       if ('ball' in event && event.type !== 'bounce') drawnBall(event.ball).view.wobble(event.type === 'kick' && event.timing === 'wild');
     },
     dispose() {

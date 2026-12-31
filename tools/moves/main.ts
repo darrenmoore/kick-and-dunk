@@ -3,7 +3,7 @@ import { savedCharacters } from '../../src/content/character_files.ts';
 import { cfg, setCfg } from '../../src/content/config.ts';
 import { rivalsOf, team } from '../../src/content/lookup.ts';
 import type { Move, MoveNumbers } from '../../src/content/moves.ts';
-import { herTeam, whoSheIs } from '../../src/game/arcade/choice.ts';
+import { herTeam, matesOf, whoSheIs } from '../../src/game/arcade/choice.ts';
 import { createInput } from '../../src/game/input/input.ts';
 import { capFor } from '../../src/game/input/key_caps.ts';
 import { byId, el } from '../shared/dom.ts';
@@ -47,8 +47,9 @@ function chooseCast() {
   const [theirs = ''] = rivalsOf(herTeam());
   const them = all.find(({ id }) => id === team(theirs).star);
   const keeper = all.find((each) => each.team === theirs && each.role === 'keeper');
-  if (!her || !them || !keeper) throw new Error('The moves need her, somebody of another team, and their keeper');
-  return { her, them, keeper };
+  const mate = her && matesOf(her).find(({ role }) => role === 'player');
+  if (!her || !them || !keeper || !mate) throw new Error('The moves need her, a friend, somebody of another team, and their keeper');
+  return { her, them, keeper, mate };
 }
 const cast = chooseCast();
 const arenas = savedArenas();
@@ -66,7 +67,7 @@ const herInput: typeof input = {
 const lesson = createLesson(byId('line', HTMLElement), { input: herInput, onNext: () => start() });
 
 const stage = createStage(byId('stage', HTMLElement), {
-  arena, cast: [cast.her, cast.them, cast.keeper], input: herInput,
+  arena, cast: [cast.her, cast.them, cast.keeper, cast.mate], input: herInput,
   commands() {
     if (others.defender === 'friend') return twoPeople.commands();
     const hers = input.command();

@@ -1,11 +1,16 @@
+import alleyDunk from '../../content/moves/alley-dunk.json';
+import alleyOop from '../../content/moves/alley-oop.json';
 import bicycleKick from '../../content/moves/bicycle-kick.json';
 import dodge from '../../content/moves/dodge.json';
+import fakeShot from '../../content/moves/fake-shot.json';
+import giveAndGo from '../../content/moves/give-and-go.json';
 import header from '../../content/moves/header.json';
 import jumpShot from '../../content/moves/jump-shot.json';
 import megaDunk from '../../content/moves/mega-dunk.json';
 import rainbowFlick from '../../content/moves/rainbow-flick.json';
 import rocketKick from '../../content/moves/rocket-kick.json';
 import slamDunk from '../../content/moves/slam-dunk.json';
+import slamItBack from '../../content/moves/slam-it-back.json';
 import slidingTackle from '../../content/moves/sliding-tackle.json';
 import wallRun from '../../content/moves/wall-run.json';
 import { checksFor } from './check.ts';
@@ -95,6 +100,7 @@ export function parseMove(value: unknown): Move {
 const files = {
   'bicycle-kick': bicycleKick, dodge, header, 'jump-shot': jumpShot, 'mega-dunk': megaDunk, 'rainbow-flick': rainbowFlick,
   'rocket-kick': rocketKick, 'slam-dunk': slamDunk, 'sliding-tackle': slidingTackle, 'wall-run': wallRun,
+  'slam-it-back': slamItBack, 'give-and-go': giveAndGo, 'fake-shot': fakeShot, 'alley-oop': alleyOop, 'alley-dunk': alleyDunk,
 };
 
 /** Every move there is. A broken one is left out with a warning, and then nobody has it. This file must not use cfg(): config.ts reads it. */

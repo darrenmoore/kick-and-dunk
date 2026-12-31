@@ -1,5 +1,5 @@
 // What the trailer is: which clip when, the words over it, and the music. Everything is counted in bars of the music, so that each cut is on the beat.
-// The script is marketing/scripts/2026-12-29-trailer-2.md. Change that first.
+// The script is docs/marketing/scripts/2026-12-29-trailer-2.md. Change that first.
 /**
  * `begins` is the bar of the film in which the tune starts, from its own beginning: before that there is only the game. Until bar `opens` it is soft and
  * muffled, as if it came from another room, and then it is there.

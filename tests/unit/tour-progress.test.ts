@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createProgress, isChampion, nextPlace, openPlaces } from '../../src/game/campaign/progress.ts';
+import { createProgress, isChampion, nextPlace, openPlaces, placeAfter } from '../../src/game/campaign/progress.ts';
 
 const KEY = 'kick-and-dunk.campaign';
 const ORDER = ['thailand', 'japan', 'usa', 'brazil', 'final'];
@@ -11,6 +11,16 @@ function shelf(saved?: string) {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+describe('where Next goes after a win', () => {
+  it('is the first country she has not won, wherever she played', () => {
+    expect(placeAfter(ORDER, { stamps: ['thailand', 'japan'] }, 'thailand')).toBe('usa');
+  });
+  it('is the one that comes after it when she has won them all, and round again after the last', () => {
+    expect(placeAfter(ORDER, { stamps: ORDER }, 'thailand')).toBe('japan');
+    expect(placeAfter(ORDER, { stamps: ORDER }, 'final')).toBe('thailand');
+  });
+});
 
 describe('how far she is', () => {
   it('is still there the next day', () => {

@@ -80,7 +80,7 @@ The two stars stay big at the sides, with their own cards under them. Everything
 - Up, down, left and right go to the card that is there on the screen. Back closes the choices first, and then goes home.
 - Yellow edge and tick: picked. White ring: where she is. Never the same look for both, and never by colour alone.
 - **The buttons and cards are made to be used again,** by 034, 036 and 085: a function each in `src/game/menus/pieces/`, and one CSS file.
-  What is still to come is in `../../active/design/`. No coins, prices or
+  What came after it is in `../design/`. No coins, prices or
   padlocks. The other menus stay as they are for now.
 
 ## Where we are

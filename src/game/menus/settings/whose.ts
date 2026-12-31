@@ -9,6 +9,7 @@ import { keyCap } from '../../input/key_caps.ts';
 import type { Device, Hands, Input } from '../../input/input.ts';
 import { profiles } from '../../profiles/profiles.ts';
 import { gameAudio } from '../../sound.ts';
+import { markOpen, tabButton } from '../pieces/tabs.ts';
 
 export const label = (action: ControlAction): string => cfg(`controls.actions.${action}`);
 
@@ -72,15 +73,14 @@ export function createWhose(input: Input) {
       };
       const draw = () => {
         if (!isShared) return;
-        element.replaceChildren(...people.map(({ name }, i) => {
+        const buttons = people.map(({ name }, i) => {
           const seat = input.seats.all[i] ?? 'keyboard';
-          const button = el('button', { type: 'button', id: `whose-${i}`, innerHTML: devicePicture(seat) });
-          button.append(el('b', {}, name), el('small', {}, deviceShort(seat)));
-          button.style.setProperty('--person', colorOfPerson(i));
-          if (i === person) button.setAttribute('aria-current', 'true');
-          button.addEventListener('click', () => turnTo(i));
+          const button = tabButton({ name, person: { color: colorOfPerson(i), picture: devicePicture(seat), words: deviceShort(seat) } }, () => turnTo(i));
+          button.id = `whose-${i}`;
           return button;
-        }));
+        });
+        markOpen(buttons, person);
+        element.replaceChildren(...buttons);
       };
       return { element, draw, turn() {
         if (!isShared) return;

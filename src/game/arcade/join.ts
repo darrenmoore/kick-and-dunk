@@ -7,6 +7,7 @@ import type { Input, MenuAction, Seat } from '../input/input.ts';
 import { keyCap, padCap } from '../input/key_caps.ts';
 import { sideOf } from '../input/names.ts';
 import { TOGETHER } from '../input/seats.ts';
+import { pictureButton } from '../menus/pieces/button.ts';
 import { markPicked } from '../menus/pieces/card.ts';
 import { questionPage } from '../menus/pieces/page.ts';
 import { faceCard, newCard, profileFaces } from '../profiles/faces.ts';
@@ -55,7 +56,7 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
   const isTaken = (half: Half, place: number) => all[place] !== undefined && otherOf(half)?.picked === all[place]?.id;
 
   const line = el('p', { className: 'line', role: 'status' });
-  const others = el('button', { type: 'button', className: 'purple others' });
+  const others = pictureButton('', undefined, 'purple others', () => askAgain());
   const { element: page } = questionPage(menu, input, 'Who is playing?', el('div', { className: 'halves' }, ...halves.map(({ element }) => element)), line, others);
   /** Both have something to play on, now or from the last time. Then Back asks for that again first. */
   const isSeated = () => halves.every(({ seat }) => seat !== undefined);
@@ -221,7 +222,6 @@ export function openJoin(menu: HTMLElement, { input, mute, onDone, onNew, onBack
   })));
   // This page has no openMenu(), so it leaves out the second half of a double click itself: the first may have been Back on the page before.
   page.querySelector<HTMLElement>('[data-back]')?.addEventListener('click', ({ detail }) => { if (detail < 2) goBack(); });
-  others.addEventListener('click', askAgain);
 
   // Out of the menu, so that the keys are heard and none of them moves a ring.
   input.setInMenu(true);

@@ -1,4 +1,5 @@
 import { el } from '../../../tools/shared/dom.ts';
+import { cfg } from '../../content/config.ts';
 import { move, moveIds, team } from '../../content/lookup.ts';
 import bigWords, { type BigWords, readyBigWords } from '../../presentation/graphics/big-words.ts';
 import countdown from '../../presentation/graphics/countdown.ts';
@@ -57,12 +58,14 @@ interface HudOptions {
   goal?: Side;
   /** The moves of each team, as the match was told. */
   moves?: MatchSetup['moves'];
+  /** Something unexpected may happen, which it says in big words. */
+  surprises?: boolean;
   /** For the words. Never the match's own luck. */
   luck?: number;
 }
 
 /** What is on top of the picture: the score, the clock, the buttons to press, and big words when something happens. */
-export function createHud({ teams, people, onPause, rules, goal = 'right', moves = {}, luck = 1 }: HudOptions) {
+export function createHud({ teams, people, onPause, rules, goal = 'right', moves = {}, surprises = false, luck = 1 }: HudOptions) {
   const [left = '', right] = teams;
   const spoken = el('p', { className: 'spoken' });
   spoken.setAttribute('role', 'status');
@@ -101,7 +104,15 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
   const calls = rules ? Object.values(CALLS).map((text) => ({ text, color: CALL_COLOR })) : [];
   const saves = phrases.all('save').map(saved);
   const coming = supers.flatMap((id) => teams.map((each) => theySuper(each, id)));
-  for (const each of [...scores, ...byMove, ...theirs, ...saves, OOOH, ...calls, ...hypes.map((each) => ready(each.team)), ...coming]) readyBigWords(each);
+  const looks: Readonly<Record<string, { color: string } & Partial<Record<string, string | null>>>> = surprises ? cfg('surprises.looks') : {};
+  /** What it says as a surprise comes, is there or is taken. Nothing for most of them. */
+  const surpriseSaid = (id: string, stage: string): BigWords | undefined => {
+    const look = looks[id];
+    const text = look?.[stage];
+    return look && text ? { text, color: look.color, small: true } : undefined;
+  };
+  const surprising = Object.keys(looks).flatMap((id) => ['coming', 'here', 'taken'].flatMap((stage) => surpriseSaid(id, stage) ?? []));
+  for (const each of [...scores, ...surprising, ...byMove, ...theirs, ...saves, OOOH, ...calls, ...hypes.map((each) => ready(each.team)), ...coming]) readyBigWords(each);
 
   pause.addEventListener('click', onPause);
   mute.addEventListener('click', () => volumes.set({ muted: !volumes.get().muted }));
@@ -199,6 +210,10 @@ export function createHud({ teams, people, onPause, rules, goal = 'right', moves
         // One that scores is said when it goes in.
         const text = isCheered(event.team) && move(event.move).scored === null && !isTalking() ? phrases.sayMove(event.move) : undefined;
         if (text) words.show(trickSaid(text, event.team));
+      } else if (event.type === 'surprise') {
+        const said = surpriseSaid(event.surprise, event.stage);
+        // What somebody of the others has got is not for her.
+        if (said && !(event.stage === 'taken' && !isCheered(event.team))) words.show(said);
       } else if (event.type === 'hype-full') {
         if (isCheered(event.team)) toTell.add(event.team);
       } else if (event.type === 'move' && event.stage === 'start') {

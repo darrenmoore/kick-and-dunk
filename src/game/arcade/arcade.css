@@ -42,15 +42,15 @@
 .arcade-setup .more-panel .text { flex: none; width: 100%; text-align: center; }
 
 /* A band of light that goes over the picture as it becomes another place. */
-.arcade-setup .sweep { inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 85%) 48% 52%, transparent 68%); transform: translateX(-100%); pointer-events: none; }
+.arcade-setup .sweep { inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, white 85%, transparent) 48% 52%, transparent 68%); transform: translateX(-100%); pointer-events: none; }
 .arcade-setup .sweep.goes { animation: sweep 420ms ease-out; }
 @keyframes sweep { to { transform: translateX(100%); } }
 
 /* The fruit machine. */
-.arcade-setup .machine { --cell: 13em; z-index: 2; top: calc(50% - 13em); left: 50%; display: flex; gap: 1em; padding: 1.3em; border: 0.5em solid #fff3b0; border-radius: 2.4em; background: linear-gradient(#ffd21f, #ff9500); box-shadow: 0 0 0 0.35em #ff7a00, 0 0.9em 0 0.35em #a63c00, 0 0 3em 0.6em rgb(255 170 40 / 70%); translate: -50% 0; animation: machine-comes 240ms cubic-bezier(.2, 1.5, .4, 1); }
+.arcade-setup .machine { --cell: 13em; z-index: 2; top: calc(50% - 13em); left: 50%; display: flex; gap: 1em; padding: 1.3em; border: 0.5em solid var(--gold-edge); border-radius: 2.4em; background: linear-gradient(var(--yellow), #ff9500); box-shadow: 0 0 0 0.35em var(--gold-rim), 0 0.9em 0 0.35em var(--gold-foot), 0 0 3em 0.6em rgb(255 170 40 / 70%); translate: -50% 0; animation: machine-comes 240ms cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes machine-comes { from { transform: scale(0.3); opacity: 0; } }
-.machine .reel { width: var(--cell); height: var(--cell); border: 0.4em solid #2a1259; border-radius: 1.4em; background: #fff; overflow: hidden; }
-.machine .reel.stopped { border-color: #ff3fb4; animation: clunk 240ms cubic-bezier(.2, 1.7, .4, 1); }
+.machine .reel { width: var(--cell); height: var(--cell); border: 0.4em solid var(--plum); border-radius: 1.4em; background: white; overflow: hidden; }
+.machine .reel.stopped { border-color: var(--pink); animation: clunk 240ms cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes clunk { from { transform: scale(1.14) translateY(0.5em); } }
 .machine .strip { will-change: transform; }
 .machine .strip span { display: block; height: calc(var(--cell) - 0.8em); }

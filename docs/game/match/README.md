@@ -79,7 +79,7 @@ no address that skips the wait. `npx playwright test match-start` tries all of t
    (`goal_dance.ts`), and now and then there is a picture in the sky.
    The camera goes to whoever scored for her team and is back before the kick-off: [../camera/](../camera/README.md#big-moments).
    Now and then a great one is seen again, just before the next step: [a replay](../camera/README.md#a-replay).
-3. After `scoredSeconds` everybody is back in place with the ball for the other team (`ball-in`), and nobody can move. If it was golden
+3. After `scoredSeconds`, or the shorter `scoredByOthersSeconds` when the other side scored against her, everybody is back in place with the ball for the other team (`ball-in`), and nobody can move. If it was golden
    goal, the target score or the end of the time, the match or the half is over here instead.
 4. After `kickOffSeconds` comes the whistle. Only the longer wait before a half has a count.
 

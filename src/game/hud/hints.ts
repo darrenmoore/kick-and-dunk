@@ -37,7 +37,7 @@ function situationOf(state: Seen, mine: string): keyof typeof ALWAYS {
   const { players, help, plays = {} } = state;
   const held = has(state, mine);
   const me = players.find(({ id }) => id === mine);
-  if (held === 'feet' && me && me.charge > bestMoment().from / 2) {
+  if (held && held !== 'free' && me && me.charge > bestMoment().from / 2) {
     return wildness(me.charge, gives(helpOf({ help }, personOf({ plays }, mine))).stripe) > 0 ? 'tooLong' : 'charging';
   }
   if (held === 'feet' || held === 'hands') return held;
@@ -60,8 +60,12 @@ export function hintsFor(state: Seen, mine: string, pass: PassKind | null): Hint
     const does = known[button];
     if (does) hints[button] = { does };
   }
-  // Nothing else to read while she aims.
-  if (situation === 'charging' || situation === 'tooLong') return hints;
+  // Nothing else to read while she aims, but that she need not shoot.
+  if (situation === 'charging' || situation === 'tooLong') {
+    const fakes = state.players.find(({ id }) => id === mine)?.can?.run;
+    if (fakes) hints.run = hintOf(fakes);
+    return hints;
+  }
   if (state.next?.[personOf({ plays: state.plays ?? {} }, mine) ?? '']) hints.switch = { does: 'Change player' };
   const passes = pass && PASSES[pass];
   if (passes && has(state, mine)) hints.pass = { does: passes };

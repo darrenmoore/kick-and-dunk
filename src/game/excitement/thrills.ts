@@ -12,7 +12,7 @@ import type { MatchEvent, MatchSetup, MatchState } from '../../simulation/types.
 import { createChooser, type Shown } from './choose.ts';
 
 /** The crowd's sounds that go on all through a match, and get louder and softer. */
-const CROWD = ['crowd-murmur', 'crowd-claps', 'crowd-rumble'] as const;
+const CROWD = ['crowd-murmur', 'crowd-claps', 'crowd-rumble', 'crowd-come-on'] as const;
 
 const smooth = (value: number, from: number, to: number) => {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -53,6 +53,9 @@ export function createThrills({ setup, myTeam, people, audio, show, ground, luck
   const chooser = createChooser({ people, random: createRandom(luck), isPlain: plainAt });
   /** As it is seen and heard: it follows the real one a little later, so that nothing jumps. */
   let felt = 0;
+  /** The same for how much the match is dragging. */
+  let dragging = 0;
+  let dragged = 0;
   let quiet = 0;
   let hyped = -1;
   /** Somebody winds up a super, and the whole place waits for it. */
@@ -116,6 +119,7 @@ export function createThrills({ setup, myTeam, people, audio, show, ground, luck
       const calls = watcher.step(before, now, events);
       level.step(now, events, calls);
       cheer(now, events);
+      dragging = now.dragging;
       for (const shown of chooser.choose(now.tick, calls)) {
         const { call, size } = shown;
         show().closeCall({ call, size, plain: plainAt(call), excitement: felt, color: colorFor(now, call.player) }, now, mayWait(now, call));
@@ -135,23 +139,26 @@ export function createThrills({ setup, myTeam, people, audio, show, ground, luck
     update(seconds: number): void {
       // Pausing muffles the music by itself, so it has to be told again afterwards.
       if (seconds === 0) return void (hyped = -1);
-      const { followSeconds, crowd, music } = cfg('excitement.feel');
+      const { followSeconds, crowd, music, musicWhenDragging } = cfg('excitement.feel');
       const { inSeconds, outSeconds, crowdLeft, musicLeft } = cfg('excitement.hush');
       felt += (level.now - felt) * Math.min(1, seconds / followSeconds);
+      dragged += (dragging - dragged) * Math.min(1, seconds / followSeconds);
       quiet = Math.min(1, Math.max(0, quiet + (level.hush || isWaiting ? seconds / inSeconds : -seconds / outSeconds)));
 
       const open = 1 - quiet * (1 - crowdLeft);
       show().setExcitement(felt);
       ground.setExcitement(felt * (1 - quiet));
       if (!audio) return;
-      const { murmur, claps, rumble } = crowd;
+      const { murmur, claps, rumble, comeOn } = crowd;
+      const asks = smooth(dragged, comeOn.from, comeOn.full);
       const loud = {
         'crowd-murmur': murmur.calm + (murmur.wild - murmur.calm) * felt,
         'crowd-claps': claps.loud * smooth(felt, claps.from, claps.full),
         'crowd-rumble': rumble.loud * smooth(felt, rumble.from, rumble.full),
+        'crowd-come-on': comeOn.loud * asks,
       };
       for (const id of CROWD) audio.setLoudness(id, loud[id] * open);
-      const hype = (music + (1 - music) * felt) * (1 - quiet * (1 - musicLeft));
+      const hype = (music + (1 - music) * Math.max(felt, musicWhenDragging * asks)) * (1 - quiet * (1 - musicLeft));
       if (Math.abs(hype - hyped) > 0.01) audio.setHype(hyped = hype);
     },
     stop(): void {

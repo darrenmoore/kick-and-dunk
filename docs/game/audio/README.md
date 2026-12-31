@@ -32,7 +32,7 @@ what the simulation announces into sounds, so a new event gets its line there.
 | Somebody does a move | What `cues` says in `content/moves/<id>.json`, by itself. The plain sound of a kick or throw is left out then. `sounds.moveOfOthers` in `hud.json` makes it softer for everybody but her; a super is loud from anybody |
 | It is the other team's | `alone: true`: without what the sound brings along, or the family would shout for their dunk |
 | A match starts | `play('match-music')`. It goes round until `stop(id)`. With more than one track ticked under Music in the tool, each match gets another |
-| The crowd during a match | `crowd-murmur`, `crowd-claps` and `crowd-rumble` all go round, and `setLoudness(id, share)` makes each louder and softer. `src/game/excitement/thrills.ts` does it, by [how exciting it is](../excitement/README.md) |
+| The crowd during a match | `crowd-murmur`, `crowd-claps`, `crowd-rumble` and `crowd-come-on` all go round, and `setLoudness(id, share)` makes each louder and softer. `src/game/excitement/thrills.ts` does it, by [how exciting it is](../excitement/README.md) |
 | Something nearly happened | `play('close-call', { step })`, higher for each dodge in a row, and `crowd-wow`, louder each time. `close-call-great` and `crowd-wow-big` for the best |
 | The crowd held its breath for nothing | `play('crowd-ohh')`: it breathes out |
 | Hype changes | `setHype(0 to 1)`: the music goes from muffled to wide open. In a match it follows the excitement |

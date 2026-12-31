@@ -61,6 +61,7 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
           return audio.play('kick', { strength: event.timing ? 1 : event.strength });
         case 'pass':
         case 'throw':
+          if (event.timing === 'perfect' && isHers(event.player)) audio.play('perfect');
           // A move has its own sounds.
           if (event.move) return;
           return audio.play('pass', { strength: event.strength });
@@ -72,8 +73,10 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
           return audio.play('rim', { strength: event.strength });
         case 'board':
           return audio.play('wall', { strength: event.strength });
-        case 'touch':
         case 'catch':
+          // What a keeper holds has a save's own sounds.
+          return state.players.find(({ id }) => id === event.player)?.role === 'player' ? audio.play('catch') : audio.play('bounce', { strength: 0 });
+        case 'touch':
         case 'control':
           // Quiet, because she hears one every time she reaches the ball.
           return audio.play('bounce', { strength: 0 });
@@ -112,6 +115,9 @@ export function createMatchSounds(speakers: Pick<Audio, 'play' | 'setHurry'>, { 
           const { sound } = move(event.move).cues.worked;
           if (sound) audio.play(sound);
           return;
+        case 'surprise':
+          // One that nobody took goes away without a sound.
+          return event.stage === 'gone' ? undefined : audio.play(cfg('surprises.sounds')[event.stage]);
         case 'hype-full':
           return isOurs(event.team) ? audio.play('hype-full') : undefined;
         case 'knock':

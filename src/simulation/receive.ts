@@ -1,7 +1,7 @@
 import { cfg } from '../content/config.ts';
 import { headingTo, turnBetween } from './aim.ts';
 import type { Point } from './arena_shape.ts';
-import type { Ball } from './ball.ts';
+import { type Ball, isCaughtBy } from './ball.ts';
 import { foresee, meet } from './foresee.ts';
 import { heading, type Runner } from './player.ts';
 import type { Command, MatchState, Meeting } from './types.ts';
@@ -23,7 +23,10 @@ interface Lock {
   /** How the stick was as the ball was sent. Somebody who runs on has not said that they do not want it. */
   stick: Command['move'];
   seconds: number;
-  /** They steered away, and get no more help with this ball until they steer towards it again. */
+  /** The nearest the ball has been to them, and for how long it has been going away since. */
+  nearest: number;
+  pastFor: number;
+  /** They steered away, or the ball has gone past them. They get no more help with this ball until they steer towards it again. */
   letGo: boolean;
 }
 
@@ -59,8 +62,9 @@ export function createReceive({ helped, runners, balls, world, state }: {
 
   function meetingOf(runner: Runner, ball: Ball): Meeting | null {
     const { runSpeed, sprintSpeed } = cfg('game.player');
-    const at = meet(pathOf(ball), runner.state.position, runner.state.sprinting ? sprintSpeed : runSpeed);
-    return at ? { x: at.x, z: at.z, seconds: at.seconds } : null;
+    const at = meet(pathOf(ball), runner.state.position, runner.state.sprinting ? sprintSpeed : runSpeed, 0,
+      isCaughtBy(ball, runner.state.id) ? cfg('game.player.catchHeight') : undefined);
+    return at ? { ball: ball.state.id, x: at.x, z: at.z, seconds: at.seconds } : null;
   }
 
   /** How far the stick is from the way there. The ball counts too, because that is what they look at. */
@@ -111,9 +115,15 @@ export function createReceive({ helped, runners, balls, world, state }: {
       if (!ball) return pulled(runner, command);
 
       const lock = locks.get(id)?.ball === ball.state.id ? locks.get(id) : undefined;
-      const now: Lock = lock ?? { ball: ball.state.id, meeting: null, stick: command.move, seconds: 0, letGo: false };
+      const now: Lock = lock ?? { ball: ball.state.id, meeting: null, stick: command.move, seconds: 0, nearest: Infinity, pastFor: 0, letGo: false };
       if (!lock) locks.set(id, now);
       now.seconds += dt;
+      const { past } = cfg('game.receive');
+      const away = Math.hypot(ball.state.position.x - runner.state.position.x, ball.state.position.z - runner.state.position.z);
+      now.nearest = Math.min(now.nearest, away);
+      now.pastFor = away > now.nearest + past.metres ? now.pastFor + dt : 0;
+      // It was close and is gone. Running after it to the other end is up to them.
+      if (now.pastFor > past.seconds) return command;
       now.meeting = meetingOf(runner, ball);
       if (!now.meeting) return command;
       const { letGoDegrees, sameSeconds } = cfg('game.receive');

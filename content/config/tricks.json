@@ -1,8 +1,8 @@
 {
-  "usual": ["mega-dunk", "rocket-kick", "rainbow-flick", "header", "dodge", "wall-run", "sliding-tackle", "bicycle-kick", "slam-dunk", "jump-shot"],
+  "usual": ["mega-dunk", "rocket-kick", "rainbow-flick", "header", "dodge", "wall-run", "sliding-tackle", "bicycle-kick", "slam-dunk", "jump-shot", "slam-it-back", "give-and-go", "fake-shot", "alley-oop"],
   "favourites": ["rainbow-flick", "dodge", "wall-run", "slam-dunk", "header", "sliding-tackle", "bicycle-kick"],
   "longestSeconds": 2.5,
-  "combo": { "seconds": 9, "mostTimes": 4, "sameAgain": 0.25, "fullAt": 600 },
+  "combo": { "seconds": 9, "mostTimes": 4, "sameAgain": 0.25, "sameMost": 3, "fullAt": 600 },
   "inTheWayDegrees": 45,
   "safeAfterSuper": 0.2,
   "passed": { "seconds": 1.2, "letGoDegrees": 100, "letGoSeconds": 0.2, "countsFrom": 1 },
@@ -12,6 +12,10 @@
   "low": { "from": 0.45, "to": 1.4, "goalWithin": 8, "lift": 0.5, "footHeight": 1.1, "footAhead": 0.25 },
   "head": { "soonest": 0.1, "latest": 0.6, "hoopWithin": 5, "goalWithin": 13, "missedBy": 0.9, "bouncesUnder": 1.3, "stepAside": 0.4, "quickness": 6 },
   "dunk": { "beforeRing": 0.75, "feetUnderRing": 1.15, "ballThere": 0.85, "ballOver": 0.35, "blockWithin": 1.4, "blockFrom": 0.3, "blockedOut": 5, "blockedUp": 6 },
+  "giveAndGo": { "seconds": 1.2, "asksSeconds": 1.6, "ahead": 1.5 },
+  "slamBack": { "from": 2.2, "soonest": 0.18, "latest": 1.3, "beside": 0.9, "fastest": 11 },
+  "fake": { "ahead": 3, "safeAfter": 0.15 },
+  "lob": { "seconds": 0.75, "finish": "alley-dunk" },
   "knock": { "reach": 0.45, "from": 1.05, "height": 1.2, "speed": 3, "ofHers": 0.6, "up": 5, "seconds": 0.3 },
   "sliders": {
     "windUp": { "label": "Wind-up", "min": 0, "max": 1, "step": 0.01 },

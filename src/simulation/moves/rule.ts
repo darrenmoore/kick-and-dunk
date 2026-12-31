@@ -17,6 +17,8 @@ export interface Look {
   /** Where she scores, and who is against her. */
   ends: readonly End[];
   foes: readonly Runner[];
+  /** Everybody else on her team. */
+  mates: readonly Runner[];
   canTake(ball: Ball): boolean;
   /** Where a loose ball will be after each of the next steps. */
   pathOf(ball: Ball): readonly Vec3[];
@@ -27,12 +29,18 @@ export interface Moment {
   button: AnyButton;
   /** Needs a full bar, and empties it. */
   super?: true;
+  /** Needs a friend, whom a lesson has to put there as well. */
+  friend?: true;
+  /** What she is holding down already as its moment comes. A lesson holds it for her. */
+  holds?: AnyButton;
   /** Also in the air. */
   inAir?: true;
+  /** The press only takes aim with the bar, and letting go starts it. */
+  whenLetGo?: true;
   /** For a computer player: `now` if waiting would miss it, `never` if it comes by itself when they shoot. */
   bots?: 'now' | 'never';
   /** And what one who likes it best goes to look for: somebody to get past, a wall to pass against, or the hoop from close by. */
-  seeks?: 'them' | 'wall' | 'hoop';
+  seeks?: 'them' | 'wall' | 'hoop' | 'friend';
   /** Whatever would make a move impossible is asked here, or the hint promises something that the button does not do. */
   fits(look: Look, numbers: MoveNumbers): boolean;
 }
@@ -48,6 +56,10 @@ export interface Stage extends Look {
   throwIt(ball: Ball, command: Command): void;
   /** A keeper of that goal who has jumped up to the hoop knocks the ball out of her hands. */
   isKnockedOut(ball: Ball, end: End): boolean;
+  /** She wants back what she has just passed to a friend. `came` is for when she gets it. */
+  ask(came: () => void): void;
+  /** A friend does this move with her. When theirs has worked, so has hers. */
+  joins(mate: Runner, id: string): void;
   /** It came off: combo and Hype. */
   worked(): void;
 }
@@ -72,6 +84,8 @@ export interface Plan {
   to?(): Point | null;
   /** Losing the ball before `act` ends it. */
   holdsBall?: boolean;
+  /** Until `act` she is on her way to a ball in the air, and must not get it at her feet as she takes off. The end of the match waits for her too. */
+  meetsBall?: boolean;
   /** Counts as a tackle for as long as it goes on. */
   tackles?: boolean;
   /** Goes over posts, ring and board just now, with the ball too. */

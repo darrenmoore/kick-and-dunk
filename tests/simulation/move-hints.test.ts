@@ -15,7 +15,7 @@ const STEP = 1 / 60;
 function scene(id: string) {
   const setup: MatchSetup = {
     arena: plainArena(), seed: 3, points: { goal: 1, hoop: 2, longHoop: 3 },
-    players: [{ id: 'ann', team: 'blue', role: 'player' }, { id: 'bo', team: 'red', role: 'player' }, { id: 'lee', team: 'red', role: 'keeper' }],
+    players: [{ id: 'ann', team: 'blue', role: 'player' }, { id: 'joe', team: 'blue', role: 'player' }, { id: 'bo', team: 'red', role: 'player' }, { id: 'lee', team: 'red', role: 'keeper' }],
     attacks: { blue: ['right'], red: ['left'] },
     moves: { blue: cfg('tricks.usual'), red: cfg('tricks.usual') },
   };
@@ -36,7 +36,8 @@ it.each(cfg('tricks.usual'))('the button that would do %s says so, and gold is o
   const hint = hintsFor(match.state, 'ann', match.passNow('ann'))[button];
   expect(hint?.does).toBe(move(id).hint);
   expect(hint?.tone === 'super').toBe(momentCalled(move(id).moment)?.super === true);
-  expect(step({ [button]: true }).events).toContainEqual(expect.objectContaining({ type: 'move', stage: 'start', move: id }));
+  // A jump shot starts as she lets go, everything else as she presses.
+  expect([...step({ [button]: true }).events, ...step().events]).toContainEqual(expect.objectContaining({ type: 'move', stage: 'start', move: id }));
 });
 
 it('shows a header in time to press it, although it is there for only half a second', () => {

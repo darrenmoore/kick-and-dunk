@@ -1,0 +1,22 @@
+/* Which key does what: key_card.ts. The keys are drawn the same wherever they stand in Controls. */
+#menu .title .keys .action {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.8em;
+  height: 9.2em;
+  border: 0.24em solid var(--card-edge);
+  border-radius: 1.4em;
+  background: var(--card);
+  box-shadow: 0 0.4em 0 var(--card-foot);
+  text-transform: none;
+}
+.keys .action > :first-child { font-size: 1.8em; }
+#menu .title .keys .changing { border-color: var(--yellow); }
+.controls kbd { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 2.4em; height: 2em; margin: 0 0.15em; padding: 0 0.6em 0.15em; border-radius: 0.5em; background: white; box-shadow: inset 0 -0.22em 0 var(--key-foot); color: var(--ink); font: 900 1.8em/1.1 system-ui, sans-serif; }
+.controls .changing kbd { background: var(--yellow); box-shadow: inset 0 -0.22em 0 var(--key-asked); }
+/* The round ones of a gamepad are in input/key_caps.css. */
+.controls kbd.round { height: 2em; width: 2em; margin: 0; padding: 0.18em; }
+/* Held down now. */
+.controls kbd.held:not(.round) { background: var(--held); box-shadow: inset 0 -0.22em 0 var(--held-foot), 0 0 0.6em var(--held); }
+.controls kbd.held.round { border-color: var(--held); box-shadow: 0 0 0.6em 0.2em var(--held); }

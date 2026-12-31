@@ -10,6 +10,7 @@ import { createNudge } from '../presentation/match/nudge.ts';
 import { createShow } from '../presentation/match/show.ts';
 import { colorOfPerson } from '../presentation/match/player.ts';
 import { createMatchView } from '../presentation/match/view.ts';
+import { createSurpriseView } from '../presentation/match/surprises.ts';
 import { createWay } from '../presentation/match/way.ts';
 import { createViewport } from '../presentation/viewport.ts';
 import { handedOver, steeredBy } from '../simulation/steering.ts';
@@ -129,6 +130,8 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
   scene.add(ground.object, view.object);
   const ways = people.flatMap(({ id, goal: end, color }) => (goal && end ? [createWay({ arena, goal: end, mine: id, settings: settings.get, ...(isShared ? { color } : {}) })] : []));
   for (const way of ways) scene.add(way.object);
+  const surprises = recipe.setup.surprises && createSurpriseView({ arena, camera, settings: settings.get });
+  if (surprises) scene.add(surprises.object);
   const nudge = createNudge(settings.get);
 
   const audio = address.has('mute') ? undefined : gameAudio();
@@ -162,7 +165,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
   }) : undefined;
   if (replay) picture.append(replay.veil);
 
-  const hud = createHud({ teams, people, onPause: pause, rules, goal, moves: recipe.setup.moves, luck });
+  const hud = createHud({ teams, people, onPause: pause, rules, goal, moves: recipe.setup.moves, surprises: recipe.setup.surprises !== undefined, luck });
   const workbench = createWorkbench({ arena, scene, open: address.has('debug'), computer: recipe.computer });
   picture.append(workbench.thoughts);
   hud.element.append(...crew.onTop, ...(replay ? [replay.sign] : []));
@@ -176,11 +179,14 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
     nudge.onEvent(event);
     crew.onEvent(event, match.state);
     show.onEvent(event, match.state);
+    surprises?.onEvent(event);
     view.onEvent(event);
     if (event.type === 'goal' || event.type === 'hoop') ground.onScore(event.side);
     if (event.type === 'post' && event.strength > cfg('effects.hitsFrom')) ground.onClang(event.at.x < 0 ? 'left' : 'right');
   }
 
+  /** The next match has others. */
+  const seenSurprises: string[] = [];
   function play(seconds: number) {
     const started = performance.now();
     // Fewer steps in slow motion, never different ones, so that it changes nothing about the match.
@@ -196,6 +202,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
       for (const { story } of people) story.step(events, match.state);
       onStep?.(events, match.state);
       events.forEach(onEvent);
+      for (const event of events) if (event.type === 'surprise' && event.stage === 'here') seenSurprises.push(event.surprise);
       thrills.step(before, match.state, events);
       // Last, because everything in this step was done by whomever they were.
       ids.forEach((id, i) => void (bodies[i] = steeredBy(match.state, id)));
@@ -226,6 +233,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
     camera.updateMatrixWorld();
     view.draw(drawn.before, drawn.now, drawn.share, seen);
     for (const way of ways) way.draw(match.state, seen);
+    surprises?.draw(drawn.now, seen);
     ground.update(seconds);
     show.draw(drawn.before, drawn.now, drawn.share, seen);
     thrills.update(seen);
@@ -236,7 +244,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
 
   function leave(then: () => void) {
     leaving = true;
-    plan.left?.(match.state);
+    plan.left?.(match.state, seenSurprises);
     then();
   }
 
@@ -302,6 +310,7 @@ export function startGame(container: HTMLElement, { input, onExit, onOver, onSte
       replay?.dispose();
       show.dispose();
       for (const way of ways) way.dispose();
+      surprises?.dispose();
       view.dispose();
       ground.dispose();
       viewport.dispose();

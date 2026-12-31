@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "alley-oop", "name": "Alley-oop",
+  "moment": "friend-at-hoop", "does": "lob", "hint": "Alley-oop!",
+  "points": 200, "countsWhen": "done",
+  "numbers": { "windUp": 0.1, "recovery": 0.25, "reach": 3.6, "power": 0, "speed": 0 },
+  "clip": "throw", "contact": 0.45, "trail": false, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": null, "effect": null, "words": null },
+    "act": { "sound": "pass", "effect": null, "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

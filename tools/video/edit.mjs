@@ -1,4 +1,4 @@
-// npm run video -- cut [name]   Puts the clips, the words, the sounds and the music together, into marketing/videos/<date and time>-<name>.mp4
+// npm run video -- cut [name]   Puts the clips, the words, the sounds and the music together, into docs/marketing/videos/<date and time>-<name>.mp4
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { CLIPS, VIDEOS, WORK } from './places.mjs';

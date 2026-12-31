@@ -4,6 +4,7 @@ import { matchType, move as moveCalled } from '../../content/lookup.ts';
 import { createRandom } from '../../core/random.ts';
 import { startMatch } from '../start_match.ts';
 import type { Level } from '../../simulation/ai/numbers.ts';
+import { momentCalled } from '../../simulation/moves/moments.ts';
 import { arrange, type Scene } from '../../simulation/moves/scenes.ts';
 import type { AnyButton, Command, Match, MatchEvent, MatchSetup, MatchState, PlayerState } from '../../simulation/types.ts';
 
@@ -60,7 +61,16 @@ const KEEPER_OUT = 0.6;
 const isTouching = ({ move, pass, shoot, special, run }: Command) => pass || shoot || special || run || Math.hypot(move.x, move.z) > 0;
 export const isScoring = (id: string): boolean => moveCalled(id).scored !== null;
 
-function setupFor(id: string, { arena, cast: { her, them, keeper }, defender, keeper: level, seed }: Circumstances): MatchSetup {
+/** Somebody of her team, if the move needs one. */
+function friendFor(id: string, { cast: { mate } }: Circumstances): Member | undefined {
+  if (!momentCalled(moveCalled(id).moment)?.friend) return undefined;
+  if (!mate) throw new Error(`${id} needs a friend`);
+  return mate;
+}
+
+function setupFor(id: string, circumstances: Circumstances): MatchSetup {
+  const { arena, cast: { her, them, keeper }, defender, keeper: level, seed } = circumstances;
+  const friend = friendFor(id, circumstances);
   const mine = [id, ...cfg('tricks.usual').filter((other) => other !== id)];
   return {
     arena, seed,
@@ -68,6 +78,7 @@ function setupFor(id: string, { arena, cast: { her, them, keeper }, defender, ke
     players: [
       { ...her, role: 'player' as const },
       ...(defender === 'nobody' ? [] : [{ ...them, role: 'player' as const }]),
+      ...(friend ? [{ ...friend, role: 'player' as const }] : []),
       ...(level ? [{ ...keeper, role: 'keeper' as const }] : []),
     ].map((each) => ({ id: each.id, team: each.team, role: each.role })),
     attacks: { [her.team]: ['right'], [them.team]: ['left'] },
@@ -75,6 +86,9 @@ function setupFor(id: string, { arena, cast: { her, them, keeper }, defender, ke
     moves: { [her.team]: mine, [them.team]: [] },
   };
 }
+
+/** A friend waits, and gives the ball back when she asks for it. */
+const befriend = ({ asks }: MatchState, { id, ball }: PlayerState): Command => ({ ...STILL, pass: ball !== null && asks[id] !== undefined });
 
 /** What somebody does who only stands, walks or tackles. */
 function defend(state: MatchState, me: PlayerState, how: Defender, tick: number): Command {
@@ -100,11 +114,12 @@ function defend(state: MatchState, me: PlayerState, how: Defender, tick: number)
 export function createAttempt(id: string, circumstances: Circumstances, { byHand = false } = {}): Attempt {
   const { cast: { her: { id: her }, them }, defender, keeper, seed, at, arena } = circumstances;
   const setup = setupFor(id, circumstances);
+  const friend = friendFor(id, circumstances);
   const { match, others } = startMatch({
-    setup, people: defender === 'nobody' ? [her] : [her, them.id],
+    setup, people: [her, ...(defender === 'nobody' ? [] : [them.id]), ...(friend ? [friend.id] : [])],
     ...(keeper ? { computer: { difficulty: keeper, seed: seed + 1 } } : {}),
   });
-  const scene: Scene = arrange(match, setup, moveCalled(id).moment, { her, them: them.id, ...(at ? { at } : {}) });
+  const scene: Scene = arrange(match, setup, moveCalled(id).moment, { her, them: them.id, ...(friend ? { friend: friend.id } : {}), ...(at ? { at } : {}) });
   const me = match.state.players.find((each) => each.id === her);
   const other = match.state.players.find((each) => each.id === them.id);
   if (me && other && Math.hypot(other.position.x - me.position.x, other.position.z - me.position.z) > SENT_AWAY) {
@@ -117,7 +132,8 @@ export function createAttempt(id: string, circumstances: Circumstances, { byHand
   // Without anybody else on his team the match would start him further up the pitch.
   const inGoal = match.state.players.find((each) => each.id === circumstances.cast.keeper.id);
   if (inGoal) Object.assign(inGoal.position, { x: arena.pitch.length / 2 - KEEPER_OUT, z: 0 });
-  const held = { ...STILL, move: scene.move };
+  const holds = momentCalled(moveCalled(id).moment)?.holds;
+  const held = { ...STILL, move: scene.move, ...(holds ? { [holds]: true } : {}) };
   const script: Command[] = [...scene.first];
   // Nobody knows what a button would do before the first step.
   if (!script.length) script.push(byHand ? STILL : held);
@@ -131,7 +147,8 @@ export function createAttempt(id: string, circumstances: Circumstances, { byHand
     if (Math.hypot(hers.move.x, hers.move.z) > 0) return hers;
     // The stick is held for her until she takes it: while a move goes on, in a moment that needs her running, and for the way she aims.
     const isWaiting = byHand && !started && scene.first.length > 0;
-    return me?.move || isWaiting || (!started && isTouching(hers)) ? { ...hers, move: scene.move } : hers;
+    if (!(me?.move || isWaiting || (!started && isTouching(hers)))) return hers;
+    return { ...hers, move: scene.move, ...(isWaiting && holds ? { [holds]: true } : {}) };
   }
 
   return {
@@ -143,8 +160,10 @@ export function createAttempt(id: string, circumstances: Circumstances, { byHand
     get cameOff() { return cameOff; },
     step(hers = STILL, friends = STILL) {
       const defending = match.state.players.find((each) => each.id === them.id);
+      const helping = match.state.players.find((each) => each.id === friend?.id);
       const events = match.step({
         ...others(match.state),
+        ...(helping ? { [helping.id]: befriend(match.state, helping) } : {}),
         ...(defending ? { [them.id]: defender === 'friend' ? friends : defend(match.state, defending, defender, ticks) } : {}),
         [her]: commandFor(hers),
       });

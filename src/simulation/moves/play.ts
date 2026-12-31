@@ -7,7 +7,7 @@ import { foresee } from '../foresee.ts';
 import { begin, type Button, type Runner } from '../player.ts';
 import type { AnyButton, Command, MatchEvent, MatchSetup, MatchState, Vec3 } from '../types.ts';
 import type { World } from '../world.ts';
-import { countMove, forgetCombo, newHype } from './hype.ts';
+import { afterShot, countMove, forgetCombo, newHype } from './hype.ts';
 import { ruleCalled } from './index.ts';
 import { momentCalled, moments } from './moments.ts';
 import { apart } from './places.ts';
@@ -21,6 +21,7 @@ export interface Field {
   runners: readonly Runner[];
   balls: readonly Ball[];
   random: Random;
+  ask(runner: Runner, came: () => void): void;
   endsFor(runner: Runner): End[];
   others(runner: Runner): Runner[];
   ballOf(runner: Runner): Ball | undefined;
@@ -72,6 +73,7 @@ export function createMoves(field: Field) {
     ball: field.ballOf(me),
     ends: field.endsFor(me),
     foes: field.others(me),
+    mates: runners.filter((each) => each !== me && each.state.team === me.state.team),
     canTake: (ball) => field.ready(ball, me),
   });
 
@@ -108,7 +110,8 @@ export function createMoves(field: Field) {
     me.state.move = { id: doing.id, through: hasActed ? 1 + after : windUp > 0 ? Math.min(1, time / windUp) : 1, to: doing.to?.() ?? null };
   }
 
-  function start(me: Runner, id: string, command: Command): void {
+  /** `came` is for the second of two who do something together: then it counts for the first. */
+  function start(me: Runner, id: string, command: Command, came?: () => void): void {
     const move = moveCalled(id);
     const rule = move && ruleCalled(move.does);
     const moment = move && momentCalled(move.moment);
@@ -135,7 +138,9 @@ export function createMoves(field: Field) {
         if (keeper) field.knockOut(keeper, ball, end);
         return keeper !== undefined;
       },
-      worked: () => void (move.countsWhen === 'done' && worked(me, id)),
+      ask: (back) => field.ask(me, back),
+      joins: (mate, other) => start(mate, other, STILL, () => worked(me, id)),
+      worked: came ?? (() => void (move.countsWhen === 'done' && worked(me, id))),
     };
     const plan = rule(stage);
     me.doing = { windUp, recovery, ...plan, id, time: 0, hasActed: false };
@@ -176,6 +181,10 @@ export function createMoves(field: Field) {
   function press(me: Runner, button: Button, command: Command): boolean | undefined {
     if (!movesOf(me).length) return undefined;
     const id = offers(me, command)[button];
+    if (id !== undefined && momentCalled(moveCalled(id)?.moment ?? '')?.whenLetGo) {
+      if (me.doing) end(me);
+      return undefined;
+    }
     if (id !== undefined) {
       start(me, id, command);
       return true;
@@ -188,6 +197,23 @@ export function createMoves(field: Field) {
     me.doing.isOver?.();
     end(me);
     return undefined;
+  }
+
+  /**
+   * Shoot let go with the ball in her hands. True if a move throws it. Never a dunk, which is for a press: or whoever holds on and walks up to
+   * the hoop would get one every time.
+   */
+  function letGo(me: Runner, command: Command): boolean {
+    if (!me.grounded || !isPlaying() || BUSY.has(me.state.action)) return false;
+    const look = lookOf(me, command);
+    const id = movesOf(me).find((each) => {
+      const move = moveCalled(each);
+      const moment = momentCalled(move?.moment ?? '');
+      return move && moment?.whenLetGo && moment.fits(look, move.numbers);
+    });
+    if (id === undefined) return false;
+    start(me, id, command);
+    return true;
   }
 
   function pressRun(me: Runner, command: Command): void {
@@ -206,11 +232,28 @@ export function createMoves(field: Field) {
     if (isNowFull) field.emit({ type: 'hype-full', team });
   }
 
+  /** A team without a super has no use for the bar. */
+  const canFill = (team: string) => state.hype[team] !== undefined && (setup.moves?.[team] ?? []).some(isSuper);
+
   return {
-    offers, start, goOn, press, pressRun, worked,
+    canFill,
+    /** All of the bar at once, for a surprise. */
+    fill(team: string): void {
+      const hype = state.hype[team];
+      if (!hype || !canFill(team) || hype.full === 1) return;
+      hype.full = 1;
+      field.emit({ type: 'hype-full', team });
+    },
+    isSuperOn: () => runners.some(({ doing }) => doing !== null && doing !== undefined && isSuper(doing.id)),
+    offers, start, goOn, press, letGo, pressRun, worked,
     /** One that only counts when it goes in, and has. */
     scored(me: Runner, id: string): void {
       if (moveCalled(id)?.countsWhen === 'scored') worked(me, id);
+    },
+    /** She has shot or thrown, and not by a move. */
+    shot({ state: { team } }: Runner): void {
+      const hype = state.hype[team];
+      if (hype) afterShot(hype);
     },
     /** After everything else in a step: combos run out, and what each button would do now is worked out. */
     endStep(commands: Readonly<Record<string, Command>>, dt: number): void {

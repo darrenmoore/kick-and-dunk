@@ -3,11 +3,18 @@ import { type Icon, icon } from './icons.ts';
 import './pieces.css';
 
 /** A button with a picture and a word. `yellow` in its class is the one that takes her on, and `purple` everything else to press: see pieces.css. */
-export function pictureButton(name: string, picture: Icon, className: string, onPress: () => void): HTMLButtonElement {
-  const button = el('button', { type: 'button', className });
-  button.innerHTML = icon(picture);
+export function pictureButton(name: string, picture: Icon | undefined, className: string, onPress: () => void): HTMLButtonElement {
+  const button = el('button', { type: 'button', className, innerHTML: picture ? icon(picture) : '' });
   button.append(name);
   button.addEventListener('click', onPress);
+  return button;
+}
+
+/** The same with the badge of a team, in its colour. `badge` is an SVG, as HTML. */
+export function badgeButton(name: string, { badge, color }: { badge: string; color: string }, className: string, onPress: () => void): HTMLButtonElement {
+  const button = pictureButton(name, undefined, className, onPress);
+  button.style.setProperty('--team', color);
+  button.prepend(el('span', { className: 'badge-round', innerHTML: badge }));
   return button;
 }
 

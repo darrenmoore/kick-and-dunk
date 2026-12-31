@@ -28,7 +28,7 @@ A bot reads `mind.skill.<number>.<setting>`, such as `mind.skill.aim.error`. The
 
 | Style | What it is like |
 |---|---|
-| `thailand` | Lets her come, waits in their own half, juggles, and throws when it has the ball |
+| `thailand` | Lets her come, waits in their own half, juggles, and throws when it has the ball. Goes over for a moment when she stays away too long |
 | `japan` | Off the wall and back to the keeper, quick, always there, hardly a trick |
 | `usa` | Flicks it up and throws, now and then from very far |
 | `brazil` | Swerves to and fro, shows off, shoots, tackles a lot |
@@ -116,6 +116,12 @@ Measured with him in the quick styles, help and all:
 
 So his way of winning still wins, but no longer 29 to 2. What wins it for him are the tackles, more than 30 a match. A team that waits (`thailand`) is the easiest
 for him and one that throws (`usa`) the hardest.
+
+## A team that waits comes over now and then
+
+When the ball stays far in the other half, the closest of them goes there after `reactions.comesOverSeconds`, for `ai.play.staysOverSeconds` or until one
+tackle, and then waits at home again. In a test with somebody running to and fro in her corner: after about 9 seconds on easy, 6 on medium and 3 on hard. Without it
+she could stay there in peace all match. On easy they come close but hardly ever get to a tackle in that time.
 
 ## Gotchas
 

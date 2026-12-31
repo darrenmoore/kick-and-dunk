@@ -23,7 +23,7 @@ h1 { position: static; }
 
 #items { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 #items a { display: grid; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--raised); }
-#items a:hover { background: #3b4079; }
+#items a:hover { background: var(--raised-more); }
 #items a[aria-current] { color: var(--ink); background: var(--yellow); }
 
 #controls { flex: none; overflow: visible; padding-block: 0; }
@@ -39,6 +39,11 @@ main {
 body:not(.game) #layer:not(.whole) { display: grid; place-content: center; }
 body:not(.game) #layer:not(.whole) .graphic { position: relative; inset: auto; translate: none; zoom: 1.5; }
 .flat:not(.game) #stage { visibility: hidden; }
+
+/* As wide as a screen, whatever is left beside the list. */
+body #layer:has(.menu-piece) { display: grid; place-content: center; pointer-events: auto; }
+.menu-piece { width: min(100cqw, 177.8cqh); aspect-ratio: 16 / 9; border: 0; }
+body:has(.menu-piece) .buttons { display: none; }
 
 /* The Hype bar is in the other corner. */
 main:has(.whole) .buttons { justify-content: flex-start; }

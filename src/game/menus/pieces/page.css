@@ -1,5 +1,5 @@
 /* One question on a page of its own, over .title in title.css: 1em is a hundredth of a 16:9 picture's width. */
-.title.question { display: block; background: rgb(22 8 62 / 72%); }
+.title.question { display: block; background: var(--night); }
 .question > * { position: absolute; }
 .question [hidden] { display: none !important; }
 /* Between the way back and the other corner. */
@@ -8,7 +8,7 @@
 .question .line { bottom: 2.6em; left: 50%; width: max-content; margin: 0; font-size: 2em; translate: -50% 0; }
 
 /* The badge of a team, in the corner of a face. */
-.question .face-choice .crest-small { position: absolute; top: 0.5em; left: 0.5em; width: 5em; height: 5em; border: 0.25em solid #fff; border-radius: 50%; overflow: hidden; }
+.question .face-choice .crest-small { position: absolute; top: 0.5em; left: 0.5em; width: 5em; height: 5em; border: 0.25em solid white; border-radius: 50%; overflow: hidden; }
 .question .half .face-choice .crest-small { top: 0.2em; left: 0.2em; width: 3.4em; height: 3.4em; }
 #menu .question .face-choice .crest-small svg { display: block; width: 100%; height: 100%; }
 
@@ -17,14 +17,14 @@
 #menu .question .big-card .text b { font-size: 3.4em; }
 #menu .question .big-card .text small { font-size: 1.8em; }
 #menu .question .big-card .picture { --picture: 14em; max-height: none; background: none; }
-#menu .question .big-card .picture svg { fill: #fff; }
+#menu .question .big-card .picture svg { fill: white; }
 #menu .question .face-choice { width: 16.8em; height: 23em; }
 .question .face-choice .picture { --picture: 14em; max-height: none; border-radius: 50%; }
 /* A long name goes on two lines, because smaller than this nobody can read it from the sofa. It may be one word, so it can break anywhere. */
 #menu .question .face-choice .text b { font-size: clamp(1.42em, calc(14.5em / var(--letters, 5) * 1.4), 2.5em); overflow-wrap: anywhere; }
 #menu .question .new-one { border-style: dashed; }
 .question .new-one .picture { background: rgb(255 255 255 / 14%); }
-#menu .question .new-one .picture svg { fill: #fff; }
+#menu .question .new-one .picture svg { fill: white; }
 
 /* Somebody new. */
 .question .looks { top: calc(50% - 15em); left: 5em; display: grid; grid-template-columns: repeat(5, 10em); gap: 1.8em; }
@@ -32,10 +32,10 @@
 .question .looks .choice .picture { --picture: 10em; }
 .question .looks .choice .text { display: none; }
 .question .new-you { top: calc(50% - 16.5em); right: 5em; display: grid; justify-items: center; gap: 1.8em; width: 26em; }
-.question .new-you .face-big { display: block; width: 18em; aspect-ratio: 1; border: 0.5em solid #fff; border-radius: 50%; overflow: hidden; }
+.question .new-you .face-big { display: block; width: 18em; aspect-ratio: 1; border: 0.5em solid white; border-radius: 50%; overflow: hidden; }
 .question .new-you .face-big img { display: block; width: 100%; height: 100%; }
 .question .new-you label { display: grid; justify-items: center; gap: 0.3em; }
-.question .new-you label span { color: #ffe14d; font-size: 1.7em; }
+.question .new-you label span { color: var(--yellow); font-size: 1.7em; }
 #menu .question .new-you .name-box { width: 8.4em; font-size: 2.6em; }
 
 /* A team: its colours, its badge, and then its name. */
@@ -53,14 +53,14 @@
 
 /* Two people, a half each. The colour is the one of their ring in the match. */
 .question .halves { top: calc(50% - 18.5em); left: 50%; display: grid; grid-template-columns: 44em 44em; gap: 4em; translate: -50% 0; }
-.question .half { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; align-items: center; gap: 1em; height: 37em; box-sizing: border-box; padding: 1.4em; border: 0.35em solid rgb(255 255 255 / 30%); border-radius: 2em; background: rgb(24 16 74 / 88%); }
-.question .half.asked { border-color: #ffe14d; }
+.question .half { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; align-items: center; gap: 1em; height: 37em; box-sizing: border-box; padding: 1.4em; border: 0.35em solid rgb(255 255 255 / 30%); border-radius: 2em; background: var(--card); }
+.question .half.asked { border-color: var(--yellow); }
 .question .half.joined { border-color: var(--person); }
 .question .half h2 { margin: 0; color: var(--person); font: inherit; font-size: 2.8em; }
 .question .half .hands { display: flex; align-items: center; gap: 0.5em; min-height: 1.6em; margin: 0; font-size: 1.8em; }
 .question .half .hands svg { width: 2.6em; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .question .half .says { min-height: 1.2em; margin: 0; font-size: 2.2em; }
-.question .half .wait { margin: 0; color: #ffe14d; font-size: 3em; }
+.question .half .wait { margin: 0; color: var(--yellow); font-size: 3em; }
 .question .half .faces { display: grid; grid-template-columns: repeat(3, 12.4em); justify-content: center; gap: 1.6em; }
 .question .half .face-choice .picture { --picture: 6.5em; }
 #menu .question .half .face-choice { gap: 0.1em; width: 12.4em; height: 10.6em; padding: 0.2em; }
@@ -69,12 +69,12 @@
 #menu .question .half .faces:not(:has(> :nth-child(4))) .face-choice { height: 14.5em; }
 .question .half .faces:not(:has(> :nth-child(4))) .face-choice .picture { --picture: 9.6em; }
 /* Whoever the other person has. The word is over the face, because fainter alone does not say why. */
-.question .half .is-taken { display: none; position: absolute; top: 2em; left: 50%; padding: 0.2em 0.6em 0.3em; border-radius: 0.5em; background: #14122e; font-size: 1.7em; rotate: -6deg; translate: -50% 0; }
+.question .half .is-taken { display: none; position: absolute; top: 2em; left: 50%; padding: 0.2em 0.6em 0.3em; border-radius: 0.5em; background: var(--key); font-size: 1.7em; rotate: -6deg; translate: -50% 0; }
 .question .half .taken .is-taken { display: block; }
 .question .half .taken > :not(.is-taken) { opacity: 0.35; }
 /* Which half of the keyboard is free. */
 .question .half .wait { display: grid; justify-items: center; gap: 0.3em; text-align: center; }
-.question .half .wait small { color: #fff; font-size: 0.65em; }
+.question .half .wait small { color: white; font-size: 0.65em; }
 .question .half .free svg { width: 5em; fill: none; stroke: currentcolor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .question .half .says { display: flex; align-items: center; gap: 0.3em; }
 /* Room for their keys under two rows of faces. */
@@ -82,12 +82,13 @@
 /* Back asks for the controls first then, and its button says so. */
 .question.seated > .back kbd { display: none; }
 .question :is(.half .says, .others) kbd { font: inherit; font-size: 0.8em; text-align: center; }
-.question :is(.half .says, .others) kbd:not(.round) { min-width: 1.7em; padding: 0.15em 0.4em 0.3em; border: 0.1em solid #fff; border-radius: 0.35em; }
+.question :is(.half .says, .others) kbd:not(.round) { min-width: 1.7em; padding: 0.15em 0.4em 0.3em; border: 0.1em solid white; border-radius: 0.35em; }
 #menu .question > .others { position: absolute; right: calc(2.82 * var(--u)); bottom: calc(2.82 * var(--u)); }
-.question .line.go { color: #ffe14d; }
+.question .line.go { color: var(--yellow); }
 
 /* Two answers, under each other: ask.ts. */
-.question .words { top: calc(50% - 4.5em); left: 50%; width: max-content; margin: 0; font-size: 2.6em; translate: -50% 0; }
+/* Clear of a question of three lines, which one with the longest name is. */
+.question .words { top: calc(50% - 3.2em); left: 50%; width: max-content; margin: 0; font-size: 2.6em; translate: -50% 0; }
 .question .answers { top: calc(50% + 1em); left: 50%; display: grid; justify-items: center; gap: 2.4em; translate: -50% 0; }
 
 /* All there is to pick from, over a page like this. */

@@ -1,4 +1,6 @@
 
+Done on 30 December:
+
 in campaign mode:
 if finished them already
 and i finish level one and it's the final end game screen

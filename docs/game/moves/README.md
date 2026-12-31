@@ -41,15 +41,31 @@ and the computer's players read it and never work it out again.
 is used**: that is how another move takes a place, and how the campaign can give her one at a time. A moment without a move is passed over.
 Arcade and practice use `tricks.usual`, or `moves=dodge,header` in the address.
 
+## Moves from two presses
+
+The first press always does its own job at once, and the second adds to it. Nothing waits to see whether a second one comes, and none of them is ever needed.
+
+| Move | What it does | What it hangs on |
+|---|---|---|
+| **Slam It Back**, Shoot after her own throw | `slam_in.ts`: she flies up to the ball and slams it in | `overRing()` in `places.ts` looks ahead. The hint is there only when the throw is going to miss and she can be there in time |
+| **Give and Go**, Pass after a pass | `give_and_go.ts`: writes `state.asks[friend]`, and the friend sends it back at once, ahead of where she runs | `runner.gave`, for `tricks.giveAndGo.seconds`. It counts when she has the ball again. With two a side the friend is the keeper. A person as friend is only asked |
+| **Fake Shot**, Run while the bar fills | `fake.ts`: swings, keeps the ball and bursts away. Keepers who panic dive for it | `runner.ignoresShoot`: Shoot is still down, and starts no other shot until it is let go |
+| **Alley-oop**, Pass from the hands with a friend at the hoop | `lob.ts`: throws it up over the ring, where the friend does Alley Dunk | `joins()` starts the friend's part, and when that works it counts for her. Needs three a side. A computer friend goes to the ring when she comes near it (`ai.play.space.ring`) |
+
+The end of `dunk.ts` and `slam_in.ts` is the same and is in `ring.ts`.
+
+In the Campaign no country teaches them. She has them there once she has a star for them in Practice, like any other move.
+
 ## Combo and Hype
 
-One record for each team that has moves, `state.hype[team]`. `countMove()` in `hype.ts` is the only place where it goes up.
+One record for each team that has moves, `state.hype[team]`. It goes up in `countMove()` in `hype.ts`, and all at once by a [surprise](../surprises/README.md).
 
 - **What counts** is up to the rule: it calls `worked()` when the move came off. A flick counts when she has the ball again behind them. With
   `countsWhen: "scored"` it counts only when it goes in. That is for Jump Shot, or every plain throw would fill the bar.
 - **Combo:** another move than the last one makes it one longer. The same one again leaves it as long as it is.
-- **What it is worth:** its `points` times the length of the combo, up to `combo.mostTimes`. The same one again is worth `sameAgain` of its points: never a
-  punishment, but one trick over and over is no way to a super.
+- **What it is worth:** its `points` times the length of the combo, up to `combo.mostTimes`. The same one again is worth `sameAgain` of its points, then half
+  of that each time, and after `sameMost` of them nothing. Another move or a shot makes it worth everything again. Waiting does not: 18 wall runs in a safe
+  corner once filled a whole bar.
 - **It ends** after `combo.seconds` without another. That clock stands still while the ball is out of play. The bar never goes down by itself.
 - **Hype** is for a team that has a super: without one there is no bar, and it never gets full. It is full at `combo.fullAt` points and then gives one super. The super empties it when it starts, and is not a trick itself.
 

@@ -1,6 +1,7 @@
 import { cfg } from '../../content/config.ts';
-import { headed, headingTo } from '../aim.ts';
-import { apart, nearestHoop, wayTo } from './places.ts';
+import { headed } from '../aim.ts';
+import { apart, nearestHoop } from './places.ts';
+import { flyToRing, slamDown } from './ring.ts';
 import type { Rule } from './rule.ts';
 
 /** Metres. A ball that is further than this from over the ring is thrown instead. */
@@ -8,26 +9,16 @@ const BESIDE = 0.6;
 
 /** Slam Dunk and Mega Dunk: flies to the hoop and puts it in from above, unless a keeper has jumped up there too. */
 export const dunk: Rule = (stage) => {
-  const { me, ball, numbers: { windUp, power }, take, send, throwIt, isKnockedOut, worked } = stage;
+  const { me, ball, numbers: { windUp, power }, take, throwIt, isKnockedOut, worked } = stage;
   const end = nearestHoop(stage);
   if (!ball || !end) return { isOver: () => true };
-  const { hoop, board } = end;
+  const { hoop } = end;
   const { state: { position, velocity } } = me;
-  const { beforeRing, feetUnderRing, ballThere, ballOver } = cfg('tricks.dunk');
-  const { gravity, handHeight, handsAhead } = cfg('game.player');
+  const { ballThere, ballOver } = cfg('tricks.dunk');
+  const { handHeight, handsAhead } = cfg('game.player');
   if (ball.state.held !== 'hands') take(ball, 'hands');
 
-  // She arrives in front of the ring, on the side that has no board.
-  const awayFromBoard = wayTo({ x: (board.a.x + board.b.x) / 2, z: (board.a.z + board.b.z) / 2 }, hoop);
-  let out = apart(position, hoop) > 0.2 ? wayTo(hoop, position) : awayFromBoard;
-  if (out.x * awayFromBoard.x + out.z * awayFromBoard.z < 0.3) out = awayFromBoard;
-  const spot = { x: hoop.x + out.x * beforeRing, y: Math.max(0.3, hoop.y - feetUnderRing), z: hoop.z + out.z * beforeRing };
-  me.push = { x: 0, z: 0 };
-  velocity.x = (spot.x - position.x) / windUp;
-  velocity.z = (spot.z - position.z) / windUp;
-  velocity.y = (spot.y - position.y) / windUp + (gravity * windUp) / 2;
-  me.grounded = false;
-  me.lookAt = headingTo(spot, hoop);
+  const spot = flyToRing(me, end, windUp);
   let hasActed = false;
 
   return {
@@ -36,14 +27,9 @@ export const dunk: Rule = (stage) => {
       velocity.x /= 5;
       velocity.z /= 5;
       const at = ball.state.position;
-      const above = at.y - hoop.y;
       if (isKnockedOut(ball, end)) return;
-      // Exactly through the middle of the ring, however the ball lies above it.
-      if (above > 0.05 && apart(at, hoop) < BESIDE) {
-        send(ball, { x: ((hoop.x - at.x) * power) / above, y: -power, z: ((hoop.z - at.z) * power) / above }, 'throw');
-        // A keeper who comes a moment too late must not pick it out of the ring.
-        ball.outOfReach = 0.2;
-      } else throwIt(ball, command);
+      if (at.y - hoop.y > 0.05 && apart(at, hoop) < BESIDE) slamDown(stage, ball, end, power);
+      else throwIt(ball, command);
       worked();
     },
     steer: () => (hasActed ? undefined : 'fly'),

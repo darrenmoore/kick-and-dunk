@@ -133,7 +133,7 @@ function withFriend() {
 
 describe('the words for the buttons on the screen', () => {
   const does: Record<string, (game: Practice, events: MatchEvent[]) => boolean> = {
-    Pass: (_, events) => only(events, 'control').some(({ player }) => player === 'joe'),
+    Pass: (_, events) => [...only(events, 'control'), ...only(events, 'catch')].some(({ player }) => player === 'joe'),
     'Shoot (hold)': (_, events) => types(events).includes('kick'),
     'Flick up': ({ ball }) => ball.held === 'hands',
     'Wall pass': (_, events) => types(events).includes('wall') && types(events).includes('control'),

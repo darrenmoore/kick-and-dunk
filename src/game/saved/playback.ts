@@ -130,6 +130,14 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
     return now;
   }
 
+  const told = events.flatMap((event) => (event.type === 'surprise' ? [event] : []));
+  /** How long it has left is not kept, and nobody sees it. */
+  function surpriseAt(step: number): MatchState['surprise'] {
+    const now = told.filter((event) => event.step <= step).at(-1);
+    if (!now || now.stage === 'taken' || now.stage === 'gone') return null;
+    return { id: now.surprise, stage: now.stage, at: now.at ? { x: now.at.x, z: now.at.z } : null, left: 0 };
+  }
+
   function ballAt(id: number, step: number): BallState {
     const path = paths[id] ?? [];
     const i = lastBy(path, step);
@@ -193,6 +201,7 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
       ball: null,
       charge: next && next.charge > now.charge ? now.charge + (next.charge - now.charge) * share : now.charge,
       energy: now.energy,
+      quick: 0,
       sprinting: now.sprinting,
       move: moveBetween(now.move, next?.move ?? null, hasBegun, hasBegun && later ? (step - began) / Math.max(1, later.step - began) : share),
       can: {},
@@ -209,7 +218,7 @@ export function createPlayback({ start, parts }: Pick<SavedGame, 'start' | 'part
       for (const player of players) player.ball = balls.find(({ holder }) => holder === player.id)?.id ?? null;
       const score = { ...before };
       for (const { step: when, team, points: worth } of points) if (when <= step) score[team] = (score[team] ?? 0) + worth;
-      return { tick: step, players, balls, score, clock: moment?.clock ?? null, ...helpAt(step), hype: {}, meeting: {}, plays: playsAt(step), next: {} };
+      return { tick: step, players, balls, score, clock: moment?.clock ?? null, ...helpAt(step), hype: {}, meeting: {}, asks: {}, surprise: surpriseAt(step), dragging: 0, plays: playsAt(step), next: {} };
     },
   };
 }

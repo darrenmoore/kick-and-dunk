@@ -21,6 +21,8 @@ export const newTogether = (): Together => ({ notBefore: 0, done: new Map(), big
 
 /** Seconds. Somebody stepping aside for a moment is still the same chance to do something. */
 const SAME_CHANCE = 0.5;
+/** Seconds. Longer than any move takes. */
+const ONE_MOVE = 3;
 /** The cosine of how far the stick may turn in the step of a press: about 15 degrees. */
 const TURNED = 0.97;
 const ANY: readonly AnyButton[] = [...BUTTONS, 'run'];
@@ -45,9 +47,11 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
   const favourite = setup.favourites?.[player];
   /** What they have made up their mind to do, and whether they show it first. */
   let plan: { button: AnyButton; id: string; pressAt: number; shows: boolean; hadBall: boolean } | null = null;
-  /** By button, the move that it gave, and when that was. */
   /** Pressed with the stick turned at the same moment, so that nobody knew yet what it would do. It waits one step for the answer. */
   let waiting: { button: AnyButton; move: Command['move'] } | null = null;
+  /** Whether they have thought of not shooting after all. */
+  let thought = false;
+  /** By button, the move that it gave, and when that was. */
   const seen = new Map<AnyButton, { id: string; at: number }>();
 
   /** Whether they see through a run after the ball that is going on. */
@@ -66,17 +70,30 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
     const { likesBest, sameAgainSeconds } = cfg('ai.play.tricks');
     // The same thing again and again is dull. One they did a moment ago comes back little by little.
     const isBack = Math.min(1, (sight.now - (together.done.get(id) ?? -Infinity)) / sameAgainSeconds);
-    const usual = isBack * (moment?.bots === 'now' ? heads : sight.now < together.notBefore ? 0 : moment?.button === 'pass' ? slides : chance);
+    const usual = isBack * (moment?.bots === 'now' ? heads : sight.now < together.notBefore ? 0 : moment?.button === 'pass' && !moment.friend ? slides : chance);
     if (id === favourite) return random() < (usual && usual + (1 - usual) * likesBest * isBack);
     // Somebody with a favourite does less of the rest, or there would be no time for it.
     return random() < (favourite === undefined || moment?.bots === 'now' ? usual : usual * (1 - likesBest));
   }
 
+  /** They have done one, and nobody of theirs does another for a while. */
+  function rest(id: string, now: number): void {
+    together.notBefore = now + mind.skill.reactions.trickAgainSeconds * (0.7 + 0.6 * random());
+    together.done.set(id, now);
+  }
+
+  /** Behind with hardly any time left, when a super kept for later is one too many. */
+  function isLastChance({ clock, isBehind }: Sight): boolean {
+    const { rules } = setup;
+    return isBehind && clock !== null && rules !== undefined && rules.secondsPerHalf > 0 && !clock.golden && clock.half === rules.halves && clock.seconds <= cfg('surprises.rocket.last');
+  }
+
   /** Whether this is the moment for the super. */
-  function isBigMoment({ me, theirs, now }: Sight): boolean {
+  function isBigMoment(sight: Sight): boolean {
+    const { me, theirs, now } = sight;
     if (!hasSupers) return false;
     together.bigOne ??= { at: now + mind.skill.reactions.superAfterSeconds * (0.6 + 0.8 * random()), from: between(random, cfg('ai.play.tricks.superFrom')) };
-    return now > together.bigOne.at && apart(me.position, { x: theirs.goal.x, z: 0 }) < together.bigOne.from;
+    return (isLastChance(sight) || now > together.bigOne.at) && apart(me.position, { x: theirs.goal.x, z: 0 }) < together.bigOne.from;
   }
 
   /** A press of pass or special while the stick turns waits for one step: until then nobody knows what it would do. */
@@ -105,6 +122,8 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
       const { dunkInside, throwOutside, likesBest } = cfg('ai.play.tricks');
       return random() < (seeks() === 'hoop' ? dunks + (1 - dunks) * likesBest : dunks) ? reach - dunkInside : Math.max(reach + throwOutside, usual);
     },
+    /** Whether their team can throw one up to somebody at the hoop. */
+    dunksPasses: (): boolean => (setup.moves?.[team] ?? []).some((id) => momentOf(id)?.seeks === 'friend'),
     /** With a full bar the button for flicking it up is the super, and would be gone by mistake. */
     canFlickUp: ({ can }: Sight['me']): boolean => can.special === undefined || !momentOf(can.special)?.super,
     /** Where somebody of the others is running to meet a loose ball, for whoever sees it coming. */
@@ -118,11 +137,15 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
     answer(sight: Sight, next: Command, last: Command): { command: Command; note?: string } {
       if (!setup.moves) return { command: next };
       const { me, foes, now } = sight;
+      // One that they did by accident, turning as they pressed something else, is a trick as well.
+      const doing = me.move ? momentOf(me.move.id) : undefined;
+      if (me.move && doing && !doing.bots && !doing.super && now - (together.done.get(me.move.id) ?? -Infinity) > ONE_MOVE) rest(me.move.id, now);
       const command = turnFirst(next, last);
       // Going on with a move, the stick could only let go of it, and other buttons end it.
       if (me.move) Object.assign(command, { move: me.move.to ? towards(me.position, me.move.to, 1) : command.move });
       // Held on through a pass at a wall it would count as running after it.
       if (command.pass) command.run = false;
+      if (me.charge === 0) thought = false;
       const offers = ANY.flatMap((button) => {
         const id = me.can[button];
         const moment = id === undefined ? undefined : momentOf(id);
@@ -134,6 +157,15 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
       // Letting go of a shot to do something else would be a shot.
       if (me.charge > 0) {
         plan = null;
+        // Except to swing and not kick. They think of it once for each shot.
+        const fakes = offers.find(({ button }) => button === 'run');
+        if (fakes && !thought) {
+          thought = true;
+          if (!last.run && wants(fakes.id, sight)) {
+            rest(fakes.id, now);
+            return { command: { ...command, run: true, shoot: true }, note: 'a fake' };
+          }
+        }
         return { command };
       }
       for (const { button, id, moment } of offers) {
@@ -155,8 +187,7 @@ export function createTricks({ setup, player, mind, seed, together, hasSupers }:
       const { button, id, pressAt, shows } = plan;
       if (now >= pressAt && me.can[button] === id && !last[button]) {
         plan = null;
-        together.notBefore = now + mind.skill.reactions.trickAgainSeconds * (0.7 + 0.6 * random());
-        together.done.set(id, now);
+        rest(id, now);
         return { command: { ...command, [button]: true, move: last.move }, note: 'a trick' };
       }
       const [first, ...others] = foes;

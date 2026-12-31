@@ -1,6 +1,6 @@
 # 027 One game
 
-**Finished 2026-12-29.** The four small things left (speed, players on Low, a test for each arena piece, the measuring scripts) went to `../../active/optimisations/`.
+**Finished 2026-12-29.** The four small things left (speed, players on Low, a test for each arena piece, the measuring scripts) went to `../../done/optimisations/`.
 What only the owner can say is in `../initial/PROGRESS.md`.
 
 The engine, the sound, the effects and the library were built side by side by different agents. This makes

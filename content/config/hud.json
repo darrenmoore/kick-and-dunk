@@ -13,6 +13,8 @@
     "moves": {
       "slam-dunk": ["Slam dunk!", "Slam jam!", "Boom! Dunk!", "Dunk time!"],
       "jump-shot": ["Jump shot!", "Swish!", "Splash!", "Sweet shot!"],
+      "slam-it-back": ["Slam it back!", "Second try!", "Not over yet!"],
+      "alley-dunk": ["Alley-oop!", "Up and slam!"],
       "header": ["Header!", "Boing!", "Use your head!", "Big brain!"],
       "bicycle-kick": ["Bicycle kick!", "Upside down!", "Wow! Bicycle!"],
       "rocket-kick": ["Rocket goal!", "Blast off!"],

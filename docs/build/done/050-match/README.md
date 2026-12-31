@@ -43,7 +43,7 @@ match" apart from the screen that chooses it. Both are on the title now.
   never its name.
 - Teams that look alike never meet: `looksLike` in `teams.json` says which.
 - **No Multiball.** The owner, 29 December: not worth adding today, it will confuse things. No other surprise, such as Double Hype, unless the owner asks. They asked for four
-  on 30 December: [catch-and-surprises](../../active/catch-and-surprises/README.md). Still no Multiball.
+  on 30 December: [catch-and-surprises](../../done/catch-and-surprises/README.md). Still no Multiball.
 - No coins, gems, levels or shop, though `intro.png` shows them: nothing to grind for or run out of.
   The owner wanted coins for a while, and dropped them again on 29 December.
 - **Names over the other players: yes.** The owner, 29 December. Smaller than hers, with no arrow, and with the square or diamond that is under their feet. Only in

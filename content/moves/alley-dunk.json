@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "alley-dunk", "name": "Alley Dunk",
+  "moment": "thrown-up", "does": "slam-in", "hint": "Slam it!",
+  "points": 0, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 0.35, "reach": 5, "power": 9, "speed": 0 },
+  "clip": "dunk", "contact": 0.56, "trail": false, "slow": 1,
+  "scored": "Alley-oop!",
+  "cues": {
+    "start": { "sound": "jump", "effect": null, "words": null },
+    "act": { "sound": "dunk", "effect": "kick-burst", "words": null },
+    "worked": { "sound": null, "effect": null, "words": null }
+  }
+}

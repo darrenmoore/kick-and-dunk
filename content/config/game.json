@@ -18,12 +18,14 @@
     "earlyReach": 0.5,
     "earlyPressSeconds": 0.15,
     "catchReach": 1,
+    "catchHeight": 1.6,
     "kickAgainSeconds": 0.35,
-    "carrySeconds": 4,
+    "carrySeconds": 6,
     "pushSlowdown": 7,
     "actionSeconds": { "kick": 0.4, "pass": 0.3, "flick": 0.3, "throw": 0.4, "celebrate": 1.6, "tackle": 0.35, "stumble": 0.55, "dive": 0.6, "touch": 0.3, "spread": 0.45, "fooled": 1.9 }
   },
   "sprint": { "seconds": 2, "refillSeconds": 4, "withBall": 0.5, "easeSeconds": 0.2 },
+  "dragging": { "seconds": 12, "tryWithin": 9, "falls": { "shot": 0.35, "save": 0.35, "nearMiss": 0.5, "trick": 0.3, "tackle": 0.15 } },
   "wallPass": { "near": 4, "within": 0.6, "lean": 30, "up": 2, "lead": 0.5, "catchUp": 1.5 },
   "tackle": {
     "speed": 4,
@@ -44,6 +46,7 @@
     "sameSeconds": 0.8,
     "reach": 1.25,
     "longestSeconds": 3,
+    "past": { "seconds": 0.35, "metres": 1.2 },
     "loose": { "within": 3, "degrees": 50, "pull": 0.6 }
   },
   "switching": { "beatenSeconds": 0.7, "staysSeconds": 0.25 },
@@ -65,11 +68,12 @@
     "holdSeconds": 4,
     "clearSeconds": 0.25,
     "throwSpeed": 9,
-    "throwBack": 0.8, "throwLead": 0.5,
+    "rolls": 0.7, "rollSpeed": 11,
+    "throwBack": 0.8, "throwLead": 0.5, "throwSoonest": 0.45, "throwAhead": 0.4, "throwOffWall": 0.6,
     "longSpeed": 12,
     "longUp": 8
   },
-  "match": { "firstKickOffSeconds": 3.6, "kickOffSeconds": 1.2, "scoredSeconds": 2.6, "lastShotSeconds": 2 },
+  "match": { "firstKickOffSeconds": 3.6, "kickOffSeconds": 1.2, "scoredSeconds": 2.6, "scoredByOthersSeconds": 1.6, "lastShotSeconds": 2 },
   "ball": {
     "radius": 0.18,
     "gravity": 18,
@@ -115,6 +119,7 @@
     "passCone": 40,
     "keeperCone": 15,
     "keeperNear": 7,
+    "keeperNearHands": 10,
     "keeperRoom": 1.5,
     "hoopCone": 130,
     "hoopHelp": 1,
@@ -122,6 +127,7 @@
     "sureDistance": 5,
     "wobble": 0.25,
     "crowded": { "within": 1.8, "metres": 0.9 },
+    "held": { "surer": 0.65, "higher": 0.5, "wild": 0.45 },
     "arcHeight": 1,
     "arcPerMetre": 0.2,
     "longHoopDistance": 6.5
@@ -135,7 +141,10 @@
     "nameTag": { "width": 1.5, "faintest": 0.12 },
     "otherNames": { "width": 1.5, "aboveHead": 0.1, "brightness": 0.9, "room": 0.2, "waitSeconds": 0.5, "fadeSeconds": 0.15 },
     "runBackSeconds": 0.8,
-    "chargeBar": { "width": 1.3, "height": 0.2, "aboveHead": 0.22, "color": "#ffd23f", "full": "#ff3b2f", "stripe": "#2fe04f", "grows": 1.3, "shakes": 0.09 },
+    "chargeBar": {
+      "width": 1.5, "height": 0.27, "aboveHead": 0.24, "grows": 1.12, "shakes": 0.09,
+      "ink": "#150e33", "slot": "#33245f", "rim": "#a855ff", "cool": "#fff04d", "hot": "#ff9d14", "tooHot": "#ff3d5a", "green": "#3dff9a"
+    },
     "shotWord": {
       "width": 1.7, "seconds": 0.8, "rises": 0.35, "color": "#ffffff",
       "words": { "perfect": ["PERFECT!"], "perfectEdge": "#1fae3d", "wild": ["WHOOPS!", "TOO MUCH!", "WOBBLY!"], "wildEdge": "#e8402c" }
@@ -147,6 +156,7 @@
     "ballThroughOthers": 0.6,
     "playerThroughOthers": 0.6,
     "landingSpot": { "from": 0.12, "solid": 0.5, "size": 1.4, "widerPerMetre": 0.08, "faintest": 0.5, "faintestAt": 5 },
+    "meeting": { "slideSeconds": 0.12, "fadeSeconds": 0.2 },
     "way": { "color": "#3fe6ff", "spacing": 1.3, "size": 0.95, "speed": 2.2, "afterSeconds": 1.5, "fadeSeconds": 0.3 },
     "nudge": { "metres": 0.14, "seconds": 0.3, "kickStrength": 0.6 }
   },
@@ -220,11 +230,13 @@
         { "setting": "aim.goalHelp", "label": "At the goal", "min": 0, "max": 1, "step": 0.05 },
         { "setting": "aim.hoopHelp", "label": "At the hoop", "min": 0, "max": 1, "step": 0.05 },
         { "setting": "aim.wobble", "label": "Long throws go astray", "min": 0, "max": 0.6, "step": 0.02 },
-        { "setting": "aim.crowded.metres", "label": "Throws go astray with somebody close by", "min": 0, "max": 2, "step": 0.05 }
+        { "setting": "aim.crowded.metres", "label": "Throws go astray with somebody close by", "min": 0, "max": 2, "step": 0.05 },
+        { "setting": "aim.held.surer", "label": "Throws in the green: share of the usual miss", "min": 0.2, "max": 1, "step": 0.05 },
+        { "setting": "aim.held.wild", "label": "Metres off when a throw is held too long", "min": 0, "max": 2, "step": 0.05 }
       ]
     }
   ],
-  "settings": { "quality": "high", "shake": 1, "effects": 1, "ballHelp": true },
+  "settings": { "quality": "high", "shake": 1, "effects": 1, "ballHelp": true, "surprises": true },
   "pixelRatio": { "low": 0.75, "high": 2 },
   "light": {
     "sky": "#dfe6ff",

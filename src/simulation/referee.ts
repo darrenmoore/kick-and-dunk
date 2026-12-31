@@ -1,5 +1,5 @@
 import { cfg } from '../content/config.ts';
-import type { Clock, MatchEvent, MatchRules, MatchState } from './types.ts';
+import type { Clock, MatchEvent, MatchRules, MatchSetup, MatchState } from './types.ts';
 
 interface Referee {
   clock: Clock;
@@ -8,11 +8,15 @@ interface Referee {
 }
 
 /** Keeps the clock and the rules: kick-offs, halves, golden goal and the end. `kickOff` puts everybody in place, with the ball for one team. */
-export function createReferee(rules: MatchRules, state: MatchState, kickOff: (team: string) => void): Referee {
+export function createReferee({ quickAfter = [] }: Pick<MatchSetup, 'quickAfter'>, rules: MatchRules, state: MatchState, kickOff: (team: string, held: 'feet' | 'hands') => void): Referee {
   const teams = Object.keys(state.score);
   const timed = rules.secondsPerHalf > 0;
   const clock: Clock = { phase: 'kick-off', phaseTime: 0, half: 1, seconds: 0, golden: false, winner: null };
   let toKickOff = teams[0] ?? '';
+  /** After a hoop it goes on in the hands, and after a goal at the feet. */
+  let held: 'feet' | 'hands' = 'feet';
+  /** Whether it goes on sooner than after a score of hers. */
+  let isQuick = false;
 
   function begin(phase: Clock['phase']): void {
     clock.phase = phase;
@@ -23,11 +27,12 @@ export function createReferee(rules: MatchRules, state: MatchState, kickOff: (te
   function restart(team: string, seconds: number): void {
     begin('kick-off');
     clock.startsIn = seconds;
-    kickOff(team);
+    kickOff(team, held);
   }
 
   /** The first half goes to the first team, and each period after that to the other one. */
   function startPeriod(half: number, golden: boolean): void {
+    held = 'feet';
     clock.half = half;
     clock.golden = golden;
     clock.seconds = golden ? 0 : rules.secondsPerHalf;
@@ -74,9 +79,11 @@ export function createReferee(rules: MatchRules, state: MatchState, kickOff: (te
         const scored = events.find((event) => event.type === 'goal' || event.type === 'hoop');
         if (scored && 'team' in scored) {
           toKickOff = teams.find((team) => team !== scored.team) ?? scored.team;
+          held = scored.type === 'hoop' ? 'hands' : 'feet';
+          isQuick = quickAfter.includes(scored.team);
           begin('scored');
         } else if (countsDown && clock.seconds === 0 && !shotOnItsWay) timeUp(events);
-      } else if (clock.phase === 'scored' && clock.phaseTime > cfg('game.match.scoredSeconds')) {
+      } else if (clock.phase === 'scored' && clock.phaseTime > cfg(isQuick ? 'game.match.scoredByOthersSeconds' : 'game.match.scoredSeconds')) {
         const most = Math.max(...Object.values(state.score));
         if (clock.golden || (rules.targetScore > 0 && most >= rules.targetScore)) finish(events);
         else if (timed && clock.seconds === 0) timeUp(events);

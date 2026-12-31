@@ -50,6 +50,8 @@ export function createBallView() {
   const [white, gold] = [new Color('#ffffff'), new Color(cfg('effects.superGold'))];
   /** From 0 to 1: how golden the spot is. */
   let golden = 0;
+  /** From 0 to 1: how much of the ring shows, next to the place where somebody is going to meet it. */
+  let shown = 1;
   /** Seconds since it was shot wildly, or none. */
   let wild: number | undefined;
 
@@ -59,8 +61,9 @@ export function createBallView() {
     at: drawnAt,
     /** Goes like a jelly from now on, or stops that. */
     wobble(on: boolean) { wild = on ? 0 : undefined; },
-    /** `up` is how many metres above its place it is drawn. With `press` there is a move to be done with it in the air right now: X! */
-    draw(before: BallState, now: BallState, share: number, seconds: number, { grip, up = 0, press = false }: { grip?: Grip | undefined; up?: number; press?: boolean } = {}) {
+    /** `up` is how many metres above its place it is drawn. With `press` there is a move to be done with it in the air right now: X!
+     * With `met` the ground already shows where somebody meets it, and one mark is enough. */
+    draw(before: BallState, now: BallState, share: number, seconds: number, { grip, up = 0, press = false, met = false }: { grip?: Grip | undefined; up?: number; press?: boolean; met?: boolean } = {}) {
       const radius = cfg('game.ball.radius');
       const loose = 1 - (grip?.amount ?? 0);
       drawnAt.set(before.position.x, before.position.y, before.position.z)
@@ -93,8 +96,9 @@ export function createBallView() {
       spot.scale.setScalar(radius * size + height * widerPerMetre);
       golden = MathUtils.clamp(golden + (press ? seconds : -seconds) / TO_GOLD, 0, 1);
       spot.material.color.lerpColors(white, gold, golden);
+      shown = MathUtils.clamp(shown + (met ? -seconds : seconds) / cfg('game.cues.meeting.fadeSeconds'), 0, 1);
       spot.scale.multiplyScalar(1 + 0.35 * golden);
-      spot.material.opacity = Math.max(loose * golden, loose * MathUtils.smoothstep(height, from, solid) * MathUtils.mapLinear(Math.min(height, faintestAt), 0, faintestAt, 1, faintest));
+      spot.material.opacity = Math.max(loose * golden, loose * shown * MathUtils.smoothstep(height, from, solid) * MathUtils.mapLinear(Math.min(height, faintestAt), 0, faintestAt, 1, faintest));
     },
     dispose() {
       materials.release();

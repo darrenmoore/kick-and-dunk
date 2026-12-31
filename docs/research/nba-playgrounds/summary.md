@@ -20,7 +20,7 @@ A modern NBA Jam, two against two, three minutes. Good moves fill a bar, and the
 | Powers that make the others worse | It feels unfair to whoever gets hit |
 | Packs of cards for money | Never |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

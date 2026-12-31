@@ -116,18 +116,26 @@ What is chosen is drawn bigger with a ring round it, and may not reach its neigh
 ## Check it
 
 1. `npx playwright test buttons`: gaps, edges, heights, the size of the words, whether they fit on their card, one Back in its place, one yellow,
-   and not too many. A new page goes in its `PAGES`. Say `isCollection` only for a real one.
+   not too many, and whether the arrow keys get to everything. `PICTURES=temp/screenshots/before` in front of it keeps a picture of every page, to lay beside
+   those of after a change. A new page goes in its `PAGES`. Say `isCollection` only for a real one.
 2. Look at a picture at 1280 by 720, 1024 by 768 and 1920 by 1080, with the longest name there is, once it has stopped moving.
-3. Go through it with only a controller, or the arrow keys, Enter and Escape.
+3. Go through it with only a controller, or the arrow keys, Enter and Escape: the test finds what cannot be reached, and not what feels odd.
 4. Look away and back again. Is it plain in one second what to press?
 
 ## Where it is made
 
 | For | Open |
 |---|---|
+| **All pieces, in each of their states** | `/tools/library/#menus` |
+| Every colour, by what it is for | `src/game/menus/pieces/colors.css`. The tools have the same ones |
 | Titles, yellow, purple, Back, the ring, cards | `src/game/menus/pieces/pieces.css`. Its sizes are in `--u`, a hundredth of the picture's width |
 | A button with a picture | `pictureButton()` in `src/game/menus/pieces/button.ts`, with `yellow` or `purple` |
 | The arrows beside something that left and right change | `wayOn()` in the same file |
+| A button with the badge of a team | `badgeButton()` in the same file |
+| Tabs, also one for each of two people | `tabButton()` and `markOpen()` in `src/game/menus/pieces/tabs.ts` |
+| Something to learn, with her stars, and a group of them | `src/game/menus/pieces/lesson_card.ts` |
+| What a key does | `keyCard()` in `src/game/menus/pieces/key_card.ts` |
+| A name to type, a number to go through | `name_box.ts` and `number_box.ts` in `src/game/menus/pieces/` |
 | The pictures | `src/game/menus/pieces/icons.ts` |
 | Back | `backButton()` in `src/game/menus/pieces/back.ts` |
 | A page with one question | `questionPage()` in `src/game/menus/pieces/page.ts` |
@@ -137,7 +145,14 @@ What is chosen is drawn bigger with a ring round it, and may not reach its neigh
 | Big pages over a 3D picture, where 1em is `--u` | `src/game/menus/title.css` |
 | Something that is on or off, a slider, or a row with choices behind it | `src/game/menus/pieces/rows.ts` |
 | Settings and its pages | `src/game/menus/settings/` |
-| The font, the names of the colours, and what is under every menu | `src/game/menus/menus.css` |
+| The font, and what is under every menu | `src/game/menus/menus.css` |
 | Moving about with a controller or keys | `src/game/menus/navigate.ts` |
 
 Use these before making another. A page with its own kind of button is one more thing to learn.
+
+**A page makes no button and no colour of its own.** `tests/unit/menu-pieces.test.ts` fails when it does. A drawing, such as the passport, has its own colours,
+and is in the list there with the reason.
+
+**A new piece:** one file in `pieces/` with a function that gives back an element, and its CSS beside it, starting with its own class and never with the
+name of a page. A page only says where it goes. Then add it to `tools/pieces/list.ts` and `main.ts`, with the longest name as one of its states: on
+30 December that showed a name running out of its card, which no page had shown.

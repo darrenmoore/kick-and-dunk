@@ -1,3 +1,5 @@
+@import './pieces/colors.css';
+
 @font-face {
   font-family: 'Exo 2';
   src: url('/fonts/exo-2-900-italic.woff2') format('woff2');
@@ -7,15 +9,6 @@
 }
 
 :root {
-  --ink: #14162a;
-  --slate: #1e2140;
-  --raised: #2e3260;
-  --line: #474d8c;
-  --text: #f4f5ff;
-  --soft: #b9bfec;
-  --yellow: #ffd23f;
-  --cyan: #45dcff;
-  --pink: #ff3fb4;
   /* The lettering of the title, for every heading and button. */
   --comic: 'Exo 2', 'Trebuchet MS', system-ui, sans-serif;
 }
@@ -37,17 +30,17 @@ body {
   place-items: center;
   padding: 24px;
   /* The title's players go on playing behind it. */
-  background: rgb(22 8 62 / 72%);
+  background: var(--night);
 }
 
 #menu :is(button, a) { font: inherit; color: inherit; }
 #menu button {
   padding: 12px 24px;
-  border: 3px solid #46dcff;
+  border: 3px solid var(--cyan);
   border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(rgb(37 34 92 / 94%), rgb(15 12 48 / 94%));
-  box-shadow: 0 0 12px rgb(50 190 255 / 40%), inset 0 0 12px rgb(50 150 255 / 30%);
+  color: white;
+  background: var(--plain);
+  box-shadow: var(--plain-glow);
   font: italic 900 21px/1.1 var(--comic);
   text-transform: uppercase;
   cursor: pointer;

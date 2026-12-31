@@ -21,7 +21,7 @@ Football for the whole family with a giant ball, two minutes long, like ours. Ni
 | No keepers | With two a side the keeper is the friend you pass to |
 | Kicking by swinging your arm or leg | We play with keys and a controller |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

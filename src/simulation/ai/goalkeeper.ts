@@ -112,7 +112,9 @@ export function createGoalkeeper(arena: Arena, mind: Mind, isHers: boolean) {
   }
 
   /** Always to a teammate if there is one: a child who sees her own keeper boot it away thinks they are not on her side. */
-  function giveOut({ me, mates, foes, theirs, now }: Sight): Intent {
+  function giveOut({ me, mates, foes, theirs, now, asked }: Sight): Intent {
+    const asker = mates.find(({ id }) => id === asked);
+    if (asker) return { note: 'give it back', aim: asker.position, tap: 'pass' };
     throwAt ??= now + 0.5 + random() * (0.3 + mind.skill.reactions.hesitateSeconds * 0.5);
     const ahead = (position: Point) => (position.x - me.position.x) * theirs.direction;
     // Metres to the nearest opponent.
@@ -190,13 +192,21 @@ export function createGoalkeeper(arena: Arena, mind: Mind, isHers: boolean) {
     }
     blocks = null;
     shotFrom = { x: ball.position.x, z: ball.position.z };
-    guess = carrier.charge > 0 ? guess ?? guessAt(sight, carrier) : null;
+    // A throw is not at the goal.
+    const charge = ball.held === 'feet' ? carrier.charge : 0;
+    // The bar has gone and the ball has not: it was a fake. Some have thrown themselves down by then.
+    if (guess && charge === 0 && ball.held === 'feet' && guess.divesAt !== Infinity && random() < mind.skill.keeper.panics) {
+      const way = guess.z === undefined ? Math.sign(ball.position.z - me.position.z) || 1 : Math.sign(guess.z) || 1;
+      guess = null;
+      return { note: 'fall for a fake', aim: { x: me.position.x, z: me.position.z + way * 3 }, tap: 'shoot' };
+    }
+    guess = charge > 0 ? guess ?? guessAt(sight, carrier) : null;
     const rushed = panic(sight, carrier);
     if (rushed) return rushed;
     // Having come out they go on, or they would step out and back while somebody dribbles past.
     isOut = inArea(ball.position, own) && apart(me.position, ball.position) < cfg('ai.play.keeperComesOutAt') + (isOut ? 0.8 : 0);
     if (isOut) return { note: 'take it off them', to: ball.position };
-    if (guess && carrier.charge > guess.divesAt && apart(ball.position, { x: own.goal.x, z: 0 }) < cfg('game.keeper.diveBefore')) {
+    if (guess && charge > guess.divesAt && apart(ball.position, { x: own.goal.x, z: 0 }) < cfg('game.keeper.diveBefore')) {
       guess.divesAt = Infinity;
       const at = guess.z ?? facedAt(ball.position, carrier.facing, own, cfg('game.aim.goalInside')).z;
       const share = (me.position.x - ball.position.x) / (own.goal.x - ball.position.x || 1);
@@ -207,8 +217,8 @@ export function createGoalkeeper(arena: Arena, mind: Mind, isHers: boolean) {
     }
     const ready = guard(sight, carrier);
     // They know that they see the bar late, and want to be big in time. But not on the way to where they should be.
-    const barNow = carrier.charge + mind.skill.reactions.keeperSeconds / cfg('game.ball.shotChargeSeconds');
-    if (guess?.spreads && carrier.charge > 0 && barNow > bestMoment().from && ready.to && apart(me.position, ready.to) < 0.4
+    const barNow = charge + mind.skill.reactions.keeperSeconds / cfg('game.ball.shotChargeSeconds');
+    if (guess?.spreads && charge > 0 && barNow > bestMoment().from && ready.to && apart(me.position, ready.to) < 0.4
       && apart(ball.position, me.position) < cfg('ai.play.keeper.spreadsWithin')) {
       return { note: 'make myself big', to: me.position, wait: true, tap: 'special' };
     }
@@ -269,7 +279,10 @@ export function createGoalkeeper(arena: Arena, mind: Mind, isHers: boolean) {
       if (dropping !== undefined) {
         // Gets to the top of the jump just before the ball gets to the rim.
         const { jumpHeight, gravity } = cfg('game.player');
-        const jumpNow = shot.jumps && apart(me.position, own.hoop) < 1.2 && dropping < Math.sqrt((2 * jumpHeight) / gravity) + 0.05;
+        // With somebody flying up to meet it, it is a dunk and not a throw.
+        const isDunk = foes.some((foe) => isDunking(sight, foe));
+        if (isDunk) blocks ??= random() < mind.skill.keeper.blocksDunk;
+        const jumpNow = (isDunk ? blocks : shot.jumps) && apart(me.position, own.hoop) < 1.2 && dropping < Math.sqrt((2 * jumpHeight) / gravity) + 0.05;
         return { note: 'guard the hoop', to: own.hoop, ...(jumpNow ? { tap: 'shoot' } : {}) };
       }
       if (coming && Math.abs(coming.z) < own.goal.halfWidth + 0.4) return stop(sight, coming, shot);

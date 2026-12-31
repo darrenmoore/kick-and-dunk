@@ -10,6 +10,7 @@ in it are step-by-step guides and gotchas.
 | Change how the match plays: running, the ball, buttons, aim, scoring, boost pads, tuning, key hints | [engine/](engine/README.md) |
 | Change how players look or move, or add a player, hair, extras or animations | [character/](character/README.md) |
 | Change a move, a combo or the Hype bar, or add a move | [moves/](moves/README.md) |
+| Change or add a surprise: the star, the present, the golden hoops, the last-chance rocket. Or what happens when a match drags | [surprises/](surprises/README.md) |
 | Change who plays: the profiles, somebody new, or what is kept for each person | [profiles/](profiles/README.md) |
 | Change somebody's own player, or the page where they dress up | [my-player/](my-player/README.md) |
 | Change the lessons, the coach or the Practice page | [training/](training/README.md) |

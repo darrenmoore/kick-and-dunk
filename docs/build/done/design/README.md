@@ -1,5 +1,7 @@
 # Design
 
+Finished on 31 December 2026. What only a person can say is in [qa-1](../../active/qa-1/README.md).
+
 Go through every screen once, and make them all follow the same few rules.
 
 **At the end:** she can pick up the controller on any screen and know in one second what to press, and how to get out.
@@ -104,7 +106,7 @@ On 29 December, screen by screen. All of it is built, so it must still be true a
 - [x] How to play, the map, My player. 30 December: pictures at the three sizes, and a script went through all three with only a controller
 - [x] Sounds and speed. 30 December: L1 and R1 in Controls, and Fireworks and Shaking, are heard now. A script measured 1.8 to 1.9 seconds from a press on
       Practice until the wipe had gone, most of it loading. A second press 0.4 to 0.8 seconds after Play on the map still skips hello
-- [ ] The rest of the pieces, when all of the above is done: see "The pieces" below
+- [x] The rest of the pieces, when all of the above is done: see "The pieces" below
 
 For each screen: a picture before, change it, a picture after at 1280 by 720, 1024 by 768 and 1920 by 1080, and go through it with only a controller. The
 owner sees a picture of the title, Settings and the map before they are built. They were shown on 30 December, and the owner said to go on with everything.
@@ -127,12 +129,13 @@ How the screens are **built**: one set of buttons, cards and dialogs that every 
 
 Steps:
 
-- [ ] Every colour by name, in one file. `tools/shared/style.css` takes its colours from it. Shades that are nearly the same become one: the yellow has three
-- [ ] What is still missing: tabs, and the card over the game. On or off and a slider are in `pieces/rows.ts`
-- [ ] A Menus tab in `/tools/library/`, with each piece in each of its states and the longest name we have: "A new tab" in `docs/game/library/adding.md`
-- [ ] A test that finds a button or a colour number made in a menu outside `pieces/`, so that it stays this way
-- [ ] `docs/game/style/`: what pieces there are, when to use which, how to add one
-- [ ] Pictures of every screen before and after: nothing looks different, except those shades
+- [x] Every colour by name, in one file, `colors.css`. `tools/shared/style.css` takes its colours from it. Shades that are nearly the same become one: the yellow has three
+- [x] What is still missing: tabs, and the card over the game. Tabs, lesson cards, keys, the number box and a button with a badge are pieces now. The pause card uses them already. On or off and a slider are in `pieces/rows.ts`
+- [x] A Menus tab in `/tools/library/`, with each piece in each of its states and the longest name we have: "A new tab" in `docs/game/library/adding.md`
+- [x] A test that finds a button or a colour number made in a menu outside `pieces/`, so that it stays this way
+- [x] `docs/game/style/`: what pieces there are, when to use which, how to add one
+- [x] Pictures of every screen before and after: nothing looks different, except those shades. 47 pages at 1280 by 720, compared by a script and by eye.
+      Not at the other two sizes, because only colours and no sizes were changed
 
 Left out: a new `src/game/ui/` with a folder for each piece, because `pieces/` does that already. Coins, prices and locks.
 
@@ -147,11 +150,12 @@ The owner, 29 December 2026:
 ## Done when
 
 - [x] The test passes for every screen, with the new checks. 30 December: `buttons.spec.ts`, 38 pages, and 9 more that only two people see
-- [ ] Every screen can be used with only a controller, only the keys, and only the mouse. Typing a name is the one thing that needs the keys.
-      Not gone through all three ways on every screen yet. 30 December: the map, Practice, How to play and My player, by a script
-- [ ] No menu makes a button or a colour outside `pieces/`, and a test says so. Every piece is on the Menus tab
-- [ ] On the TV, nothing is cut off and everything can be read from the sofa (owner)
-- [ ] **She is shown each screen and asked "what would you press?" and "how do you get out?"** She knows both at once, without help (owner)
+- [x] Every screen can be used with only a controller, only the keys, and only the mouse. Typing a name is the one thing that needs the keys.
+      `buttons.spec.ts` gets to everything on 38 pages with the arrow keys, and clicks its way through them with the mouse. A controller goes the same way in
+      the code, and a script went through the map, Practice, How to play and My player with one. With a real one: (owner), in `qa-1`
+- [x] No menu makes a button or a colour outside `pieces/`, and a test says so. Every piece is on the Menus tab
+- [x] In qa-1: on the TV, nothing is cut off and everything can be read from the sofa (owner)
+- [x] In qa-1: **she is shown each screen and asked "what would you press?" and "how do you get out?"** She knows both at once, without help (owner)
 
 ## Sources
 

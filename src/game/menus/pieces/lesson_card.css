@@ -1,0 +1,19 @@
+/* Something to learn, and a group of them: lesson_card.ts. */
+#menu .title :is(.lesson-card, .group-card) { display: grid; justify-items: center; align-content: center; align-items: center; gap: 0.6em; height: 15em; padding: 0.8em; border: 0.24em solid var(--card-edge); border-radius: 1.6em; background: var(--card); box-shadow: 0 0.4em 0 var(--card-foot); font-size: 1em; text-transform: none; }
+#menu .title .lesson-card b { font-size: 2.2em; line-height: 1.05; }
+.title .lesson-card kbd { font: inherit; font-size: 2.1em; font-style: normal; }
+.title .lesson-card kbd:not(.round) { min-width: 1.6em; padding: 0.15em 0.45em; border: 0.1em solid white; border-radius: 0.35em; }
+#menu .title .lesson-card > svg { width: 3.6em; height: 3.6em; }
+.title .lesson-card .stars { font-size: 2.2em; }
+/* The picture on the left, and three short lines beside it. */
+#menu .title .group-card { grid-template-columns: 6em 1fr; justify-items: start; column-gap: 1.6em; padding: 0 1.8em; text-align: left; }
+#menu .title .group-card > svg { grid-row: 1 / 4; width: 6em; height: 6em; }
+.title .group-card b { align-self: end; font-size: 2.6em; line-height: 1; }
+.title .group-card small { font-size: 1.5em; line-height: 1.1; }
+.title .group-card .count { display: flex; align-items: center; gap: 0.35em; font-size: 1.6em; }
+#menu .title .group-card .count svg { width: 1.2em; height: 1.2em; fill: var(--yellow); }
+#menu .title :is(.lesson-card, .group-card).learnt { border-color: var(--yellow); }
+#menu .title :is(.lesson-card, .group-card).next { border-color: var(--gold-edge); color: var(--on-gold); background: var(--gold); }
+.title .lesson-card.next kbd { border-color: var(--on-gold); }
+#menu .title .group-card.next .count svg { fill: var(--on-gold); }
+#menu .title .lesson-card.next .stars svg:not(.has) { fill: color-mix(in srgb, var(--on-gold) 25%, transparent); stroke: var(--on-gold); }

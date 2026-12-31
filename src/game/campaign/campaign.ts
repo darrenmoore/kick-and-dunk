@@ -17,7 +17,7 @@ import { createHello } from './hello.ts';
 import { createMap } from './map_screen.ts';
 import { homeSide, laySkill, planCountry } from './match_plan.ts';
 import { type Earned, isSuper, movesOf } from './moves.ts';
-import { createProgress, type KeptProgress, progress as kept } from './progress.ts';
+import { createProgress, type KeptProgress, placeAfter, progress as kept } from './progress.ts';
 
 export interface CampaignOptions {
   stage: HTMLElement;
@@ -199,7 +199,9 @@ export function openCampaign({ stage, menu, input, address, quality, change, pla
     const won = played.result.ending === 'won';
     const waiting = won ? waitingIn(country) : [];
     // With the cup there is no passport on the page after the match, so the gold lands in the one on the map.
-    const after: MapVisit = !won ? { chosen: country.id } : { ...(isNew ? { fresh: country.id, crowned: country.cup } : {}), ...(isGold && country.cup ? { gilded: country.id } : {}) };
+    const lands = country.cup && (isNew || isGold);
+    const next = placeAfter(countries.map(({ id }) => id), progress.now(), country.id);
+    const after: MapVisit = !won ? { chosen: country.id } : { ...(lands ? {} : { chosen: next }), ...(isNew ? { fresh: country.id, crowned: country.cup } : {}), ...(isGold && country.cup ? { gilded: country.id } : {}) };
     show(async () => {
       const { own, outcome } = afterMatch({
         country, countries, outcome: played, isNew, isGold, progress: progress.now(), mute,

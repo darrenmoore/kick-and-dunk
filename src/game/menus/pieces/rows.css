@@ -5,23 +5,23 @@
   box-sizing: border-box;
   width: 100%;
   height: 4.8em;
-  border: 0.24em solid #6d5ce0;
+  border: 0.24em solid var(--card-edge);
   border-radius: 1.4em;
-  background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%));
-  box-shadow: 0 0.4em 0 rgb(14 4 50 / 75%);
+  background: var(--card);
+  box-shadow: 0 0.4em 0 var(--card-foot);
 }
 #menu .title .piece.row { gap: 1.4em; padding: 0 1.8em; }
 #menu .title .piece.row:has(small) { height: 8em; }
-#menu .title :is(.piece.row, .slider-row) > svg { flex: none; width: 2.8em; height: 2.8em; fill: #ffd21f; color: #ffd21f; }
+#menu .title :is(.piece.row, .slider-row) > svg { flex: none; width: 2.8em; height: 2.8em; fill: var(--yellow); color: var(--yellow); }
 .piece.row .text small { font-size: 1.6em; }
-.piece.row .now { color: #ffe14d; font-size: 1.9em; }
+.piece.row .now { color: var(--yellow); font-size: 1.9em; }
 #menu .title .more-behind svg { display: block; width: 1.8em; height: 1.8em; }
 /* An empty place while it is off, so that it can be seen that there is something to switch on. */
-.piece.row .switch { position: relative; width: 2.6em; height: 2.6em; border: 0.24em solid #8d80e8; border-radius: 50%; background: rgb(10 6 40 / 70%); }
+.piece.row .switch { position: relative; width: 2.6em; height: 2.6em; border: 0.24em solid var(--hole-edge); border-radius: 50%; background: var(--hole); }
 #menu .title .switch .tick { display: none; position: absolute; top: 50%; left: 50%; width: 4.2em; translate: -50% -50%; }
 #menu .title [aria-pressed='true'] .switch .tick { display: block; }
-#menu .title .piece.row[aria-pressed='true'] { border-color: #ffd21f; }
-#menu .title .piece.row:disabled { opacity: 1; background: rgb(24 16 74 / 60%); cursor: default; }
+#menu .title .piece.row[aria-pressed='true'] { border-color: var(--yellow); }
+#menu .title .piece.row:disabled { opacity: 1; background: var(--card-off); cursor: default; }
 #menu .title .piece.row:disabled :is(b, svg) { opacity: 0.55; }
 #menu .title .piece.row:disabled .more-behind { visibility: hidden; }
 
@@ -34,9 +34,9 @@
 .slider-row::after { content: ''; position: absolute; z-index: 2; inset: 0 auto 0 0; width: 25em; }
 /* A browser gives an input a size of letters of its own. */
 .slider-row input { position: absolute; inset: 0; appearance: none; font-size: 1em; margin: 0; padding: 0 2em 0 26em; cursor: pointer; }
-.slider-row input::-webkit-slider-runnable-track { box-sizing: border-box; height: 1.9em; border: 0.2em solid #6d5ce0; border-radius: 1em; background: linear-gradient(90deg, #ff8a1f, #ffd23f) 0 / var(--full) 100% no-repeat, #0d0f22; }
-.slider-row input::-moz-range-track { box-sizing: border-box; height: 1.9em; border: 0.2em solid #6d5ce0; border-radius: 1em; background: linear-gradient(90deg, #ff8a1f, #ffd23f) 0 / var(--full) 100% no-repeat, #0d0f22; }
-.slider-row input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 3.2em; height: 3.2em; margin-top: -0.85em; border: 0.3em solid #14162a; border-radius: 50%; background: #fff; }
-.slider-row input::-moz-range-thumb { box-sizing: border-box; width: 3.2em; height: 3.2em; border: 0.3em solid #14162a; border-radius: 50%; background: #fff; }
+.slider-row input::-webkit-slider-runnable-track { box-sizing: border-box; height: 1.9em; border: 0.2em solid var(--card-edge); border-radius: 1em; background: linear-gradient(90deg, #ff8a1f, var(--yellow)) 0 / var(--full) 100% no-repeat, #0d0f22; }
+.slider-row input::-moz-range-track { box-sizing: border-box; height: 1.9em; border: 0.2em solid var(--card-edge); border-radius: 1em; background: linear-gradient(90deg, #ff8a1f, var(--yellow)) 0 / var(--full) 100% no-repeat, #0d0f22; }
+.slider-row input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 3.2em; height: 3.2em; margin-top: -0.85em; border: 0.3em solid var(--ink); border-radius: 50%; background: white; }
+.slider-row input::-moz-range-thumb { box-sizing: border-box; width: 3.2em; height: 3.2em; border: 0.3em solid var(--ink); border-radius: 50%; background: white; }
 /* Wide as they are, a little bigger is a lot at the sides. */
 #menu .title .piece.row:is(:focus, [data-chosen]) { scale: 1.02; }

@@ -12,6 +12,8 @@ import { effects, graphics } from '../../src/presentation/library/registry.ts';
 import { createBallView } from '../../src/presentation/match/ball.ts';
 import type { BallState } from '../../src/simulation/types.ts';
 import type { Stand } from '../../src/presentation/stand.ts';
+import { isPiece, PIECES } from '../pieces/list.ts';
+import { el } from '../shared/dom.ts';
 
 /** The thing on show. */
 export interface Exhibit {
@@ -207,6 +209,31 @@ export function graphicShelf(layer: HTMLElement): Shelf {
           return age > lastStep && animations().every(({ playState, effect }) =>
             playState === 'finished' || effect?.getComputedTiming().endTime === Infinity);
         },
+        close: () => layer.replaceChildren(),
+      };
+    },
+  };
+}
+
+/** What the menus are made of. In a page of its own inside this one, because the CSS of the menus would change the tool as well. */
+export function menuShelf(layer: HTMLElement): Shelf {
+  return {
+    label: 'Menus',
+    flat: true,
+    items: labels(PIECES),
+    choices: (item) => ({ title: 'How it is', options: isPiece(item) ? Object.fromEntries(PIECES[item].states.map((state) => [state, state])) : {} }),
+    open(item, choice) {
+      const page = el('iframe', { title: 'The piece', className: 'menu-piece' });
+      const load = () => {
+        page.src = `../pieces/#${item}?${encodeURIComponent(choice)}`;
+        layer.replaceChildren(page);
+      };
+      return {
+        play: load,
+        // It waits for a press, as in the game.
+        update() {},
+        stopAt() {},
+        done: false,
         close: () => layer.replaceChildren(),
       };
     },

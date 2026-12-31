@@ -25,6 +25,7 @@ In `src/game/menus/pieces/`, for every page of the game. Use them before drawing
 | `choiceCard()` | One of those, on a page that lays them out itself, as Dress up does. Yellow edge and tick: picked. White ring: where she is |
 | `doorCard()` | A wide card that opens a page: a big picture, a name and a few words. Settings has four |
 | `rows()` with `switchRow()`, `sliderRow()`, `choiceRow()` | Settings, under each other: on or off, how much, or a few choices behind it |
+| `tabButton()`, `lessonCard()`, `groupCard()`, `keyCard()`, `createNameBox()`, `createNumberBox()` | What their names say. See them on the Menus tab |
 | `backButton()` | The one way back, with the key or the button of the pad on it. It puts itself at the top left |
 | `pictureButton()` | A button with a picture: `yellow` for the one that takes her on, `purple` for the rest |
 | `questionPage()` | A page with a gold question and Back. Add the yellow button to it, and the ring starts where the page says |

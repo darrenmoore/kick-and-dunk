@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cfg, resetCfg, setCfg } from '../../src/content/config.ts';
 import type { Command } from '../../src/simulation/types.ts';
 import { only, plainArena, types, versus } from './practice.ts';
@@ -24,11 +24,13 @@ function keeperHasIt(ann: { x: number; z: number }, helped: readonly string[] = 
 
 /** Kim throws it to Ann, who goes on steering like this. The seconds until Ann has it, or null. */
 function throwTo(game: ReturnType<typeof keeperHasIt>, steer: (seconds: number) => Command['move'], most = 3): number | null {
-  const kim = { move: { x: game.ann.position.x - game.kim.position.x, z: game.ann.position.z - game.kim.position.z }, shoot: false, special: false, run: false };
   const command = (move: Command['move']) => ({ move, pass: false, shoot: false, special: false, run: false });
   for (let i = 0; i < 20; i++) game.match.step({ ann: command(steer(0)) });
-  game.match.step({ ann: command(steer(0)), kim: { ...kim, pass: true } });
+  // Kim looks at where Ann is by now.
+  const kim = { move: { x: game.ann.position.x - game.kim.position.x, z: game.ann.position.z - game.kim.position.z }, shoot: false, special: false, run: false };
+  const thrown = game.match.step({ ann: command(steer(0)), kim: { ...kim, pass: true } });
   expect(game.ball.holder).toBeNull();
+  expect(types(thrown)).toContain('throw');
   for (let time = STEP; time < most; time += STEP) {
     game.match.step({ ann: command(steer(time)) });
     if (game.ball.holder === 'ann') return time;
@@ -37,9 +39,14 @@ function throwTo(game: ReturnType<typeof keeperHasIt>, steer: (seconds: number) 
 }
 
 const WAYS = [{ x: 1, z: 0 }, { x: 0.7, z: 0.7 }, { x: 0, z: 1 }, { x: 0, z: -1 }, { x: -1, z: 0 }, STILL];
+/** One to two and a half metres from Kim. */
+const NEAR = [{ x: -7, z: 0 }, { x: -7, z: 1.2 }, { x: -6.2, z: -1 }, { x: -7.6, z: -1.8 }];
 const PLACES = [{ x: -5, z: 0 }, { x: -3, z: -2 }, { x: -1, z: 2 }, { x: 0, z: 0 }];
 
 describe('a throw from her keeper', () => {
+  // A rolled one is in hands.test.ts.
+  beforeEach(() => setCfg('game.keeper.rolls', 0));
+
   it('gets to her while she goes on running, whichever way', () => {
     const got = PLACES.flatMap((at) => WAYS.map((way) => throwTo(keeperHasIt(at), () => way)));
     expect(got.filter((seconds) => seconds !== null).length / got.length).toBeGreaterThanOrEqual(0.95);
@@ -49,6 +56,35 @@ describe('a throw from her keeper', () => {
   it('did not always do so without help', () => {
     const missed = PLACES.flatMap((at) => WAYS.map((way) => throwTo(keeperHasIt(at, []), () => way))).filter((seconds) => seconds === null);
     expect(missed.length).toBeGreaterThan(3);
+  });
+
+  it('is a soft one when she is close: she gets it at once whatever she does next, and is not sent across the pitch', () => {
+    const throws = NEAR.flatMap((at) => WAYS.flatMap((way) => WAYS.map((then) => {
+      const game = keeperHasIt(at);
+      let [jump, was] = [0, undefined as { x: number; z: number } | undefined];
+      const got = throwTo(game, (seconds) => {
+        const now = game.match.state.meeting.ann;
+        if (now && was) jump = Math.max(jump, Math.hypot(now.x - was.x, now.z - was.z));
+        was = now && { x: now.x, z: now.z };
+        return seconds < 0.15 ? way : then;
+      });
+      return { at, way, then, got, jump };
+    })));
+    expect(throws.filter(({ got }) => got === null || got > 1.2)).toEqual([]);
+    expect(Math.max(...throws.map(({ jump }) => jump))).toBeLessThan(1.5);
+  });
+
+  it('is no longer hers to run after once it has gone past her', () => {
+    const game = keeperHasIt({ x: -3, z: 0 });
+    // She is held back, so that it goes by.
+    throwTo(game, () => STILL, 0.1);
+    let helped = 0;
+    for (let i = 0; i < 180 && game.ball.holder === null; i++) {
+      Object.assign(game.ann.position, { x: -3, z: 1.5 });
+      game.match.step({});
+      if (game.match.state.meeting.ann) helped = i / 60;
+    }
+    expect(helped).toBeLessThan(1.2);
   });
 
   it('gets to her when she stops as it is thrown, or lets go of everything', () => {

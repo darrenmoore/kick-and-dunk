@@ -5,7 +5,7 @@ import { type Circumstances, createAttempt, type Defender, tryOften } from '../.
 
 const [arena] = savedArenas();
 if (!arena) throw new Error('No arena');
-const cast = { her: { id: 'ann', team: 'blue' }, them: { id: 'bo', team: 'red' }, keeper: { id: 'lee', team: 'red' } };
+const cast = { her: { id: 'ann', team: 'blue' }, them: { id: 'bo', team: 'red' }, keeper: { id: 'lee', team: 'red' }, mate: { id: 'joe', team: 'blue' } };
 const like = (defender: Defender, keeper?: Circumstances['keeper']): Circumstances => ({ arena, cast, defender, keeper, seed: 1 });
 const STEPS = 60;
 

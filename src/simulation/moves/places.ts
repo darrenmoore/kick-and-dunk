@@ -1,7 +1,8 @@
 import { cfg } from '../../content/config.ts';
 import { headed, headingTo, turnBetween } from '../aim.ts';
 import { type End, insideWalls, type Point } from '../arena_shape.ts';
-import type { Ball } from '../ball.ts';
+import { type Ball, isCaughtBy } from '../ball.ts';
+import { foresee } from '../foresee.ts';
 import { heading, type Runner } from '../player.ts';
 import type { Command, Vec3 } from '../types.ts';
 import type { Look } from './rule.ts';
@@ -47,7 +48,8 @@ export const toGoal = ({ me }: Look, { goal }: End) => apart(me.state.position, 
 
 /** Where she can get her head to a loose ball in time, and in how many seconds. The place that is the easiest to get to and the highest. */
 export function headAt(look: Look, ball: Ball, reach: number): { at: Vec3; seconds: number } | undefined {
-  const { me: { state: { position } }, pathOf } = look;
+  const { me: { state: { id, position } }, pathOf } = look;
+  if (isCaughtBy(ball, id)) return undefined;
   const { soonest, latest, bouncesUnder, quickness, stepAside } = cfg('tricks.head');
   const { height, jumpHeight, gravity } = cfg('game.player');
   const { position: at, velocity } = ball.state;
@@ -77,4 +79,27 @@ export function sideFor({ foes, me }: Look, { goal }: End, { move }: Command): n
   if (Math.abs(move.z) > 0.3) return Math.sign(move.z);
   const keeper = foes.find(({ state: { role, position } }) => role === 'keeper' && Math.abs(position.x - goal.x) < cfg('game.keeper.areaLength'));
   return -Math.sign(keeper?.state.position.z || me.state.position.z) || 1;
+}
+
+/**
+ * When a ball in the air is nearest to being over the ring, if that is near enough to slam it in, and she can be there by then. With `misses`
+ * only for one that would not go in by itself.
+ */
+export function overRing({ me: { state: { position } }, world }: Look, ball: Ball, { hoop }: End, misses: boolean): { seconds: number } | undefined {
+  const { soonest, latest, beside, fastest } = cfg('tricks.slamBack');
+  const perSecond = cfg('game.simulation.stepsPerSecond');
+  const path = foresee(ball, world, latest);
+  // It ends early if it goes in.
+  if (misses && path.length < Math.floor(latest * perSecond)) return undefined;
+  const over = hoop.y + cfg('tricks.dunk.ballOver');
+  let best: { seconds: number } | undefined;
+  let least = beside;
+  path.forEach(({ x, y, z }, i) => {
+    const seconds = (i + 1) / perSecond;
+    const away = Math.hypot(x - hoop.x, y - over, z - hoop.z);
+    if (seconds < soonest || away >= least) return;
+    least = away;
+    best = { seconds };
+  });
+  return best && apart(position, hoop) / best.seconds < fastest ? best : undefined;
 }

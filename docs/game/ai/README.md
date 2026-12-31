@@ -68,6 +68,8 @@ feels unfair however badly it plays. It has the same run button and energy as sh
 
 How hard it is to score is mostly decided by the keepers' reach and what they can hold, `game.keeper` in `game.json`, and by what comes next.
 
+When a match drags they are bolder (`play.bold`): [../surprises/](../surprises/README.md#does-the-match-drag).
+
 ## How a keeper thinks
 
 `goalkeeper.ts`. A shot gets there about as fast as they can see it, so most of it is decided **before** the shot:
@@ -98,6 +100,8 @@ Without moves in the setup nothing in it happens.
 
 - **Only on purpose.** A press of pass, special or run that would start a move is taken away, unless they have chosen it. If not, half of
   what they press would turn into tricks. A dunk or a jump shot comes by itself when they throw (`bots: 'never'` in `moments.ts`).
+  They hold a throw for the green stripe like a kick, with the same mistakes (`aim.barError`, `aim.holdsOn`), and tap it when somebody is close by.
+- **With the ball in the hands** they pass it to a friend by `passing.fromHands`, or put it down again if they were after the goal.
 - **One throw of the dice for each chance.** The chance is `tricks.chance` for getting past somebody and for a Wall Run, `chasing.slides` for a sliding tackle and
   `reactions.heads` for a ball in the air (`bots: 'now'`). It has luck of its own, so that a new move changes nothing else they do.
 - **Never again and again.** A whole team waits `reactions.trickAgainSeconds` after each trick, and the same one comes back little by little

@@ -20,7 +20,7 @@ The big realistic football game, FIFA until 2023. Not a model for ours, but the 
 | Dozens of skill moves on the right stick | Nobody finds them without a list, and the keyboard has no right stick |
 | Fouls, offside and cards | They stop play |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

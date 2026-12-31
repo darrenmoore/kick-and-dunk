@@ -21,7 +21,7 @@ Sports games made for children, with a gang of kids from the street, and on sale
 | Playing with the mouse | One reviewer found it confusing, and in the football game it was the main complaint |
 | Four quarters | Two or three minutes are enough |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

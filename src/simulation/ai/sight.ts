@@ -1,6 +1,7 @@
 import { cfg } from '../../content/config.ts';
 import type { End } from '../arena_shape.ts';
-import type { BallState, MatchState, PlayerState, Vec3 } from '../types.ts';
+import { surpriseCalled } from '../surprises/index.ts';
+import type { BallState, Clock, MatchState, PlayerState, Vec3 } from '../types.ts';
 
 export type SeenPlayer = Pick<PlayerState, 'id' | 'team' | 'role' | 'position' | 'velocity' | 'facing' | 'charge' | 'move'>;
 export type SeenBall = Pick<BallState, 'position' | 'velocity' | 'held' | 'holder' | 'live'>;
@@ -13,6 +14,17 @@ export interface Sight {
   ball: SeenBall;
   /** Seconds since the match began. */
   now: number;
+  /** The friend who gave them the ball and wants it straight back. */
+  asked?: string | undefined;
+  /** Something to run to, and the seconds since it has been there. */
+  prize?: { x: number; z: number; since: number } | undefined;
+  /** Why it is worth trying a hoop now, whatever they like best. */
+  wantsHoop?: boolean;
+  /** Nobody has tried anything for a while, so it is time to. */
+  isBold: boolean;
+  clock: Clock | null;
+  /** The other team has more points. */
+  isBehind: boolean;
   /** Seconds since play last began. Without a clock it never did. */
   sinceWhistle: number;
   /** The end to guard and the end to score in. */
@@ -40,6 +52,7 @@ function fly(ball: SeenBall, seconds: number): SeenBall {
  * whoever was running still is, so it does not trail behind them.
  */
 export function createEyes(id: string, { own, theirs }: { own: End; theirs: End }) {
+  let prizeFrom: { at: object; tick: number } | undefined;
   const past: { players: SeenPlayer[]; balls: SeenBall[] }[] = [];
 
   return (state: MatchState, reactionSeconds: number): Sight | undefined => {
@@ -53,6 +66,9 @@ export function createEyes(id: string, { own, theirs }: { own: End; theirs: End 
     const seen = past[0];
     const me = state.players.find((player) => player.id === id);
     if (!seen || !me) return undefined;
+    const { surprise } = state;
+    if (surprise?.stage !== 'here') prizeFrom = undefined;
+    else if (prizeFrom?.at !== surprise) prizeFrom = { at: surprise, tick: state.tick };
     const late = (past.length - 1) / perSecond;
     const players = seen.players.map((player) => ({ ...player, position: later(player.position, player.velocity, late) }));
     const balls = seen.balls.map((ball) => (ball.held === 'free' ? fly(ball, late) : { ...ball, position: later(ball.position, ball.velocity, late) }));
@@ -65,6 +81,12 @@ export function createEyes(id: string, { own, theirs }: { own: End; theirs: End 
       mates: players.filter((player) => player.team === me.team && player.id !== id),
       foes: players.filter((player) => player.team !== me.team),
       now: state.tick / perSecond,
+      asked: state.asks[id],
+      prize: surprise?.at && prizeFrom ? { ...surprise.at, since: (state.tick - prizeFrom.tick) / perSecond } : undefined,
+      wantsHoop: prizeFrom !== undefined && surprise !== null && surpriseCalled(surprise.id)?.use === 'hoop',
+      isBold: state.dragging >= cfg('ai.play.bold.from'),
+      clock: state.clock,
+      isBehind: Object.values(state.score).some((points) => points > (state.score[me.team] ?? 0)),
       sinceWhistle: state.clock?.phaseTime ?? Infinity,
       own,
       theirs,

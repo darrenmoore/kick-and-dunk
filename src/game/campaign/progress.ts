@@ -108,3 +108,7 @@ export const isChampion = (countries: readonly { id: string; cup?: true }[], { s
 
 /** The first country without a stamp. None once she has been round the world. */
 export const nextPlace = (order: readonly string[], { stamps }: Pick<Progress, 'stamps'>): string | undefined => order.find((id) => !stamps.includes(id));
+
+/** Where she flies after winning in `id`. Once she has been round the world there is no next place, and staying where she is looks as if Next did nothing. */
+export const placeAfter = (order: readonly string[], progress: Pick<Progress, 'stamps'>, id: string): string | undefined =>
+  nextPlace(order, progress) ?? order[(order.indexOf(id) + 1) % order.length];

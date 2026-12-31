@@ -63,7 +63,24 @@ function claps(seconds) {
   return synth.room(0.35, 0.9).done();
 }
 
+/** The same people, all together: one slow clap after another, a little apart as people are. */
+function clapsTogether(seconds, every) {
+  const synth = createSynth(seconds, 72);
+  const { random } = synth;
+  for (let person = 0; person < 60; person++) {
+    const pitch = 800 + random() * 1200;
+    const near = 0.25 + random() ** 3;
+    const late = random() * 0.05;
+    for (let start = 0.05; start < seconds - 0.12; start += every) {
+      synth.hiss({ start: start + late + random() * 0.025, length: 0.03 + random() * 0.02, cutoff: pitch * (0.9 + random() * 0.2), type: 'band', q: 0.55, gain: near * (0.7 + random() * 0.5), attack: 0.0008 });
+    }
+  }
+  return synth.room(0.35, 0.9).done();
+}
+
 const recipes = {
+  /** Nothing has happened for a while, and the stand asks for something. The blend is as long as one clap, so that it goes round in time. */
+  'crowd-come-on': () => makeLoop([clapsTogether(6.75, 0.75)], 0.75),
   /** A stand that claps along, with some of the real cheering a long way behind it. */
   'crowd-claps': () => {
     const long = claps(13.5);

@@ -87,7 +87,7 @@ export function watchForGold(rule: string | undefined, { mine, players }: { mine
   const whose = (player: string): By => (teamOf.get(player) !== teamOf.get(mine) ? 'other' : creditedTo({ plays }, player) === mine ? 'her' : 'friend');
 
   function by(event: MatchEvent): By | undefined {
-    if (!('player' in event) || event.player === null) return undefined;
+    if (!('player' in event) || !event.player) return undefined;
     if (event.type !== 'goal' && event.type !== 'hoop') return whose(event.player);
     if (event.team !== teamOf.get(event.player)) return 'other';
     const from = touched.get(event.ball);

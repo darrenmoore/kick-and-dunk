@@ -48,9 +48,9 @@ export interface Plan {
   /** None in practice. */
   rules?: MatchRules;
   /** A new match with the same everything, such as for a rematch. */
-  start(how?: Partial<Pick<Settings, 'ballHelp' | 'changePlayer'>>): Running;
+  start(how?: Partial<Pick<Settings, 'ballHelp' | 'changePlayer' | 'surprises'>>): Running;
   /** How it stands when she leaves, also in the middle. For the next match against them. */
-  left?(state: MatchState): void;
+  left?(state: MatchState, surprises?: readonly string[]): void;
 }
 
 function chosen<T extends { id: string }>(from: readonly T[], id: string | null, usual: (each: T) => boolean): T {
@@ -147,7 +147,7 @@ export function planGame(mode: Mode, address: URLSearchParams, { her, friend: ot
   return {
     arena, cast, mine: me.id, people, teams: [me.team, theirs], goal: 'right', rules,
     ...(two && friend ? { two } : {}),
-    start({ ballHelp = true, changePlayer = {} } = {}) {
+    start({ ballHelp = true, changePlayer = {}, surprises = true } = {}) {
       const luck = seed();
       const players = cast.map(({ id, team, role }) => ({ id, team, role }));
       const word = address.get('style');
@@ -174,6 +174,8 @@ export function planGame(mode: Mode, address: URLSearchParams, { her, friend: ot
           attacks: { [me.team]: ['right'], [theirs]: ['left'] },
           moves: { [me.team]: moves, [theirs]: theirMoves },
           ...(ballHelp ? { helped: people } : {}),
+          ...(surprises && address.get('surprises') !== 'none' ? { surprises: { last: address.has('seed') ? [] : memory.lastSurprises() } } : {}),
+          ...(isAgainst ? {} : { quickAfter: [theirs] }),
           ...(Object.keys(how).length ? { switching: { people, how } } : {}),
           ...(rival && !isAgainst && favourite !== undefined && theirMoves.includes(favourite) ? { favourites: { [rival.id]: favourite } } : {}),
           ...(help ? { assist: { ...help, ...(fixed === undefined ? {} : { fixed: true }) } } : {}),
@@ -182,7 +184,8 @@ export function planGame(mode: Mode, address: URLSearchParams, { her, friend: ot
         computer: { difficulty, ...(style ? { style } : {}), seed: luck + 1 },
       });
     },
-    left(state) {
+    left(state, seen = []) {
+      memory.keepSurprises(seen);
       // Against a person it says nothing about how she does against the computer.
       if (fixed === undefined && !isAgainst) memory.keep(opponent, afterMatch(memory.against(opponent), me.team, state));
     },

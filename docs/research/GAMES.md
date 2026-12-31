@@ -9,7 +9,7 @@ Every game has a folder with three files:
 - `ideas.md`: what it could look like in our game
 
 **Nothing here is a plan.** Work that the owner has agreed to is in [docs/build/active/](../build/active/). From this research that is
-[catch-and-surprises](../build/active/catch-and-surprises/README.md).
+[catch-and-surprises](../build/done/catch-and-surprises/README.md).
 
 ## The list
 

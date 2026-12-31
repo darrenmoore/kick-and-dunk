@@ -23,7 +23,7 @@ Football on one half of a sports hall, basketball on the other, with one ball. T
 | Walking, double dribble and fouls | Whistles stop play, and an eight-year-old cannot see why |
 | One, two or three points by how it went in | The rules fill a page. Ours fit on a card: goal 1, hoop 2, long hoop 3 |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

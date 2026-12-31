@@ -1,11 +1,11 @@
 // Plays many whole matches without a screen and prints what they were like. Started with tsx, which can read TypeScript:
 //   npx tsx scripts/matches.mjs [how many] [easy|medium|hard|all] [--style=japan|quick|all] [--as=clumsy|masher|owner|green] [--bots] [--side=2]
-//     [--arena=sunset-city] [--size=big] [--seed=1000] [--set=ai.herKeeper=medium] [--assist=0.4] [--sharper=0.3] [--help] [--no-moves] [--knows] [--likes=dodge]
+//     [--arena=sunset-city] [--size=big] [--seed=1000] [--set=ai.herKeeper=medium] [--assist=0.4] [--sharper=0.3] [--help] [--no-moves] [--no-surprises] [--knows] [--likes=dodge]
 // --style=quick is what a quick match is like: one of its styles each time, by luck. Without a style they do what their level says.
 // Blue has a script that plays like a clumsy eight-year-old. --as=masher is the same child who only mashes shoot. --as=owner plays like the owner, --as=green too, but he goes for the green
 // stripe. With --bots the computer plays both sides. Quiet help is off unless --assist or --help is there: --help lets it change during the
 // match as in the game, --assist says how much there is at the start, and without --help it stays that much.
-// Everybody has all moves, as in the game. With --no-moves nobody has any. With --knows whoever plays in blue looks at the hints and now and then
+// Everybody has all moves and there are surprises, as in the game. With --no-moves nobody has any, and with --no-surprises there are none. With --knows whoever plays in blue looks at the hints and now and then
 // does the move that a button would give, as a child does who has learnt them. --likes= is what the first red player likes best. --set= tries another
 // number for a setting, without changing its file, and can be there more than once.
 import { readFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { cfg, setCfg } from '../src/content/config.ts';
 import { isStyle, levelIds, styleIds } from '../src/simulation/ai/numbers.ts';
 import { arenaOfSize } from '../src/presentation/arena/size.ts';
 import { quickStyle } from '../src/game/assist/between.ts';
+import { createHands, handsWords } from '../tests/simulation/hands.ts';
 import { personIn, playMatch, setUp, withoutMoves } from '../tests/simulation/bots.ts';
 
 const words = process.argv.slice(2).filter((word) => !word.startsWith('--'));
@@ -153,8 +154,13 @@ for (const level of levels) for (const laid of styles) {
   const shots = {};
   const help = { ends: 0, sharper: 0 };
   const done = { full: {}, knocks: 0 };
+  const held = [];
+  const came = { here: {}, taken: {}, none: 0 };
+  /** As in the game: never the same one twice running. */
+  let lastOnes = [];
   const tallies = Array.from({ length: count }, (_, i) => {
-    const all = setUp(arena, seed + i * 31, side);
+    const all = { ...setUp(arena, seed + i * 31, side), ...(has('no-surprises') ? {} : { surprises: { last: lastOnes } }) };
+    lastOnes = [];
     const setup = has('no-moves') ? withoutMoves(all) : option('likes') ? { ...all, favourites: { 'red-1': option('likes') } } : all;
     const [keeper, itsStyle] = [watchKeeper(setup, sent), watchStyle(setup, seen)];
     const her = personIn(setup);
@@ -163,13 +169,27 @@ for (const level of levels) for (const laid of styles) {
     const wanted = has('help') || option('assist') !== undefined || option('sharper') !== undefined;
     const assist = who && wanted ? { help: { [her]: Number(option('assist', 0)) }, sharper: Number(option('sharper', 0)), fixed: !has('help') } : undefined;
     let last;
+    const hands = createHands(setup);
+    held.push(hands.tally);
     const tally = playMatch(setup, { difficulty: level, style: laid === 'quick' ? quickStyle(setup.seed) : laid, assist, knows }, who, (state, events) => {
       keeper(events);
       hers(events);
       theirMoves(state, events);
       itsStyle(state, events);
+      for (const event of events) {
+        if (event.type !== 'surprise') continue;
+        if (event.stage === 'here') {
+          lastOnes.push(event.surprise);
+          came.here[event.surprise] = (came.here[event.surprise] ?? 0) + 1;
+        } else if (event.stage === 'taken') {
+          const by = `${event.surprise} ${event.team}`;
+          came.taken[by] = (came.taken[by] ?? 0) + 1;
+        }
+      }
+      hands.step(state, events, 1 / perSecond);
       last = state;
     });
+    if (!lastOnes.length) came.none++;
     help.ends += last.help[her] ?? 0;
     help.sharper += last.sharper;
     return tally;
@@ -183,6 +203,8 @@ for (const level of levels) for (const laid of styles) {
   console.log(`  scores in a match: ${average(scores).toFixed(1)} (${Math.min(...scores)} to ${Math.max(...scores)})`);
   console.log(`  longest match ${Math.max(...tallies.map(({ seconds }) => seconds)).toFixed(0)} s, longest nobody touched the ball ${Math.max(...tallies.map(({ untouched }) => untouched)).toFixed(1)} s`);
   console.log(`  the blue keeper's ball got to the first blue player ${Math.round((100 * sent.toHer) / sent.all)}% of the time`);
+  console.log(`  ${handsWords(held)}`);
+  if (!has('no-surprises')) console.log(`  surprises: ${Object.entries(came.here).map(([id, many]) => `${id} ${many}`).join(', ')}, none in ${came.none} matches. Who had them: ${Object.entries(came.taken).map(([by, many]) => `${by} ${many}`).join(', ')}`);
   if (has('help')) console.log(`  quiet help at the end ${(help.ends / count).toFixed(2)}, and the others sharper by ${(help.sharper / count).toFixed(2)}`);
   for (const team of ['blue', 'red']) {
     const line = ['goal', 'hoop', 'kick', 'throw', 'pass', 'save', 'dive', 'tackled', 'missed tackle', 'stumble', 'catch'].map((what) => `${what} ${each(tallies, team, what)}`);

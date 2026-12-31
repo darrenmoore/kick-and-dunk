@@ -21,7 +21,7 @@ Mario's basketball. You bounce the ball over panels on the floor to collect coin
 | Drawing a pattern on the screen for a special shot | We have buttons, and it stops play |
 | Shells and bananas | They knock people over. Left out of our plan |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

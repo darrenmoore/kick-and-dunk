@@ -80,7 +80,10 @@ export function createOwner(setup: MatchSetup, player: string, seed: number, sho
       if (blocker) move = toward(way * 0.7, z >= blocker.position.z ? 1 : -1);
       command.move = move;
       if (ball.held === 'hands' || (plan.throws && out < plan.from + 3)) {
-        if (ball.held === 'hands') return (command = { ...command, move: toward(goal - x, -z), shoot: out < 8 });
+        if (ball.held === 'hands') {
+          if (out < 8 && shots === 'in the green') holding = plan.held;
+          return (command = { ...command, move: toward(goal - x, -z), shoot: out < 8 });
+        }
         return (command = { ...command, special: true });
       }
       if (out < plan.from || (near < 1.1 && out < 7.5)) {

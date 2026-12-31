@@ -24,7 +24,7 @@ Start with the first list. It is enough whenever a rule that is there already do
 ## A new rule
 
 1. **`src/simulation/moves/<rule>.ts`**, with a line in `index.ts`. `jump_shot.ts` is the smallest, `dunk.ts` one that flies and carries the
-   ball, `over.ts` one that goes on after the ball has left.
+   ball, `over.ts` one that goes on after the ball has left, and `lob.ts` one for two people.
 2. A rule is a function that is called at the press. It gets a `Stage`: her, the ball, the numbers, and `take`, `send`, `throwIt` and `worked`. It gives
    back a `Plan`, in which everything may be left out. `rule.ts` describes each part. What it has to remember stays in variables of the function.
 3. What happens at the hit goes in `act()`. With a `windUp` of 0 that is in the same step as the press.
@@ -40,6 +40,8 @@ Start with the first list. It is enough whenever a rule that is there already do
 3. `bots` and `seeks` say what the computer's players make of it: [ai](../ai/README.md).
 4. **A scene in `scenes.ts`**: where she, the ball and somebody else stand, and what is pressed before. The page, the tests and learning a move all use
    it. Without one the page says that it cannot show the move.
+   With `friend: true` in the entry there is somebody of her team as well, who gives the ball back when asked. `holds` names a button that is down already as the
+   moment comes, such as Shoot for a fake: a lesson holds it for her.
 5. **Words in `moves` in `content/config/training.json`**, for the coach: what it is called and what she says while it is learnt. Without them it has
    no lesson. [How lessons work](../training/README.md).
 6. Look at [the balance](../ai/README.md) again. A move that scores changes every level.

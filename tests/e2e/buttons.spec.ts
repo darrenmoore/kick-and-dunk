@@ -124,12 +124,16 @@ async function wrongOn(page: Page, name: string, { isCollection = false, hasNoBa
   // Whatever is under the mouse is drawn bigger too.
   await page.mouse.move(0, 0);
   await expect(page.locator(`${PLACES} button:enabled:not([inert] *)`).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  // The page before may still be there for a moment. One that never gets a way back is told of below.
+  if (!hasNoBack) await page.locator(`${PLACES} [data-back]:not([inert] *)`).filter({ visible: true }).first().waitFor({ timeout: 5_000 }).catch(() => {});
   await expect(page.locator('.wipe')).toHaveCount(0, { timeout: 30_000 });
   await gameTime(page, 700);
   // Whatever is chosen is drawn bigger, and grows over its neighbours.
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
   await gameTime(page, 300);
   await untilStill(page);
+  // For looking at them all before and after a change: PICTURES=temp/screenshots/before npx playwright test buttons
+  if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/${name.replace(/[^\w ]/g, '')}.png` });
   const found = await page.evaluate(({ least, most, hasNoBack, around, places }) => {
     const seen = (what: string) => [...document.querySelectorAll<HTMLElement>(what.split(',').map((each) => `${places} ${each.trim()}:not([inert] *)`).join())].filter((each) => each.checkVisibility({ visibilityProperty: true }));
     const wordsOf = (each: HTMLElement) => (each.ariaLabel ?? each.innerText).replace(/\s+/g, ' ');
@@ -178,6 +182,42 @@ async function wrongOn(page: Page, name: string, { isCollection = false, hasNoBa
   return found.wrong.map((each) => `${name}: ${each}`);
 }
 
+/**
+ * What cannot be reached with only the arrow keys. A controller goes the same way: both are in navigate.ts. Every way is tried once from everything
+ * that has been reached, beginning where the ring comes back after it had gone.
+ */
+async function outOfReach(page: Page, name: string): Promise<string[]> {
+  const all = () => page.evaluate((places) => {
+    const seen = [...document.querySelectorAll<HTMLElement>(['button', 'a', 'input'].map((each) => `${places} ${each}:not([inert] *)`).join())]
+      .filter((each) => each.checkVisibility({ visibilityProperty: true }) && !each.matches(':disabled, .tab:not([aria-current])'));
+    // A number that changes is still the same button.
+    return seen.map((each) => ({ label: (each.ariaLabel ?? each.innerText).replace(/[\s\d]+/g, ' ').trim(), isHere: each === document.activeElement }));
+  }, PLACES);
+  const wanted = new Set((await all()).map(({ label }) => label));
+  const here = async () => (await all()).find(({ isHere }) => isHere)?.label;
+  // Another tab opens as soon as the ring is on it, and then this is another page. So it begins at the open one.
+  const tab = page.locator(`${PLACES} .tab[aria-current]`);
+  const isTabbed = await tab.count() > 0;
+  if (isTabbed) await tab.focus();
+  else await page.keyboard.press('ArrowDown');
+  const reached = new Set<string>();
+  const first = await here();
+  const waiting = [first];
+  for (let from = waiting.pop(); from !== undefined; from = waiting.pop()) {
+    if (reached.has(from)) continue;
+    reached.add(from);
+    if ([...wanted].every((each) => reached.has(each))) break;
+    for (const way of isTabbed && from === first ? ['ArrowDown'] : ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft']) {
+      await page.evaluate(([places, label]) => [...document.querySelectorAll<HTMLElement>(['button', 'a', 'input'].map((each) => `${places} ${each}:not([inert] *)`).join())]
+        .find((each) => each.checkVisibility({ visibilityProperty: true }) && (each.ariaLabel ?? each.innerText).replace(/[\s\d]+/g, ' ').trim() === label)?.focus(), [PLACES, from] as const);
+      await page.keyboard.press(way);
+      const to = await here();
+      if (to !== undefined && !reached.has(to)) waiting.push(to);
+    }
+  }
+  return [...wanted].filter((each) => !reached.has(each)).map((each) => `${name}: the arrow keys do not get to "${each}"`);
+}
+
 /** What is left to press, coming from the page before, or undefined if this one does not begin with the same presses. */
 function onwards(last: Asked | undefined, { address, kept, presses = [], before }: Asked): readonly RegExp[] | undefined {
   const pressed = last?.presses ?? [];
@@ -204,7 +244,7 @@ for (const [part, pages] of Object.entries(PAGES)) {
       }
       for (const press of left ?? asked.presses ?? []) await page.getByRole('button', { name: press }).first().click({ timeout: 30_000 });
       await asked.before?.(page);
-      wrong.push(...await wrongOn(page, name, asked));
+      wrong.push(...await wrongOn(page, name, asked), ...await outOfReach(page, name));
       last = asked;
     }
     expect(wrong).toEqual([]);

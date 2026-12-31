@@ -1,7 +1,7 @@
 # Mini games: how to build them
 
 Written on 30 December 2026 after reading the code, for whoever builds this. What each game does is in [games.md](games.md). **Check a file named here before
-you build on it:** `design` and `catch-and-surprises` come first and will move things.
+you build on it:** `design` and `catch-and-surprises` were built after this was written and have moved things.
 
 ## The idea in short
 
@@ -239,7 +239,7 @@ None of this comes along by itself. Offer it to the owner when the piece is ther
 | The ring where a ball arrives | Meeting a high pass, and heading |
 | Things that topple | Cones, bins and signs round the pitch that fall over when they are hit |
 | Tiles | The star tiles in [jump-ball-and-stars](../jump-ball-and-stars/README.md) |
-| Balls of another size | A giant or tiny ball as a surprise in [catch-and-surprises](../../active/catch-and-surprises/README.md) |
+| Balls of another size | A giant or tiny ball as a surprise in [catch-and-surprises](../../done/catch-and-surprises/README.md) |
 | Best scores | A record for matches: fastest goal, longest hoop |
 | Rounds with a countdown and a winner | Challenges in Practice |
 

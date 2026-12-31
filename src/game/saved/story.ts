@@ -259,7 +259,7 @@ export function storyOf(game: SavedGame): Story {
     for (const { player, how, step } of losses) if (nameFor(player, step) === id) lost[how] = (lost[how] ?? 0) + 1;
     const ways = new Map<string, Shot[]>();
     for (const { shot } of hers) if (shot) ways.set(habitOf(shot), [...ways.get(habitOf(shot)) ?? [], shot]);
-    const count = (type: SavedEvent['type']) => events.filter((event) => event.type === type && 'player' in event && event.player !== null && nameFor(event.player, event.step) === id).length;
+    const count = (type: SavedEvent['type']) => events.filter((event) => event.type === type && 'player' in event && event.player && nameFor(event.player, event.step) === id).length;
     return {
       player: id, team, shots, lost,
       charges: Object.fromEntries([...charges].filter(([, { taken }]) => taken)),

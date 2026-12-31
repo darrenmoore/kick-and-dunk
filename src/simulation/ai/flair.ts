@@ -13,7 +13,7 @@ const COMING = 6;
 /** What a team likes to do on the way to the goal: play it off the wall or back to the keeper, swerve, show off. */
 export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
   /** Made up afresh each time it gets the ball, and each used once. */
-  let likes = { wall: false, keeper: false, early: false, showsOff: false };
+  let likes = { wall: false, keeper: false, early: false, fromHands: false, showsOff: false };
   let side = 1;
   let swervesUntil = 0;
   let juggles: number | null = null;
@@ -28,7 +28,7 @@ export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
     start(sight: Sight): void {
       const { passing, tricks: { showsOff } } = mind.skill;
       const wants = (chance: number) => mind.random() < chance;
-      likes = { wall: wants(passing.wallPass), keeper: wants(passing.toKeeper), early: wants(passing.early), showsOff: wants(showsOff) };
+      likes = { wall: wants(passing.wallPass), keeper: wants(passing.toKeeper), early: wants(passing.early), fromHands: wants(passing.fromHands), showsOff: wants(showsOff) };
       if (tricks.looksFor('wall', sight.now)) likes.wall = true;
       side = sight.me.position.z > 0 ? 1 : -1;
       swervesUntil = 0;
@@ -45,10 +45,12 @@ export function createFlair(arena: Arena, mind: Mind, tricks: Tricks) {
         if (ball.held !== 'hands') juggles = null;
         else return now < juggles && !pressed ? { note: 'show off', to: ahead, pace: 0.6 } : { note: 'put it down again', to: ahead, tap: 'special' };
       }
-      if (ball.held === 'hands') return undefined;
-      const { wall, keeper, early, showsOff } = likes;
-      const free = (early || pressed) && now > gotAt + cfg('ai.play.pass.looksSeconds') ? bestMate({ from: ball.position, mates, foes, direction: theirs.direction, prefers: mind.people() }) : undefined;
+      const { wall, keeper, early, fromHands, showsOff } = likes;
+      const inHands = ball.held === 'hands';
+      const free = ((inHands ? fromHands : early) || pressed) && now > gotAt + cfg('ai.play.pass.looksSeconds') ? bestMate({ from: ball.position, mates, foes, direction: theirs.direction, prefers: mind.people() }) : undefined;
       if (free) return { note: 'pass', aim: free.position, tap: 'pass' };
+      // Everything below is for the feet.
+      if (inHands) return undefined;
       if (wall && isNear(sight, COMING) && isFar(sight) && arena.pitch.width / 2 - Math.abs(at.z) < cfg('game.wallPass.near')) {
         likes.wall = false;
         return { note: 'wall pass', aim: { x: at.x + theirs.direction, z: at.z + side }, tap: 'pass' };

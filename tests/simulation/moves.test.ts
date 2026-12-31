@@ -7,8 +7,9 @@ import { replay } from '../../src/game/saved/replay.ts';
 import { createRandom } from '../../src/core/random.ts';
 import { createBots } from '../../src/simulation/ai/bot.ts';
 import { isLevel, type Level, levelIds } from '../../src/simulation/ai/numbers.ts';
+import { arenaShape } from '../../src/simulation/arena_shape.ts';
 import { createMatch } from '../../src/simulation/match.ts';
-import { countMove, forgetCombo, newHype } from '../../src/simulation/moves/hype.ts';
+import { afterShot, countMove, forgetCombo, newHype } from '../../src/simulation/moves/hype.ts';
 import { momentCalled } from '../../src/simulation/moves/moments.ts';
 import { arrange, type Arranged } from '../../src/simulation/moves/scenes.ts';
 import type { Command, MatchEvent, MatchRules, MatchSetup, PlayerState } from '../../src/simulation/types.ts';
@@ -32,6 +33,7 @@ function scene(id: string, { moves, rules, setup: change, seed = 3, without = []
     arena: plainArena(), seed, points,
     players: [
       { id: 'ann', team: 'blue', role: 'player' as const }, { id: 'bo', team: 'red', role: 'player' as const }, { id: 'lee', team: 'red', role: 'keeper' as const },
+      ...(momentCalled(cfg('moves')[id]?.moment ?? '')?.friend ? [{ id: 'joe', team: 'blue', role: 'player' as const }] : []),
     ].filter((each) => !without.includes(each.id)),
     attacks: { blue: ['right'], red: ['left'] },
     moves: moves ?? { blue: [id], red: [id] },
@@ -99,7 +101,7 @@ describe('every move', () => {
     if (!clock) throw new Error('No clock');
     clock.seconds = 0.01;
     game.play(0.1);
-    expect(game.match.state.players.map(({ move }) => move)).toEqual([null, null, null]);
+    expect(game.match.state.players.filter(({ move }) => move)).toEqual([]);
   });
 
   it('is left out when nobody knows it, and the button does what it always did', () => {
@@ -199,6 +201,97 @@ describe('getting past somebody', () => {
   });
 });
 
+describe('Slam It Back', () => {
+  it('slams in her own throw that was going to miss', () => {
+    const { press, play, events } = scene('slam-it-back', { without: ['lee'] });
+    press();
+    play(1.5);
+    expect(only(events, 'hoop')).toMatchObject([{ player: 'ann', move: 'slam-it-back' }]);
+  });
+
+  it('does not get the ball at her feet as she takes off under it', () => {
+    const { ann, ball, press, play, events } = scene('slam-it-back', { without: ['lee'], at: { out: 3.2, z: 0 } });
+    // Coming back off the board towards her, low enough to run onto.
+    Object.assign(ann.position, { x: ball.position.x - 0.5, z: ball.position.z });
+    press();
+    play(1.5);
+    expect(types(events)).not.toContain('control');
+    expect(only(events, 'hoop')).toHaveLength(1);
+  });
+
+  it('says nothing about a throw that goes in by itself', () => {
+    const { ann, ball, match, step } = scene('slam-it-back', { without: ['lee'] });
+    const [, right] = arenaShape(plainArena()).ends;
+    if (!right) throw new Error('No hoop');
+    const { hoop } = right;
+    Object.assign(ball, { position: { x: hoop.x, y: hoop.y + 1.2, z: hoop.z }, velocity: { x: 0, y: 1, z: 0 } });
+    for (let i = 0; i < 60 && ball.live; i++) {
+      step();
+      expect(ann.can.shoot).toBeUndefined();
+    }
+    expect(match.state.score.blue).toBeGreaterThan(0);
+  });
+});
+
+describe('Give and Go', () => {
+  const GIVES_BACK = { ...STILL, pass: true };
+  it('counts when the friend has sent it back to her', () => {
+    const { match, press, step, events, ann } = scene('give-and-go', { without: ['lee', 'bo'] });
+    press();
+    expect(only(events, 'trick')).toEqual([]);
+    for (let i = 0; i < seconds(1.6) && ann.ball === null; i++) {
+      const joe = match.state.players.find(({ id }) => id === 'joe');
+      step({ move: { x: 1, z: 0 } }, joe && joe.ball !== null && match.state.asks.joe ? { joe: GIVES_BACK } : {});
+    }
+    expect(ann.ball).not.toBeNull();
+    expect(only(events, 'trick')).toMatchObject([{ player: 'ann', move: 'give-and-go' }]);
+    expect(match.state.asks).toEqual({});
+  });
+
+  it('is over after a while with a friend who keeps the ball', () => {
+    const { match, press, play, events } = scene('give-and-go', { without: ['lee', 'bo'] });
+    press();
+    expect(match.state.asks).toEqual({ joe: 'ann' });
+    play(cfg('tricks.giveAndGo.asksSeconds') + 0.1);
+    expect(match.state.asks).toEqual({});
+    expect(only(events, 'trick')).toEqual([]);
+  });
+});
+
+describe('Fake Shot', () => {
+  it('keeps the ball, runs off with it, and shoots only after Shoot was let go', () => {
+    const { ann, play, events, move } = scene('fake-shot', { without: ['lee'] });
+    const from = { ...ann.position };
+    play(0.05, { move, shoot: true, run: true });
+    play(0.6, { move, shoot: true });
+    expect(types(events)).not.toContain('kick');
+    expect(ann).toMatchObject({ ball: 0, charge: 0 });
+    expect(Math.hypot(ann.position.x - from.x, ann.position.z - from.z)).toBeGreaterThan(1.5);
+    play(0.3, { move });
+    play(0.2, { move, shoot: true });
+    expect(ann.charge).toBeGreaterThan(0);
+  });
+});
+
+describe('Alley-oop', () => {
+  it('is slammed in by the friend, and is the trick of who threw it', () => {
+    const { press, play, events } = scene('alley-oop', { without: ['lee', 'bo'] });
+    press();
+    play(2);
+    expect(only(events, 'hoop')).toMatchObject([{ player: 'joe', move: 'alley-dunk' }]);
+    expect(only(events, 'trick')).toMatchObject([{ player: 'ann', move: 'alley-oop' }]);
+  });
+
+  it('needs a friend by the hoop', () => {
+    const { ann, match, step } = scene('alley-oop', { without: ['lee', 'bo'] });
+    const joe = match.state.players.find(({ id }) => id === 'joe');
+    if (!joe) throw new Error('No Joe');
+    joe.position.x = 0;
+    step();
+    expect(ann.can.pass).toBeUndefined();
+  });
+});
+
 it('a sliding tackle wins the ball from further away than a plain one', () => {
   const game = scene('sliding-tackle');
   const bo = find(game, 'bo');
@@ -262,12 +355,33 @@ describe('combo and Hype', () => {
     expect(hype.count).toBe(1);
   });
 
+  it('gives less for the same move each time, and in the end nothing, however long she waits in between', () => {
+    const hype = newHype();
+    const again = () => {
+      forgetCombo(hype, cfg('tricks.combo.seconds') + 0.1);
+      return countMove(hype, 'a', 100).points;
+    };
+    expect([again(), again(), again(), again(), again(), again()]).toEqual([100, 25, 13, 6, 0, 0]);
+    // Something else is worth all of it, and so is the first one after that.
+    expect(countMove(hype, 'b', 100).points).toBeGreaterThanOrEqual(100);
+    expect(countMove(hype, 'a', 100).points).toBeGreaterThanOrEqual(100);
+  });
+
+  it('is fresh again after a shot, but a shot is no other move for the combo', () => {
+    const hype = newHype();
+    countMove(hype, 'a', 100);
+    countMove(hype, 'a', 100);
+    afterShot(hype);
+    expect(countMove(hype, 'a', 100).points).toBe(100);
+    expect(hype.count).toBe(1);
+  });
+
   it('is forgotten after a while, but the bar stays', () => {
     const hype = newHype();
     countMove(hype, 'a', 100);
     const { full } = hype;
     forgetCombo(hype, cfg('tricks.combo.seconds') + 0.1);
-    expect(hype).toEqual({ full, count: 0, last: null, left: 0 });
+    expect(hype).toMatchObject({ full, count: 0, left: 0 });
     expect(full).toBeGreaterThan(0);
   });
 

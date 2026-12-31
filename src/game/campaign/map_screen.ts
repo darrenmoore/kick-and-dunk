@@ -9,7 +9,7 @@ import { colorOf, teamPicture } from '../arcade/pictures.ts';
 import { herTeam } from '../arcade/choice.ts';
 import { openMenu } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
-import { newMark, pictureButton, replay, wayOn } from '../menus/pieces/button.ts';
+import { badgeButton, newMark, pictureButton, replay, wayOn } from '../menus/pieces/button.ts';
 import { openChoices } from '../menus/pieces/choices.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
@@ -130,11 +130,8 @@ export function createMap({ stage, menu, input, quality, mute, countries, progre
       onBack: () => done(mine, ourTeam),
     });
   }
-  const ourTeam = el('button', { type: 'button', className: 'purple our-team', ariaLabel: `Our team: ${team(mine).label}` });
-  ourTeam.innerHTML = `<span class="badge-round">${teamPicture(mine)}</span>`;
-  ourTeam.style.setProperty('--team', colorOf(mine));
-  ourTeam.append('Our team');
-  ourTeam.addEventListener('click', chooseTeam);
+  const ourTeam = badgeButton('Our team', { badge: teamPicture(mine), color: colorOf(mine) }, 'purple our-team', chooseTeam);
+  ourTeam.ariaLabel = `Our team: ${team(mine).label}`;
   const screen = el('section', { className: 'title tour', ariaLabel: 'The map' }, name, el('div', { className: 'about-match' }, kind, words),
     el('div', { className: 'way' }, before.element, el('ol', { className: 'route' }, ...stops.values()), after.element), play, passport, ...(isOwnTeam(mine) ? [] : [ourTeam]), backButton(input));
   menu.replaceChildren(screen);

@@ -118,9 +118,17 @@ the computer. The numbers are `game.receive`.
 - **A ball knows who it is for** (`meantFor` on `Ball`) from a pass, or a keeper's throw to a teammate, until somebody touches it. A keeper's long kick is for
   nobody.
 - **The place is where they can first meet it**, from `foresee.ts`, looked at again ten times a second. It is in `state.meeting`, and the drawing shows it as the
-  person's own ring, which closes as the ball comes.
+  person's own ring, which closes as the ball comes. It slides to a new place and fades (`cues.meeting`), and the ring under the ball is away meanwhile.
 - **With the stick still, or roughly that way, they run there.** Steering more than `letGoDegrees` away from both the place and the ball lets go at once, and
   steering back takes hold again. Whoever goes on running as they were when the ball was sent has not said no yet: that counts only after `sameSeconds`.
+- **What leaves a hand is caught in a hand.** A throw to a teammate has `toHands`, and `isCaughtBy()` says whose it is. A press a moment too soon only catches
+  it, and it is no header either. A steal out of the hands stays there, and after a hoop the kick-off starts in the hands. A keeper rolls some of what they give
+  out along the ground instead (`keeper.rolls`), which goes to the feet. That luck is drawn in `pass()` and never in `planPass()`, because the hints ask
+  `planPass()` for every picture. `node scripts/hands.mjs` counts the time in the hands in games that were played.
+- **A ball that has gone past is no longer theirs.** Further than `past.metres` from the nearest it has been, for `past.seconds`, and the help stops. Without
+  this it sent them to wherever the ball ended up, at the other end of the pitch.
+- **A keeper throws softly to somebody close by** (`throwVelocity()`): never quicker than `keeper.throwSoonest`, at most `throwAhead` of the distance in front of
+  them, and never at a wall. A fast one flies past before anybody can turn.
 - **It only steers.** Nobody runs faster, and anybody may get there first. They do reach a little further for it (`reach`), and a pass goes a little ahead of
   somebody who runs (`lead`).
 - **A loose ball that is for nobody** pulls a little (`loose`), only close by, and only somebody who is on the way there already.
@@ -180,7 +188,11 @@ diamond for the others. Practice, lessons and saved games have none: `createMatc
   same function, through `match.passNow()`, so they cannot promise something else.
 - **A pass that has left somebody cannot be hooked back** by an opponent who is behind it already (`isPast()` in `match.ts`). It starts within
   reach of whoever presses the passer, who took it in the very step it was played. In front of it they still get it.
-- **How a shot was let go is in the `kick` event** as `timing`: `perfect` in the green stripe, `wild` past it, or nothing. Drawing and
+- **A throw at the hoop leaves when Shoot is let go,** with the same bar as a kick (`letGo()` in `match.ts`). A tap is an ordinary throw. In the green it is
+  surer and a little higher (`aim.held`), and past it it may go anywhere round the hoop. It never goes further. She walks slowly meanwhile, can be tackled, and
+  when the seconds in her hands are up it goes by itself. A dunk still starts at the press, and never when
+  Shoot is let go: whoever held on and walked up to the hoop got twice as many. A moment with `whenLetGo` starts when the button is let go.
+- **How a shot was let go is in the `kick` or `throw` event** as `timing`: `perfect` in the green stripe, `wild` past it, or nothing. Drawing and
   sound go by that and work nothing out again. The stripe on the bar asks `bestMoment()`, the same function the shot does. No shot goes
   to the same place twice: `game.shot.off` is how many metres it may miss by, thrown with the seed of the match.
 - **Every way to score has a price.** Each of these was once a sure goal or a dead end, and `tests/simulation/fair-chances.test.ts` watches them.

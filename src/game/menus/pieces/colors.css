@@ -1,0 +1,78 @@
+/*
+ * Every colour of the menus, by what it is for. A page uses these names and never a number: tests/unit/menu-pieces.test.ts. The tools have the same ones,
+ * through tools/shared/style.css. Drawings have colours of their own.
+ */
+:root {
+  --ink: #14162a;
+  --slate: #1e2140;
+  --raised: #2e3260;
+  --raised-more: #3b4079;
+  --line: #474d8c;
+  --text: #f4f5ff;
+  --soft: #b9bfec;
+  --cyan: #45dcff;
+
+  /* Words that matter, and the edge of whatever is picked, switched on or learnt. */
+  --yellow: #ffd23f;
+  --yellow-foot: #a65a00;
+  --yellow-glow: rgb(255 200 60 / 55%);
+
+  /* The one button that takes her on. */
+  --gold: linear-gradient(#fff07a, #ffd21f 45%, #ffb300 55%, #ff9500);
+  --gold-edge: #fff3b0;
+  --gold-rim: #ff7a00;
+  --gold-foot: #a63c00;
+  --gold-glow: rgb(255 150 0 / 60%);
+  --on-gold: #3a1405;
+
+  /* Everything else to press, and the panels that cards lie on. */
+  --purple: linear-gradient(#7b45e6, #4c1fae);
+  --purple-edge: #c99bff;
+  --purple-foot: #250a63;
+  --panel: linear-gradient(rgb(72 34 160 / 96%), rgb(38 14 104 / 96%));
+  --panel-foot: rgb(20 4 60 / 45%);
+  --sign: #5a2ad0;
+
+  /* Back, and nothing else. */
+  --pink: #ff3fb4;
+  --pink-foot: #7a0f60;
+  /* Something new. */
+  --new: #ff4fb4;
+
+  /* A button that no page has made anything of. */
+  --plain: linear-gradient(rgb(37 34 92 / 94%), rgb(15 12 48 / 94%));
+  --plain-glow: 0 0 12px rgb(50 190 255 / 40%), inset 0 0 12px rgb(50 150 255 / 30%);
+
+  /* Cards, rows and boxes. */
+  --card: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%));
+  --card-edge: #6d5ce0;
+  --card-foot: rgb(14 4 50 / 75%);
+  --card-off: rgb(24 16 74 / 60%);
+  --card-words: #cfc8ff;
+  --sky: radial-gradient(circle at 50% 28%, #fff, #a8dcff 72%, #7cc0f8);
+  --hole: rgb(10 6 40 / 70%);
+  --hole-edge: #8d80e8;
+
+  /* What somebody says, on white. */
+  --plum: #2a1259;
+  --says-name: #7a2fd6;
+
+  /* A key, on white, and the one that is held down now. */
+  --key: #14122e;
+  --key-foot: #c4c8e6;
+  --key-asked: #d39a00;
+  --held: #6dff9c;
+  --held-foot: #1fae55;
+
+  /* Over the picture behind a page. */
+  --night: rgb(22 8 62 / 72%);
+  --night-deep: linear-gradient(rgb(34 14 96 / 96%), rgb(92 34 156 / 94%));
+  --shade: rgb(20 4 60 / 65%);
+  /* Words that lie on a picture. */
+  --word-band: rgb(20 8 60 / 86%);
+  --word-fade: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent);
+  --word-won: linear-gradient(90deg, #ff3fa4, rgb(160 40 220 / 95%));
+  --hint: rgb(20 14 48 / 90%);
+  --hint-edge: #a04be8;
+  --face: radial-gradient(circle at 50% 28%, #fff, #d9c2ff 72%, #b18cf0);
+}

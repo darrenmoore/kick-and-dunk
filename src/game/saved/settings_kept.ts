@@ -11,9 +11,9 @@ type Group = Record<string, unknown>;
 type Path = Parameters<typeof cfg>[0];
 
 /** What `src/simulation/` reads. A test looks for anything that is missing here. */
-export const PLAYED_BY = ['game', 'ai', 'difficulty', 'arenas.backboard', 'tricks', 'moves'] as const satisfies readonly Path[];
+export const PLAYED_BY = ['game', 'ai', 'difficulty', 'arenas.backboard', 'tricks', 'moves', 'surprises'] as const satisfies readonly Path[];
 /** Parts of those that are only for the eye. A star is for every move. */
-export const ONLY_LOOKS: readonly string[] = ['game.cues', 'game.tuning', 'game.settings', 'game.pixelRatio', 'game.light', 'difficulty.tuning', 'difficulty.says', 'tricks.sliders', 'moves.*.cues', 'moves.*.name'];
+export const ONLY_LOOKS: readonly string[] = ['game.cues', 'game.tuning', 'game.settings', 'game.pixelRatio', 'game.light', 'difficulty.tuning', 'difficulty.says', 'tricks.sliders', 'moves.*.cues', 'moves.*.name', 'surprises.looks', 'surprises.sounds'];
 const onlyLooks = (path: string): boolean => ONLY_LOOKS.includes(path.replace(/^moves\.[^.]+\./, 'moves.*.'));
 
 const isGroup = (value: unknown): value is Group => typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -87,6 +87,11 @@ only for `mirrored()`: the picture in the sky (`effects/shared/pictures.ts`) kno
 Write a `Shelf` in `tools/library/shelves.ts` and add it to `shelves` in `main.ts`. `Exhibit` there says what it has
 to be able to do.
 
+## A piece of a menu
+
+The Menus tab shows `/tools/pieces/`, a page of its own, because the CSS of the menus would change the tool as well. The names and states are in
+`tools/pieces/list.ts`, and how each is made in `main.ts` there. The rules are in [../style/](../style/README.md#where-it-is-made).
+
 ## Look at it
 
 The address goes straight to one thing, one choice, one view and one moment:

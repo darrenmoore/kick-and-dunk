@@ -202,7 +202,7 @@ it('comes out the same when a match with many changes is played again from what 
 describe('what is told afterwards', () => {
   it('gives a score to whoever pressed the button, at the end and in the saved game', () => {
     let asSomebodyElse = 0;
-    for (const seed of [5, 6, 7, 8]) {
+    for (const seed of [5, 6, 7, 8, 9]) {
       const recipe: Recipe = {
         ...recipeFor(['blue-1', 'blue-2'], { 'blue-1': 'button', 'blue-2': 'itself' }, { side: 4, seed }), computer: { difficulty: 'easy', seed },
       };

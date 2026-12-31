@@ -1,0 +1,13 @@
+{
+  "version": 1, "id": "give-and-go", "name": "Give and Go",
+  "moment": "just-gave", "does": "give-and-go", "hint": "Get it back!",
+  "points": 100, "countsWhen": "done",
+  "numbers": { "windUp": 0, "recovery": 0.1, "reach": 0, "power": 0, "speed": 0 },
+  "clip": "dash", "contact": 0, "trail": false, "slow": 1,
+  "scored": null,
+  "cues": {
+    "start": { "sound": null, "effect": null, "words": null },
+    "act": { "sound": null, "effect": null, "words": null },
+    "worked": { "sound": "yoink", "effect": null, "words": "Give and go!" }
+  }
+}

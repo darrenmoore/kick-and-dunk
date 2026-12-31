@@ -31,6 +31,8 @@ export interface Ball {
   onlyFor: { player: string; left: number } | null;
   /** Whom it was passed to, and who did. Over as soon as anybody else touches it. */
   meantFor: { player: string; by: string } | null;
+  /** Thrown out of somebody's hands, so whoever it is meant for catches it in theirs. */
+  toHands: boolean;
   /** The move that sent it, until somebody else touches it. */
   move: string | null;
   nearMiss: { side: Side; left: number } | null;
@@ -41,6 +43,10 @@ export interface Ball {
   /** Seconds until it is put back at the middle, after a score. */
   back: number;
 }
+
+/** Thrown to them, and nobody else has touched it since: it goes to their hands, and no press turns it into a kick or a header. */
+export const isCaughtBy = ({ toHands, meantFor, state: { lastTouch } }: Ball, player: string) =>
+  toHands && meantFor?.player === player && meantFor.by === lastTouch;
 
 export interface Hit { solid: Solid; speed: number; at: Vec3 }
 
@@ -57,6 +63,7 @@ export const newBall = (id: number, at: Vec3): Ball => ({
   },
   letGo: null,
   outOfReach: 0,
+  toHands: false,
   from: { ...at },
   rising: false,
   flown: false,

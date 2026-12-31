@@ -19,7 +19,7 @@ Football on Roblox after a cartoon series. Its two ideas are a style of your own
 | Rare styles that are simply better | Whoever plays more wins |
 | Special moves with waiting times on several buttons | Clocks to watch instead of the ball |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

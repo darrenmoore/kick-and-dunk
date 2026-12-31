@@ -1,0 +1,21 @@
+{
+  "many": { "none": 0.15, "two": 0.35 },
+  "apartSeconds": 10,
+  "afterWhistleSeconds": 3,
+  "beforeHalfSeconds": 12,
+  "waitsSeconds": 8,
+  "star": { "comingSeconds": 3, "seconds": 12, "from": 0.4, "to": 0.65, "within": 0.8, "clear": 2.5, "nearer": 1.25, "beside": 0.3 },
+  "goldenHoops": { "comingSeconds": 3, "seconds": 20, "quietSeconds": 40, "middle": 0.1667 },
+  "rocket": { "comingSeconds": 1.5, "seconds": 0, "last": 20, "least": 6, "chance": 0.5 },
+  "present": {
+    "from": 1, "comingSeconds": 3, "seconds": 12, "fliesSeconds": 0.9, "within": 0.8, "clear": 2.5, "nearer": 1.25, "beside": 0.3,
+    "quickSeconds": 8, "faster": 1.12
+  },
+  "looks": {
+    "star": { "shows": "star", "color": "#ffd23d", "coming": "A star is coming!", "here": null, "taken": null },
+    "golden-hoops": { "shows": "golden-hoops", "color": "#ffc531", "coming": "Watch the hoops!", "here": "Golden hoops!", "taken": null },
+    "present": { "shows": "present", "color": "#ff5fc4", "coming": "A present is coming!", "here": null, "taken": "Super fast!" },
+    "rocket": { "shows": null, "color": "#ff8a3d", "coming": "Last chance!", "here": null, "taken": null }
+  },
+  "sounds": { "coming": "crowd-ohh", "here": "firework", "taken": "crowd-roar" }
+}

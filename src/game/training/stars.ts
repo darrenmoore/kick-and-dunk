@@ -1,4 +1,5 @@
 import { el } from '../../../tools/shared/dom.ts';
+import './stars.css';
 import { STARS } from './turns.ts';
 
 /** How many she has, of the three that there mostly are. */

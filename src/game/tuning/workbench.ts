@@ -66,6 +66,7 @@ export function createWorkbench({ arena, scene, open, computer }: { arena: Arena
             `ball: ${held}${holder ? ` of ${holder}` : ''}  ${speed(velocity)} m/s  up ${position.y.toFixed(2)}${live ? '' : '  scored'}`),
           ...(computer ? [`${computer.difficulty}, ${computer.style ?? 'no style'}  ${Object.entries(match.help).map(([id, help]) => `help for ${id} ${help.toFixed(2)}`).join('  ') || 'no help'}  sharper ${match.sharper.toFixed(2)}`] : []),
           `excitement ${thrills.now.toFixed(2)}${thrills.hush ? '  hush' : ''}`,
+          `dragging ${match.dragging.toFixed(2)}`,
           `step ${longestStep.toFixed(2)} ms at most  ${Math.round(frames / waited)} frames/s  ${drawCalls} draws`,
         ].join('\n');
       }

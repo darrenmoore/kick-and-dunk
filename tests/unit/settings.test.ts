@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const USUAL = { quality: 'high', shake: 1, effects: 1, calm: false, ballHelp: true, changePlayer: {}, view: 'follow' };
+const USUAL = { quality: 'high', shake: 1, effects: 1, calm: false, ballHelp: true, surprises: true, changePlayer: {}, view: 'follow' };
 
 describe('settings', () => {
   it('keeps what makes sense of broken settings and forgets the rest', async () => {

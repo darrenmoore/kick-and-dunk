@@ -1,0 +1,11 @@
+/* Only where they go. How a piece looks is in src/game/menus/pieces/. */
+.question .pieces { top: calc(50% + 4em); left: 50%; display: grid; justify-items: center; gap: 4em; width: 80em; translate: -50% -50%; }
+.pieces .in-a-row { display: flex; justify-content: center; gap: 2em; }
+.pieces .two { display: grid; grid-template-columns: repeat(2, 34em); gap: 2em; }
+.pieces .three { --rows: 2; display: grid; grid-template-columns: repeat(3, 20em); gap: 2em; }
+.pieces .keys { display: grid; grid-template-columns: repeat(2, 24em); gap: 2em; }
+.question .pieces .rows { position: static; translate: none; }
+#menu .title .pieces .yellow { position: relative; bottom: auto; left: auto; translate: none; }
+#menu .title .pieces .tab { padding: 0 1.2em; }
+#menu .title .pieces .tab.person { width: 34em; }
+#menu .question .pick-one { top: calc(50% - 19.2em); width: 57em; height: 46.5em; }

@@ -74,6 +74,8 @@ sure. Jumps that come often push the low up until nothing feels exciting, so kee
 | Light running along the sides of the pitch | `markings.ts` |
 | Wider and longer trail behind the ball, stronger dust | `show.ts`, `close_calls.ts` |
 
+**When nothing happens for a while** the crowd claps slowly (`crowd-come-on`). That goes by another number, which is part of the match: [../surprises/](../surprises/README.md#does-the-match-drag).
+
 **The hush:** when it is exciting and she winds up a big shot near the goal, with nobody within `hush.room`, there is a gasp, and crowd, music and
 lights nearly stop. Letting go brings everything at once: a boom, a ring of dust and rays, and the crowd again. If the shot never comes, the crowd
 breathes out (`crowd-ohh`). It is rare on purpose (`restSeconds`). The gasp and the boom need `leastSeconds` between them, and a

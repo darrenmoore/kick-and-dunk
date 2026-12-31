@@ -6,50 +6,24 @@
 
 /* Controls: which keys, and a page further each of them by itself. */
 .question .controls { top: calc(50% + 4em); left: 50%; display: grid; justify-items: center; gap: 2em; width: 88em; translate: -50% -50%; }
-.controls .message { margin: 0; min-height: 1.2em; color: #ffe14d; font-size: 1.8em; }
+.controls .message { margin: 0; min-height: 1.2em; color: var(--yellow); font-size: 1.8em; }
 /* As high without a key in it as with one, or the page would jump. */
 .change-buttons .message { line-height: 1.8em; }
 .controls .presets { display: flex; justify-content: center; gap: 2.2em; }
 #menu .title .presets .choice { gap: 1em; width: 27em; height: 17em; }
 #menu .title .presets .choice .picture { --picture: 8em; width: 11em; aspect-ratio: auto; background: none; }
-#menu .title .presets .choice .picture svg { fill: none; stroke: #ffd21f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#menu .title .presets .choice .picture svg { fill: none; stroke: var(--yellow); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .controls > .purple { min-width: 24em; }
 
 /* Four beside each other, so that up and down never lead to one of two. */
 .question .change-buttons { gap: 1.3em; }
 .change-buttons .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5em; width: 100%; }
-#menu .title .keys .action {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 0.8em;
-  height: 9.2em;
-  border: 0.24em solid #6d5ce0;
-  border-radius: 1.4em;
-  background: linear-gradient(rgb(49 38 128 / 95%), rgb(24 16 74 / 95%));
-  box-shadow: 0 0.4em 0 rgb(14 4 50 / 75%);
-  text-transform: none;
-}
-.keys .action > :first-child { font-size: 1.8em; }
-#menu .title .keys .changing { border-color: #ffd21f; }
 #menu .title .keys .purple { align-self: center; height: 4.8em; }
-.controls kbd { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 2.4em; height: 2em; margin: 0 0.15em; padding: 0 0.6em 0.15em; border-radius: 0.5em; background: #fff; box-shadow: inset 0 -0.22em 0 #c4c8e6; color: #14162a; font: 900 1.8em/1.1 system-ui, sans-serif; }
-.controls .changing kbd { background: #ffd23f; box-shadow: inset 0 -0.22em 0 #d39a00; }
 /* In a line of text, which is as big already. */
 .controls .message kbd { font-size: 0.8em; vertical-align: middle; }
-/* The round ones of a gamepad are in input/key_caps.css. */
-.controls kbd.round { height: 2em; width: 2em; margin: 0; padding: 0.18em; }
-/* Held down now. */
-.controls kbd.held:not(.round) { background: #6dff9c; box-shadow: inset 0 -0.22em 0 #1fae55, 0 0 0.6em #6dff9c; }
-.controls kbd.held.round { border-color: #6dff9c; box-shadow: 0 0 0.6em 0.2em #6dff9c; }
-.controls .down { display: flex; align-items: center; justify-content: center; gap: 0.4em; height: 4em; margin: 0; color: #cfc8ff; }
+.controls .down { display: flex; align-items: center; justify-content: center; gap: 0.4em; height: 4em; margin: 0; color: var(--card-words); }
 .controls .down:not(:has(kbd)) { font-size: 1.5em; height: 2.67em; }
 
-/* Two people, a tab each, in the colour of their ring. */
+/* Two people, a tab each. */
 .controls .whose { display: flex; justify-content: center; gap: 2em; width: 100%; }
-#menu .title .whose button { gap: 0.9em; width: 34em; height: 4.4em; padding: 0 1em; border: 0.24em solid #6d5ce0; border-radius: 1.2em; background: rgb(24 16 74 / 88%); text-transform: none; }
-#menu .title .whose button:not([aria-current]) > * { opacity: 0.65; }
-#menu .title .whose button[aria-current] { border-color: var(--person); box-shadow: 0 0 1em var(--person); }
-#menu .title .whose svg { flex: none; width: 3.6em; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.whose b { overflow: hidden; color: var(--person); font-size: 2em; text-overflow: ellipsis; white-space: nowrap; }
-.whose small { font-size: 1.45em; white-space: nowrap; }
+#menu .title .whose .tab { width: 34em; }

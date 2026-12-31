@@ -34,7 +34,7 @@ export function createRecorder(state: MatchState, { people, stepsPerSecond }: { 
       for (const change of changed) changes.push({ step, ...change });
       for (const { id, runs } of commands) runs.add(given[id]);
       for (const event of happened) {
-        const charge = event.type === 'kick' ? charges[state.players.findIndex(({ id }) => id === event.player)] : undefined;
+        const charge = event.type === 'kick' || event.type === 'throw' ? charges[state.players.findIndex(({ id }) => id === event.player)] : undefined;
         events.push(charge === undefined ? { step, ...event } : { step, ...event, charge });
       }
       state.players.forEach(({ charge }, i) => void (charges[i] = charge));

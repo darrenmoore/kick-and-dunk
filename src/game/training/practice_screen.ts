@@ -11,6 +11,7 @@ import { openMenu } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
 import { pictureButton } from '../menus/pieces/button.ts';
 import { icon, isIcon } from '../menus/pieces/icons.ts';
+import { groupCard, lessonCard } from '../menus/pieces/lesson_card.ts';
 import '../menus/title.css';
 import { nightStreet } from '../night_street.ts';
 import { gameAudio } from '../sound.ts';
@@ -77,17 +78,17 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
   }
 
   const caps = createLiveCaps(input);
+  const isLearnt = ({ id }: Lesson) => (stars[id] ?? 0) >= STARS;
   const cards = new Map(all.map((lesson) => {
-    const card = el('button', { type: 'button', className: 'lesson-card' }, caps.cap(lesson.button), el('b', {}, lesson.name), createStars(stars[lesson.id] ?? 0));
-    card.classList.toggle('next', lesson === all.find((each) => each.group === lesson.group && (stars[each.id] ?? 0) < STARS));
-    card.classList.toggle('learnt', (stars[lesson.id] ?? 0) >= STARS);
-    card.addEventListener('click', () => leave(() => {
+    const card = lessonCard({
+      cap: caps.cap(lesson.button), name: lesson.name, stars: createStars(stars[lesson.id] ?? 0),
+      isNext: lesson === all.find((each) => each.group === lesson.group && (stars[each.id] ?? 0) < STARS), isLearnt: isLearnt(lesson),
+    }, () => leave(() => {
       zoom(page, card, 'gone');
       onLesson(lesson);
     }));
     return [lesson.id, card] as const;
   }));
-  const isLearnt = ({ id }: Lesson) => (stars[id] ?? 0) >= STARS;
   const title = el('h1', { className: 'dialog-title' });
   const list = el('div', { className: 'cards' });
   const says = el('p');
@@ -104,15 +105,10 @@ export function createPracticeScreen({ stage, menu, input, quality, mute, coach,
   const groups = new Map(Object.entries(cfg('training.groups')).map(([name, { icon: picture, about }]) => {
     const inIt = all.filter(({ group }) => group === name);
     const many = inIt.reduce((sum, { id }) => sum + Math.min(STARS, stars[id] ?? 0), 0);
-    const count = el('span', { className: 'count' });
-    count.innerHTML = icon('star');
-    count.append(`${many} of ${inIt.length * STARS}`);
-    const card = el('button', { type: 'button', className: 'group-card' });
-    card.innerHTML = isIcon(picture) ? icon(picture) : '';
-    card.append(el('b', {}, name), el('small', {}, about), count);
-    card.classList.toggle('next', next?.group === name);
-    card.classList.toggle('learnt', inIt.every(isLearnt));
-    card.addEventListener('click', () => goInto(name, card));
+    const card = groupCard({
+      picture: isIcon(picture) ? icon(picture) : '', name, words: about, sign: icon('star'), count: `${many} of ${inIt.length * STARS}`,
+      isNext: next?.group === name, isLearnt: inIt.every(isLearnt),
+    }, () => goInto(name, card));
     return [name, card] as const;
   }));
 

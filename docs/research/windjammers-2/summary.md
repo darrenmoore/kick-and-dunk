@@ -20,7 +20,7 @@ Two people throw a disc at each other's goal. It is all about catching and throw
 | No lessons, and a hard computer | Both reviews complain about it. New people were left alone |
 | Standing still with the disc | Fine for two people on their own halves, dull with a pitch full of friends |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

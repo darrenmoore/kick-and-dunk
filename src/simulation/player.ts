@@ -22,6 +22,8 @@ export interface Runner {
   /** A press that could not be used yet, and the seconds it is remembered for. */
   early: { button: Button; left: number } | null;
   charging: boolean;
+  /** How far the bar was when she let go of a throw. The ball may leave a little later, from up in the air. */
+  throwCharge: number;
   /** Which way they aimed on the last step of winding up a shot, and how much of a swing that was lately, from 0 to 1. */
   aimed: number | null;
   swung: number;
@@ -55,6 +57,12 @@ export interface Runner {
   doing: Doing | null;
   /** The ball they passed themselves, and the seconds in which they can still run onto it. */
   passed: { ball: number; left: number } | null;
+  /** The friend they passed to, and the seconds in which they can still ask for it back. */
+  gave: { mate: Runner; ball: number; left: number } | null;
+  /** They have asked for it back. `came` is for when it does. */
+  wants: { from: string; ball: number; left: number; came(): void } | null;
+  /** Shoot is still down from a shot that was only a fake, and starts no other. */
+  ignoresShoot: boolean;
   /** Whether run was down on the last step. */
   ran: boolean;
 }
@@ -64,6 +72,7 @@ export const newRunner = (state: PlayerState): Runner => ({
   down: { pass: false, shoot: false, special: false },
   early: null,
   charging: false,
+  throwCharge: 0,
   aimed: null,
   swung: 0,
   haste: 0,
@@ -82,6 +91,9 @@ export const newRunner = (state: PlayerState): Runner => ({
   carried: 0,
   doing: null,
   passed: null,
+  gave: null,
+  wants: null,
+  ignoresShoot: false,
   ran: false,
 });
 
@@ -129,7 +141,8 @@ export function sprint(runner: Runner, command: Command, dt: number, allowed: bo
     && Math.hypot(state.velocity.x, state.velocity.z) > cfg('game.player.runSpeed') * GOING;
   const was = state.sprinting;
   state.sprinting = command.run && allowed && moving && !runner.spent && !runner.lunge && state.energy > 0 && state.action !== 'stumble';
-  state.energy = Math.max(0, Math.min(1, state.energy + (state.sprinting ? -dt / seconds : (dt * refill) / refillSeconds)));
+  if (state.quick > 0) state.energy = 1;
+  else state.energy = Math.max(0, Math.min(1, state.energy + (state.sprinting ? -dt / seconds : (dt * refill) / refillSeconds)));
   if (state.energy === 0) runner.spent = true;
   const wanted = state.sprinting ? (state.ball === null ? 1 : withBall) : 0;
   const most = dt / easeSeconds;
@@ -137,8 +150,8 @@ export function sprint(runner: Runner, command: Command, dt: number, allowed: bo
   return state.sprinting && !was;
 }
 
-/** `boost` is how many times as fast as usual. */
-export function run(runner: Runner, command: Command, { arena }: World, dt: number, boost = 1): void {
+/** `boost` is how many times as fast as usual, and `quick` how many times as fast as the fastest there is without a present. */
+export function run(runner: Runner, command: Command, { arena }: World, dt: number, boost = 1, quick = 1): void {
   const { state, push, lunge } = runner;
   const { velocity } = state;
   const move = lunge ?? command.move;
@@ -148,7 +161,7 @@ export function run(runner: Runner, command: Command, { arena }: World, dt: numb
 
   // A boost makes the usual speed higher, and never the fastest one.
   const usual = runSpeed * boost;
-  const fastest = usual + Math.max(0, sprintSpeed - usual) * runner.haste;
+  const fastest = (usual + Math.max(0, sprintSpeed - usual) * runner.haste) * quick;
   const top = (fastest * able) / Math.max(1, Math.hypot(move.x, move.z));
   const wanted = { x: move.x * top, z: move.z * top };
   const running = { x: velocity.x - push.x, z: velocity.z - push.z };

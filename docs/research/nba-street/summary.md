@@ -21,7 +21,7 @@ Three against three on street courts, where style counts. Tricks fill a bar for 
 | Played to 21 and two ahead | It can take for ever. Ours is over in minutes |
 | Long rows of tricks on many buttons | One button in ours |
 
-**Planned** means that it is in [catch-and-surprises](../../build/active/catch-and-surprises/README.md).
+**Planned** means that it is in [catch-and-surprises](../../build/done/catch-and-surprises/README.md).
 
 ## More
 

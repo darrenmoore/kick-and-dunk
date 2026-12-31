@@ -16,7 +16,7 @@ export interface Again { before: MatchState; now: MatchState; share: number }
 
 /** Only what everybody did. What a button would do and where a pass will come down was help for playing. */
 const plainly = ({ state, events }: Kept): Kept => ({
-  events, state: { ...state, players: state.players.map((player) => ({ ...player, charge: 0, can: {} })), hype: {}, meeting: {}, next: {} },
+  events, state: { ...state, players: state.players.map((player) => ({ ...player, charge: 0, can: {} })), hype: {}, meeting: {}, asks: {}, surprise: null, next: {} },
 });
 
 /**

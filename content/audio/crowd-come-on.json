@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "crowd-come-on",
+  "name": "Slow clap",
+  "when": "Nobody has tried anything for a while. It comes and goes by itself",
+  "group": "Crowd",
+  "channel": "crowd",
+  "takes": [
+    {
+      "name": "Slow clap",
+      "files": [
+        "crowd-come-on"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.4,
+  "pitch": 0,
+  "vary": 0,
+  "climb": 0,
+  "loop": true,
+  "duck": 0,
+  "gap": 0.04,
+  "most": 1,
+  "also": []
+}

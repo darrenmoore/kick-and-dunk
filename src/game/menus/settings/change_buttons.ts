@@ -7,6 +7,7 @@ import { keyName } from '../../input/names.ts';
 import { gameAudio } from '../../sound.ts';
 import { openMenu } from '../navigate.ts';
 import { pictureButton } from '../pieces/button.ts';
+import { keyCard } from '../pieces/key_card.ts';
 import { questionPage } from '../pieces/page.ts';
 import type { SettingsPage } from './settings.ts';
 import { inARow, keepingTheRing, label, type Whose, type Words } from './whose.ts';
@@ -47,15 +48,12 @@ export function openChangeButtons(menu: HTMLElement, { input, onBack }: Settings
   function actionButtons<Key>(store: ChoiceStore<Key>, capOf: (hands: Hands, key: Key) => HTMLElement) {
     return namesIn(store.bindings()).map((action) => {
       const keys = store.bindings()[action];
-      const caps = changing === action ? [el('kbd', {}, '?')] : keys.map((key) => {
+      const caps = keys.map((key) => {
         const cap = capOf(whose.hands(), key);
         cap.dataset.key = String(key);
         return cap;
       });
-      const button = el('button', { type: 'button', id: `action-${action}`, className: 'action' },
-        el('span', { textContent: label(action) }), el('span', {}, ...caps));
-      button.classList.toggle('changing', changing === action);
-      button.addEventListener('click', () => {
+      return keyCard({ id: `action-${action}`, name: label(action), caps, isAsking: changing === action }, () => {
         changing = action;
         padDown = whose.pad().down;
         draw();
@@ -65,7 +63,6 @@ export function openChangeButtons(menu: HTMLElement, { input, onBack }: Settings
         if (isKeys) say(`${what}. `, el('kbd', {}, 'Esc'), ' keeps ', ...old, '.');
         else say(`${what}, or `, ...old, ' to keep it.');
       });
-      return button;
     });
   }
 

@@ -6,7 +6,7 @@ import { createEyes } from '../../src/simulation/ai/sight.ts';
 import { arenaShape } from '../../src/simulation/arena_shape.ts';
 import { createMatch } from '../../src/simulation/match.ts';
 import type { MatchState } from '../../src/simulation/types.ts';
-import { playMatch, setUp } from './bots.ts';
+import { playMatch, setUp, withoutMoves } from './bots.ts';
 import { plainArena } from './practice.ts';
 
 const arena = plainArena();
@@ -134,6 +134,49 @@ describe('somebody who only stands there with the ball', () => {
   });
 });
 
+describe('somebody who stays in their own corner with the ball', () => {
+  /** She runs to and fro there for a while. How near the closest of them comes in each second, and how often somebody tackles. */
+  const corner = (difficulty: 'easy' | 'medium' | 'hard', seed: number) => {
+    const setup = withoutMoves(setUp(arena, seed));
+    const match = createMatch(setup);
+    const bots = createBots(setup, { people: ['blue-1'], difficulty, style: 'thailand', seed });
+    const { state } = match;
+    const [ball, her, foe] = [state.balls[0]!, state.players.find(({ id }) => id === 'blue-1')!, state.players.find(({ id }) => id === 'red-1')!];
+    while (state.clock?.phase === 'kick-off') match.step(bots.commands(state));
+    const deep = -(arena.pitch.length / 2 - 2.5);
+    const near: number[] = [];
+    let tackles = 0;
+    for (let step = 0; step < 25 * 60; step++) {
+      // Whatever a tackle did, she has it again: this is about when they come, not about who wins it.
+      if (ball.holder !== 'blue-1' || Math.abs(her.position.x - deep) > 4) {
+        her.position = { x: deep, y: 0, z: 0 };
+        ball.position = { x: deep, y: cfg('game.ball.radius'), z: 0.1 };
+        ball.velocity = { x: 0, y: 0, z: 0 };
+      }
+      const move = { x: 0, z: Math.floor(step / 60) % 2 ? 1 : -1 };
+      tackles += match.step({ ...bots.commands(state), 'blue-1': { move, pass: false, shoot: false, special: false, run: false } }).filter(({ type, ...event }) => type === 'tackle' && 'player' in event && event.player === 'red-1').length;
+      const second = Math.floor(step / 60);
+      near[second] = Math.min(near[second] ?? Infinity, Math.hypot(foe.position.x - her.position.x, foe.position.z - her.position.z));
+    }
+    return { near, tackles, first: near.findIndex((metres) => metres < 3) };
+  };
+  const seeds = [1, 2, 3, 4];
+
+  it('is left in peace for a while, then somebody comes, and goes back again', { timeout: 30_000 }, () => {
+    for (const seed of seeds) {
+      const { near, first } = corner('medium', seed);
+      expect(first, `seed ${seed}`).toBeGreaterThanOrEqual(4);
+      expect(first, `seed ${seed}`).toBeLessThanOrEqual(11);
+      expect(near.slice(first).some((metres) => metres > 4.5), `seed ${seed} goes back`).toBe(true);
+    }
+  });
+
+  it('is left longer on easy than on hard', { timeout: 30_000 }, () => {
+    const sum = (level: 'easy' | 'hard') => seeds.reduce((so, seed) => so + corner(level, seed).first, 0);
+    expect(sum('easy')).toBeGreaterThan(sum('hard'));
+  });
+});
+
 describe('a computer keeper with the ball', () => {
   // Metres from the keeper to their own player, and from that player to an opponent.
   it.each([
@@ -171,7 +214,7 @@ describe('a computer keeper with the ball', () => {
       for (let i = 0; i < 360; i++) {
         Object.assign(player, { position: { x: keeper.position.x + 5, y: 0, z: 2 }, velocity: { x: 0, y: 0, z: speed } });
         const events = match.step({ 'blue-0': bots.commands(match.state)['blue-0'] ?? { move: { x: 0, z: 0 }, pass: false, shoot: false, special: false, run: false } });
-        if (events.some(({ type }) => type === 'throw')) return i / 60;
+        if (events.some(({ type }) => type === 'throw' || type === 'pass')) return i / 60;
       }
       return Infinity;
     };

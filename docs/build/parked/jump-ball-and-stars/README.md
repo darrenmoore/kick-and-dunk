@@ -5,7 +5,7 @@ Three things that make the normal match livelier, and perhaps a fourth. The owne
 **At the end:** the match starts with everybody running for a ball that drops from the sky, passing makes the ball glow, and stars on the pitch give her
 a reason to keep the ball in her hands.
 
-**Waits for Part 1 of [catch-and-surprises](../../active/catch-and-surprises/README.md),** where a thrown ball is caught. Star tiles make no sense without it, and the
+**Part 1 of [catch-and-surprises](../../done/catch-and-surprises/README.md) is built,** where a thrown ball is caught. Star tiles make no sense without it, and the
 jump ball is better with it.
 
 Read first: `docs/game/engine/`, `match/`, `moves/`, `ai/` and `library/`, and the skill `game-feel`. Where the ideas come from:

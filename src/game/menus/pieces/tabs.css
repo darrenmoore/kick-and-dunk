@@ -1,0 +1,11 @@
+/* Pages beside each other: tabs.ts. The page says how wide they are. */
+#menu .title .tab { height: calc(4.4 * var(--u)); padding: 0 0.3em; border: 0.14em solid var(--card-edge); border-radius: 0.7em; background: var(--card); font-size: 1.62em; text-transform: none; white-space: nowrap; }
+#menu .title .tab[aria-current] { border-color: var(--yellow); background: var(--purple); color: var(--yellow); }
+
+/* One for each of two people, in the colour of their ring. */
+#menu .title .tab.person { gap: 0.9em; padding: 0 1em; border-width: 0.24em; border-radius: 1.2em; color: white; background: var(--card); font-size: 1em; }
+#menu .title .tab.person:not([aria-current]) > * { opacity: 0.65; }
+#menu .title .tab.person[aria-current] { border-color: var(--person); box-shadow: 0 0 1em var(--person); }
+#menu .title .tab.person svg { flex: none; width: 3.6em; fill: none; stroke: currentcolor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tab.person b { overflow: hidden; color: var(--person); font-size: 2em; text-overflow: ellipsis; white-space: nowrap; }
+.tab.person small { font-size: 1.45em; white-space: nowrap; }

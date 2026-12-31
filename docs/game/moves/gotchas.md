@@ -14,6 +14,9 @@ Use `x * x` and `src/core/trig.ts`.
 **A ball nobody can take.** `onlyFor` keeps others off it, for a flick. It always has a time on it: without that, a ball flicked over the fence would be hers for
 ever.
 
+**She gets the ball at her feet as she takes off for it.** A plan that flies to a ball in the air says `meetsBall`. Until it acts she takes no ball, and the end of the
+match waits for her.
+
 **A move works on the page and not in a match.** Look at `moves` in the setup: another move with the same moment comes before it in the list, or the
 team does not have it. Keepers do no moves by their own goal.
 

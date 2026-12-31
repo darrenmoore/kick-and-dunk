@@ -167,10 +167,13 @@ describe('the track', () => {
     const { stateAt } = createPlayback(game);
     let furthest = 0;
     let between = 0;
+    let fastest = cfg('game.player.sprintSpeed');
     for (const real of seen) {
       const drawn = stateAt(real.tick);
       expect(drawn.score).toEqual(real.score);
-      real.players.forEach(({ position }, i) => {
+      real.players.forEach(({ position, velocity }, i) => {
+        // A boost pad is faster than running.
+        fastest = Math.max(fastest, Math.hypot(velocity.x, velocity.z));
         const at = drawn.players[i]?.position ?? { x: NaN, z: NaN };
         const off = Math.hypot(at.x - position.x, at.z - position.z);
         between = Math.max(between, off);
@@ -184,7 +187,7 @@ describe('the track', () => {
     }
     expect(furthest).toBeLessThan(0.02);
     // The most is just before everybody is put back for a kick-off: up to five steps of running that no moment has kept.
-    expect(between).toBeLessThan((5 / 60) * cfg('game.player.sprintSpeed') + 0.02);
+    expect(between).toBeLessThan((5 / 60) * fastest + 0.02);
   });
 
   it('still says where everybody was when only the end of a long practice is kept', () => {

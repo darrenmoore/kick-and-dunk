@@ -46,6 +46,22 @@ for (const tab of ['Effects', 'Graphics']) {
   });
 }
 
+test('everything under Menus is there, in each of its states', async ({ page }) => {
+  const problems = problemsOn(page);
+  await page.goto('/tools/library/#menus');
+  const piece = page.frameLocator('.menu-piece');
+  for (const item of await things(page).all()) {
+    await item.click();
+    await expect(item).toHaveAttribute('aria-current', 'true');
+    for (const choice of await page.getByRole('radio').all()) {
+      await choice.check();
+      // Back is on every page. The piece itself is beside it.
+      await expect(piece.locator('.title :is(button, input):not(.back)').first()).toBeVisible();
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
 test('a link stops something at one moment, and Game view shows it over the pitch and goes back', async ({ page }) => {
   const problems = problemsOn(page);
   await page.goto('/tools/library/#graphics/big-words?at=1');

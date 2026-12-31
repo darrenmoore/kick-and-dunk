@@ -129,6 +129,24 @@ test('a tour from before there were moves to learn has everything it had, and no
   await expect(toLearn(page, 'Dodge', 'Once more')).toBeVisible();
 });
 
+test('Next flies on to another country, also when she has won them all before', async ({ page }) => {
+  await page.route('**/src/game/play.ts*', (route) => route.fulfill({ contentType: 'text/javascript', body: QUICK_MATCH }));
+  await page.addInitScript(() => {
+    sessionStorage.results ??= JSON.stringify(['won']);
+    localStorage.setItem('kick-and-dunk.campaign', '{"one":{"stamps":["thailand","japan","usa","brazil","final"],"gold":[],"moves":[],"losses":{},"at":"thailand"}}');
+  });
+  await page.goto('/?mute&quality=low');
+  await page.getByRole('button', { name: 'Campaign' }).click();
+  await expect(page.getByRole('heading', { name: 'Thailand' })).toBeVisible();
+  await page.getByRole('region', { name: 'The map' }).getByRole('button', { name: 'Play', exact: true }).press('Enter');
+  await page.getByRole('region', { name: /^Hello from/ }).getByRole('button', { name: 'Play' }).press('Enter');
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(next).toBeFocused({ timeout: 30_000 });
+  await next.press('Enter');
+  await expect(page.getByRole('region', { name: 'The map' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Japan' })).toBeVisible();
+});
+
 test('Next after a lesson with a captain counts once, however quickly she presses again', async ({ page }) => {
   await page.goto('/?mute&quality=low&campaign=learn&at=brazil&seed=3');
   await expect(page.locator('.lesson-line')).toContainText('Press', { timeout: 40_000 });

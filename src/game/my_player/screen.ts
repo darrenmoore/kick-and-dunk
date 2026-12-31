@@ -14,8 +14,9 @@ import { openMenu, type Way } from '../menus/navigate.ts';
 import { backButton } from '../menus/pieces/back.ts';
 import { pictureButton, wayOn } from '../menus/pieces/button.ts';
 import { choiceCard } from '../menus/pieces/card.ts';
-import { icon } from '../menus/pieces/icons.ts';
 import { createNameBox } from '../menus/pieces/name_box.ts';
+import { createNumberBox } from '../menus/pieces/number_box.ts';
+import { markOpen, tabButton } from '../menus/pieces/tabs.ts';
 import '../menus/title.css';
 import { gameAudio } from '../sound.ts';
 import { tabs, type Thing } from './closet.ts';
@@ -99,12 +100,11 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
 
   let tab = 0;
   const tabButtons = tabs.map(({ label }, i) => {
-    const button = el('button', { type: 'button', className: 'tab' }, label);
-    button.addEventListener('focus', () => showTab(i));
-    button.addEventListener('click', () => {
+    const button = tabButton({ name: label }, () => {
       showTab(i);
       focusPicked();
     });
+    button.addEventListener('focus', () => showTab(i));
     return button;
   });
   const caps = [el('span', { className: 'cap' }), el('span', { className: 'cap' })] as const;
@@ -159,7 +159,7 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
     if (to === tab && cards.length) return;
     tab = to;
     openPicked();
-    tabButtons.forEach((button, i) => button.setAttribute('aria-current', String(i === tab)));
+    markOpen(tabButtons, tab);
     showCards();
   }
   /** Turns to the page with what she has on. */
@@ -190,27 +190,13 @@ export function createMyPlayerScreen({ stage, menu, input, mute, onHome, onTeam,
   const nameBox = createNameBox(now.name, (typed) => keep({ ...now, name: typed }));
   const { element: name, endTyping } = nameBox;
 
-  const number = el('button', { type: 'button', className: 'number' });
-  const { min, max } = cfg('characters.limits.number');
-  function showNumber() {
-    number.replaceChildren(el('i', { ariaHidden: 'true', innerHTML: icon('left') }), el('b', {}, String(now.number)), el('i', { ariaHidden: 'true', innerHTML: icon('right') }));
-    number.ariaLabel = `Number ${now.number}`;
-  }
-  function changeNumber(by: number) {
-    const many = max - min + 1;
-    keep({ ...now, number: min + ((now.number - min + by + many) % many) });
-    showNumber();
+  const { element: number, change: changeNumber } = createNumberBox(now.number, cfg('characters.limits.number'), (next) => {
+    keep({ ...now, number: next });
     sound('menu-move');
     // The number is on her shirt in some of the pictures.
     drawn.clear();
     showCards();
-  }
-  // The arrows on it can be clicked on.
-  number.addEventListener('click', ({ clientX, detail }) => {
-    const { x, width } = number.getBoundingClientRect();
-    changeNumber(detail > 0 && clientX < x + width / 2 ? -1 : 1);
   });
-  showNumber();
 
   const luck = pictureButton('Surprise me!', 'dice', 'purple', () => {
     // Pressed again and again, Put back still leads to how she was before the first one.

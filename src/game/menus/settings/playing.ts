@@ -23,6 +23,10 @@ export function openPlaying(menu: HTMLElement, { input, onBack }: SettingsPage):
     settings.set({ ballHelp: !settings.get().ballHelp });
     help.refresh();
   });
+  const surprises = switchRow({ name: 'Surprises', icon: 'star', words: 'A star, a present and more' }, () => settings.get().surprises, () => {
+    settings.set({ surprises: !settings.get().surprises });
+    surprises.refresh();
+  });
   const people = twoNow() ? profiles.last() : [];
   const shown = people.length > 1 ? people.map(({ id, name }) => ({ id, name: `Change player: ${name}` })) : [{ id: who.now(), name: 'Change player' }];
   const changes = shown.map(({ id, name }) => {
@@ -42,6 +46,6 @@ export function openPlaying(menu: HTMLElement, { input, onBack }: SettingsPage):
     return row.element;
   });
   // A match keeps to what was chosen before it, or it could not be played again as it was.
-  const later = document.querySelector('.hud') ? [el('p', { className: 'line' }, 'Change player: from the next match')] : [];
-  const page = pageWithChoices(menu, input, 'Playing', onBack, rows(help.element, ...changes), ...later);
+  const later = document.querySelector('.hud') ? [el('p', { className: 'line' }, 'Surprises and Change player: from the next match')] : [];
+  const page = pageWithChoices(menu, input, 'Playing', onBack, rows(help.element, surprises.element, ...changes), ...later);
 }

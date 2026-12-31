@@ -12,6 +12,8 @@ export interface Settings {
   calm: boolean;
   /** A pass that is meant for somebody helps them to get to it, and so does a loose ball close by. */
   ballHelp: boolean;
+  /** Something unexpected may happen in a match: a star, golden hoops, a last chance. */
+  surprises: boolean;
   /** By profile, how somebody changes player. Whoever is not in it does not: her own player is the point for her. */
   changePlayer: Readonly<Record<string, ChangeHow>>;
   /** How the camera follows a match: an id from `views` in content/config/camera.json. */
@@ -28,12 +30,13 @@ function remembered(): Partial<Settings> {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     if (typeof saved !== 'object' || saved === null) return chosen;
-    const { quality, shake, effects, calm, ballHelp, changePlayer, view }: Record<string, unknown> = { ...saved };
+    const { quality, shake, effects, calm, ballHelp, surprises, changePlayer, view }: Record<string, unknown> = { ...saved };
     if (quality === 'high' || quality === 'low') chosen.quality = quality;
     if (isShare(shake)) chosen.shake = shake;
     if (isShare(effects)) chosen.effects = effects;
     if (typeof calm === 'boolean') chosen.calm = calm;
     if (typeof ballHelp === 'boolean') chosen.ballHelp = ballHelp;
+    if (typeof surprises === 'boolean') chosen.surprises = surprises;
     if (typeof changePlayer === 'object' && changePlayer !== null) {
       chosen.changePlayer = Object.fromEntries(Object.entries(changePlayer).filter((each): each is [string, ChangeHow] => isChangeHow(each[1])));
     }
@@ -52,6 +55,7 @@ function createSettings() {
     effects: cfg('game.settings.effects'),
     calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
     ballHelp: cfg('game.settings.ballHelp'),
+    surprises: cfg('game.settings.surprises'),
     changePlayer: {},
     view: cfg('camera.default'),
   };

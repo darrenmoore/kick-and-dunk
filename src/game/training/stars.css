@@ -1,0 +1,4 @@
+/* Her stars, wherever they are: stars.ts. */
+.stars { display: inline-flex; gap: 0.12em; }
+:is(.stars, #menu .title button .stars) svg { width: 1em; height: 1em; fill: color-mix(in srgb, white 22%, transparent); stroke: color-mix(in srgb, white 60%, transparent); stroke-width: 1.5; }
+:is(.stars, #menu .title button .stars) .has { fill: var(--yellow); stroke: var(--gold-foot); }

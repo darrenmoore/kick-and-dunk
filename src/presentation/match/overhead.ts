@@ -1,9 +1,9 @@
-import { type Camera, Color, Group, MathUtils, Sprite, SpriteMaterial, Vector3 } from 'three';
+import { type Camera, Group, MathUtils, Sprite, SpriteMaterial, Vector3 } from 'three';
 import { cfg } from '../../content/config.ts';
-import { bestMoment, wildness } from '../../simulation/shot.ts';
 import type { Timing } from '../../simulation/shot.ts';
 import { isCalm } from '../library/lettering.ts';
 import { drawn } from '../scenery/shared/build.ts';
+import { createPowerBar } from './power_bar.ts';
 
 const TAG = { width: 512, height: 160 };
 const FONT = 'italic 900 84px "Exo 2", sans-serif';
@@ -13,7 +13,6 @@ const PRAISE_FONT = 'italic 900 118px "Exo 2", sans-serif';
 const ORDER = 30;
 /** How quickly it makes way for the ball, and comes back. */
 const FADE_SECONDS = 0.12;
-const DARK = '#14162a';
 
 /** The camera of this picture, and one that sees the whole pitch. In that view they are in the same place. */
 export interface Watching { camera: Camera; home: Camera }
@@ -126,61 +125,10 @@ function shotWord() {
   };
 }
 
-/** The bar that fills while a shot is being charged, with a bright stripe where it is best to let go. */
-function chargeBar() {
-  const { width, height } = cfg('game.cues.chargeBar');
-  const strip = (color: string, wide: number, high: number, order: number) => {
-    const made = sprite(new SpriteMaterial({ color, depthTest: false, transparent: true }), order);
-    made.scale.set(wide, high, 1);
-    return made;
-  };
-  const edge = 0.045;
-  const back = strip('#14162a', width + edge * 2, height + edge * 2, 1);
-  // Higher than the bar, so that its ends can still be seen when the bar has filled it.
-  const stripeEdge = strip('#14162a', 1, height * 1.7 + edge, 2);
-  const stripe = strip('#ffffff', 1, height * 1.7, 3);
-  const fill = strip('#ffffff', width, height * 0.8, 4);
-  // Grows from its left end. A sprite is placed by its middle unless told otherwise.
-  fill.center.set(0, 0.5);
-  const object = new Group().add(back, stripeEdge, stripe, fill);
-  const start = new Color();
-  const full = new Color();
-  let time = 0;
-  return {
-    object,
-    fade(solid: number) { for (const { material } of [back, stripeEdge, stripe, fill]) material.opacity = solid; },
-    /** `wider` is how much wider the stripe is than usual. */
-    show(charge: number, wider: number, seconds: number) {
-      object.visible = charge > 0;
-      const look = cfg('game.cues.chargeBar');
-      const { from, to } = bestMoment(wider);
-      const wild = wildness(charge, wider);
-      time = charge > 0 ? time + seconds : 0;
-      const shakes = isCalm() ? 0 : look.shakes * wild;
-      object.position.set(Math.sin(time * 71) * shakes, Math.sin(time * 53) * shakes, 0);
-      for (const [part, more] of [[stripeEdge, edge], [stripe, 0]] as const) {
-        part.position.x = look.width * ((from + to) / 2 - 0.5);
-        part.scale.x = look.width * (to - from) + more;
-      }
-      const isNow = charge >= from && wild === 0;
-      // It stays green, as the hint says, and grows and glows when it is time.
-      const high = look.height * 1.7 * (isNow ? look.grows : 1);
-      stripe.scale.y = high;
-      stripeEdge.scale.y = high + edge;
-      stripe.material.color.set(look.stripe);
-      stripeEdge.material.color.set(isNow ? '#ffffff' : DARK);
-      fill.position.x = -look.width / 2;
-      fill.scale.x = Math.max(0.001, look.width * charge);
-      if (isNow) fill.material.color.set('#ffffff');
-      else fill.material.color.copy(start.set(look.color)).lerp(full.set(look.full), wild > 0 ? 0.4 + 0.6 * wild : 0);
-    },
-  };
-}
-
 /** What floats over her head: her name, and the bar while she charges a shot. It fades when the ball is behind it. */
 export function createOverhead(name: string, color: string, isSecond = false) {
   const tag = nameTag(name, color, isSecond);
-  const bar = chargeBar();
+  const bar = createPowerBar(ORDER + 1);
   const word = shotWord();
   const object = new Group().add(tag, bar.object, word.object);
   const seen = new Vector3();
@@ -215,7 +163,7 @@ export function createOverhead(name: string, color: string, isSecond = false) {
       const hides = balls.some((at) => covers(at, camera));
       solid = MathUtils.clamp(solid + (hides ? -seconds : seconds) / FADE_SECONDS, cfg('game.cues.nameTag.faintest'), 1);
       tag.material.opacity = solid;
-      tag.position.y = charge > 0 ? 0.18 : -0.06;
+      tag.position.y = charge > 0 ? 0.2 : -0.06;
       bar.fade(solid);
       bar.show(charge, wider, seconds);
       word.draw(seconds);

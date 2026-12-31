@@ -47,6 +47,10 @@ export interface MatchSetup {
   moves?: Readonly<Record<string, readonly string[]>>;
   /** By player, the move that somebody the computer steers likes best, such as a captain. They look for chances to do it. */
   favourites?: Readonly<Record<string, string>>;
+  /** Something unexpected may happen. `last` is what there was in the match before, which does not come again. Left out, nothing does. See surprises/. */
+  surprises?: { last: readonly string[] };
+  /** After a score by one of these it goes on sooner: the other side, against a person. */
+  quickAfter?: readonly string[];
 }
 
 export interface Switching {
@@ -121,6 +125,8 @@ export interface PlayerState {
   charge: number;
   /** What is left for running faster, from 0 to 1. */
   energy: number;
+  /** Seconds left of what was in a present: faster, and never tired. */
+  quick: number;
   /** Running faster now. */
   sprinting: boolean;
   /** The move going on. `through` is 0 to 1 while winding up and 1 to 2 after it. `to` is where it takes them. */
@@ -137,6 +143,8 @@ export interface Hype {
   count: number;
   last: string | null;
   left: number;
+  /** How often the last move has come since it was worth all of its points. */
+  worn: number;
 }
 
 /**
@@ -175,14 +183,23 @@ export interface MatchState {
   hype: Record<string, Hype>;
   /** By person, where they are being helped to meet a pass that is meant for them. */
   meeting: Record<string, Meeting>;
+  /** By player, the friend who gave them the ball and wants it straight back. */
+  asks: Record<string, string>;
+  /** What is happening now that nobody asked for, or about to: `coming` is the warning. */
+  surprise: SurpriseNow | null;
+  /** From 0 to 1: how long nobody has tried anything. See dragging.ts. */
+  dragging: number;
   /** By person, whom they are playing, if that is not their own player. Ask `steeredBy()` and `personOf()` in steering.ts. */
   plays: Record<string, string>;
   /** By person, the teammate they would take over with a press now. */
   next: Record<string, string>;
 }
 
-/** A place on the ground, and the seconds until the ball is there. */
-export interface Meeting { x: number; z: number; seconds: number }
+/** `at` is where it lies, for one that has a place. `left` is how long until it is there, or how long it stays. */
+export interface SurpriseNow { id: string; stage: 'coming' | 'here'; at: { x: number; z: number } | null; left: number }
+
+/** A place on the ground, and the seconds until this ball is there. */
+export interface Meeting { ball: number; x: number; z: number; seconds: number }
 
 /** Everything worth seeing or hearing, in the order it happened. Strength is from 0 to 1. */
 export type MatchEvent =
@@ -220,6 +237,9 @@ export type MatchEvent =
   /** A move came off. `count` is how many different ones in a row, and `points` what it was worth for Hype. Never for a super. */
   | { type: 'trick'; move: string; player: string; team: string; count: number; points: number; at: Vec3 }
   | { type: 'hype-full'; team: string }
+  /** Something unexpected: it comes, it is there, and then somebody has it or it goes away. */
+  | { type: 'surprise'; stage: 'coming' | 'here' | 'gone'; surprise: string; at?: Vec3 }
+  | { type: 'surprise'; stage: 'taken'; surprise: string; at?: Vec3; team: string; player?: string }
   /** Ran or jumped into a high ball, without a press. */
   | { type: 'knock'; player: string; ball: number; at: Vec3 };
 

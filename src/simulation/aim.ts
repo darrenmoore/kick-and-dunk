@@ -34,13 +34,13 @@ function meant(from: Point, heading: number, targets: readonly Target[], cone: n
 
 /**
  * Whether a pass back to her own keeper gets there. She may only have turned round and pressed by mistake, and then it must not
- * be a present: they are near, and no opponent is close to the way there.
+ * be a present: they are near, and no opponent is close to the way there. Out of the hands it goes over heads, and from further away.
  */
-export function isSafeBack(from: Point, keeper: Point, opponents: readonly Point[]): boolean {
-  const { keeperNear, keeperRoom } = cfg('game.aim');
+export function isSafeBack(from: Point, keeper: Point, opponents: readonly Point[], overHeads = false): boolean {
+  const { keeperNear, keeperNearHands, keeperRoom } = cfg('game.aim');
   const [x, z] = [keeper.x - from.x, keeper.z - from.z];
   const away = Math.hypot(x, z);
-  return away < keeperNear && !opponents.some((one) => {
+  return away < (overHeads ? keeperNearHands : keeperNear) && !opponents.some((one) => {
     const along = Math.max(0, Math.min(1, ((one.x - from.x) * x + (one.z - from.z) * z) / (away * away || 1)));
     return Math.hypot(from.x + x * along - one.x, from.z + z * along - one.z) < keeperRoom;
   });
@@ -57,18 +57,36 @@ export function passTo<T extends Pick<PlayerState, 'position' | 'role'>>(from: V
   return best;
 }
 
-/** A throw that comes down at a teammate's feet or a little in front. By their own goal it always goes away from it. */
-export function throwVelocity(from: Vec3, { position, velocity }: { position: Vec3; velocity: Vec3 }, own?: End, lead: number = cfg('game.keeper.throwLead')): Vec3 {
-  const { gravity, radius } = cfg('game.ball');
-  const { throwSpeed } = cfg('game.keeper');
-  const seconds = Math.max(0.3, Math.hypot(position.x - from.x, position.z - from.z) / throwSpeed);
+/**
+ * A throw to a teammate's chest or a little in front of them, never in a wall. To somebody close by it is a soft one and hardly in front of
+ * them: a fast one flies past before anybody can turn. `most` is how far in front of them, as a part of the way there. By their own goal it always goes away from it.
+ */
+export function throwVelocity(from: Vec3, { position, velocity }: { position: Vec3; velocity: Vec3 }, pitch: { length: number; width: number }, own?: End, lead: number = cfg('game.keeper.throwLead'), most: number = cfg('game.keeper.throwAhead')): Vec3 {
+  const { gravity } = cfg('game.ball');
+  const { throwSpeed, throwSoonest, throwOffWall } = cfg('game.keeper');
+  const away = Math.hypot(position.x - from.x, position.z - from.z);
+  const seconds = Math.max(throwSoonest, away / throwSpeed);
   // Only part of the way they are running: somebody waiting for the ball turns towards it.
-  const x = (position.x - from.x) / seconds + velocity.x * lead;
+  const ahead = Math.hypot(velocity.x, velocity.z) * lead * seconds;
+  const share = lead * seconds * (ahead > 0 ? Math.min(1, (away * most) / ahead) : 0);
+  const inside = (value: number, size: number) => Math.max(throwOffWall - size / 2, Math.min(size / 2 - throwOffWall, value));
+  const x = (inside(position.x + velocity.x * share, pitch.length) - from.x) / seconds;
   return {
     x: own ? -own.direction * Math.max(0, -own.direction * x) : x,
-    y: (radius - from.y) / seconds + (gravity * seconds) / 2,
-    z: (position.z - from.z) / seconds + velocity.z * lead,
+    y: (cfg('game.player.handHeight') - from.y) / seconds + (gravity * seconds) / 2,
+    z: (inside(position.z + velocity.z * share, pitch.width) - from.z) / seconds,
   };
+}
+
+/** The same along the ground: slower to somebody close by. */
+export function rollVelocity(from: Vec3, { position, velocity }: { position: Vec3; velocity: Vec3 }, own: End, lead: number): Vec3 {
+  const { rollSpeed, throwSoonest, throwAhead } = cfg('game.keeper');
+  const away = Math.hypot(position.x - from.x, position.z - from.z);
+  const seconds = Math.max(throwSoonest, away / rollSpeed);
+  const ahead = Math.hypot(velocity.x, velocity.z) * lead * seconds;
+  const share = lead * seconds * (ahead > 0 ? Math.min(1, (away * throwAhead) / ahead) : 0);
+  const x = (position.x + velocity.x * share - from.x) / seconds;
+  return { x: -own.direction * Math.max(0, -own.direction * x), y: 0, z: (position.z + velocity.z * share - from.z) / seconds };
 }
 
 /** The part of a goal mouth nearest to where somebody faces. `inside` is how much of it counts, or shots would hit the posts. */
@@ -111,17 +129,22 @@ export function shotVelocity(from: Vec3, heading: number, ends: readonly End[], 
   return { x: way.x * speed, y: Math.max(0, Math.min(speed * (mostLift + (wildLift - mostLift) * wild), lift)), z: way.z * speed };
 }
 
-/** An arc that drops into the hoop she faces. From far away it is less and less sure, and with somebody close by: `crowded` is from 0 to 1. */
-export function hoopVelocity(from: Vec3, heading: number, ends: readonly End[], random: Random, extra: Gives = gives(0), crowded = 0): Vec3 | undefined {
+/**
+ * An arc that drops into the hoop she faces. From far away it is less and less sure, and with somebody close by: `crowded` is from 0 to 1.
+ * Shoot held to the stripe makes it surer and a little higher, and held for longer it may go anywhere round the hoop.
+ */
+export function hoopVelocity(from: Vec3, heading: number, ends: readonly End[], random: Random, extra: Gives = gives(0), crowded = 0, charge = 0): Vec3 | undefined {
   const { hoopCone, hoopHelp, sureDistance, wobble } = cfg('game.aim');
   const { gravity } = cfg('game.ball');
   const target = meant(from, heading, ends.map((end) => ({ end, at: end.hoop })), hoopCone);
   if (!target) return undefined;
   const { hoop } = target.end;
-  const unsure = (Math.max(0, Math.hypot(hoop.x - from.x, hoop.z - from.z) - sureDistance) * wobble + crowded * cfg('game.aim.crowded.metres')) * extra.off;
+  const held = cfg('game.aim.held');
+  const isBest = timingOf(charge, extra.stripe) === 'perfect';
+  const unsure = (Math.max(0, Math.hypot(hoop.x - from.x, hoop.z - from.z) - sureDistance) * wobble + crowded * cfg('game.aim.crowded.metres') + wildness(charge, extra.stripe) * held.wild) * (isBest ? held.surer : 1) * extra.off;
   const at = { x: hoop.x + (random() * 2 - 1) * unsure, z: hoop.z + (random() * 2 - 1) * unsure };
   const distance = Math.hypot(at.x - from.x, at.z - from.z);
-  const up = Math.sqrt(2 * gravity * (arcTop(from, target.end, distance) - from.y));
+  const up = Math.sqrt(2 * gravity * (arcTop(from, target.end, distance) + (isBest ? held.higher : 0) - from.y));
   const seconds = (up + Math.sqrt(up * up - 2 * gravity * (hoop.y - from.y))) / gravity;
   const way = headed(heading + turnBetween(heading, headingTo(from, at)) * hoopHelp);
   return { x: (way.x * distance) / seconds, y: up, z: (way.z * distance) / seconds };

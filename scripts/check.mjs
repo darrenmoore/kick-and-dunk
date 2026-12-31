@@ -74,6 +74,7 @@ const REACHES = {
   'tools/games/': ['games-tool: a match that was played is kept'],
   'tools/library/': ['library-tool: everything under'],
   'tools/moves/': ['moves-tool'],
+  'tools/pieces/': ['library-tool: everything under Menus'],
   'tools/shared/': ['character-tool'],
   'tools/video/': [],
   'tools/voices/': ['voices-tool'],
@@ -97,7 +98,7 @@ const REACHES = {
   'package-lock.json': EVERYTHING,
   'tsconfig.json': [],
 
-  'docs/': [], 'marketing/': [], '.agents/': [], '.claude/': [], 'assets/CREDITS.md': [],
+  'docs/': [], '.agents/': [], '.claude/': [], 'assets/CREDITS.md': [],
   'AGENTS.md': [], 'CLAUDE.md': [], 'README.md': [], LICENSE: [], '.gitignore': [], '.gitattributes': [], '.nvmrc': [],
 };
 

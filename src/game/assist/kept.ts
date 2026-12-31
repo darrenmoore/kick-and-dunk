@@ -60,6 +60,12 @@ export function createMemory(store: () => Store) {
     /** How the last team played, so that the next one is another. */
     lastStyle: () => all().style,
     keepStyle: (style: string) => write({ style }),
+    /** The surprises there were in the last match, so that the next has others. */
+    lastSurprises(): string[] {
+      const { surprises } = all();
+      return Array.isArray(surprises) ? surprises.filter((each) => typeof each === 'string') : [];
+    },
+    keepSurprises: (surprises: readonly string[]) => write({ surprises }),
   };
 }
 export type Memory = ReturnType<typeof createMemory>;

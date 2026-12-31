@@ -10,10 +10,10 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 31% 9%, #bfeaff 0 1.5px, transparent 2.5px), radial-gradient(circle at 67% 14%, #fff 0 2px, transparent 3px),
-    radial-gradient(circle at 88% 27%, #ffd9f4 0 2.5px, transparent 3.5px), radial-gradient(circle at 8% 52%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 93% 61%, #fff 0 2px, transparent 3px),
-    radial-gradient(circle at 21% 74%, #bfeaff 0 2px, transparent 3px), radial-gradient(circle at 79% 80%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 52% 5%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 3% 88%, #ffd9f4 0 2px, transparent 3px), radial-gradient(circle at 97% 92%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 41% 21%, #ffd9f4 0 1px, transparent 2px);
+    radial-gradient(circle at 12% 18%, white 0 2px, transparent 3px), radial-gradient(circle at 31% 9%, #bfeaff 0 1.5px, transparent 2.5px), radial-gradient(circle at 67% 14%, white 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 27%, #ffd9f4 0 2.5px, transparent 3.5px), radial-gradient(circle at 8% 52%, white 0 1.5px, transparent 2.5px), radial-gradient(circle at 93% 61%, white 0 2px, transparent 3px),
+    radial-gradient(circle at 21% 74%, #bfeaff 0 2px, transparent 3px), radial-gradient(circle at 79% 80%, white 0 1.5px, transparent 2.5px), radial-gradient(circle at 52% 5%, white 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 3% 88%, #ffd9f4 0 2px, transparent 3px), radial-gradient(circle at 97% 92%, white 0 1.5px, transparent 2.5px), radial-gradient(circle at 41% 21%, #ffd9f4 0 1px, transparent 2px);
 }
 .scene.space::after { background: radial-gradient(ellipse 85% 90% at 50% 48%, transparent 62%, rgb(14 4 46 / 45%)); }
 
@@ -22,10 +22,10 @@
 .tour > *, .hello > *, .passport-screen > * { position: absolute; }
 .tour .where { top: 0.32em; left: 50%; display: flex; align-items: center; gap: 0.32em; margin: 0; font-size: 6em; translate: -50% 0; }
 .tour .where .flag { width: 1.08em; rotate: -5deg; }
-.flag { flex: none; border: 0.05em solid #fff; border-radius: 0.09em; background: #fff; box-shadow: 0 0.06em 0 0.03em #2a1259; overflow: hidden; }
-.gold-words { margin: 0; padding: 0.2em 0.9em 0.3em; border: 0.1em solid #ffd23f; border-radius: 1em; background: rgb(43 18 110 / 92%); font-size: 1.7em; }
+.flag { flex: none; border: 0.05em solid white; border-radius: 0.09em; background: white; box-shadow: 0 0.06em 0 0.03em var(--plum); overflow: hidden; }
+.gold-words { margin: 0; padding: 0.2em 0.9em 0.3em; border: 0.1em solid var(--yellow); border-radius: 1em; background: var(--word-band); font-size: 1.7em; }
 /* So that she sees what it is for. */
-.gold-words::before { content: '★ '; color: #ffd23f; }
+.gold-words::before { content: '★ '; color: var(--yellow); }
 .hello .gold-words { top: 7.9em; left: 8.6em; }
 #menu :is(.tour, .hello, .passport-screen) > button { position: absolute; }
 #menu .title.tour > .yellow { width: calc(23 * var(--u)); height: calc(7 * var(--u)); font-size: calc(4.6 * var(--u)); }
@@ -42,12 +42,12 @@
 .tour.over-place { cursor: pointer; }
 
 /* What kind of match it is, under the name of the country. */
-.kind { margin: 0; padding: 0.24em 0.9em 0.34em; border-left: 0.22em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 2em; white-space: nowrap; }
+.kind { margin: 0; padding: 0.24em 0.9em 0.34em; border-left: 0.22em solid var(--yellow); background: var(--word-fade); font-size: 2em; white-space: nowrap; }
 .tour .about-match { top: 8.1em; left: 50%; display: grid; justify-items: center; gap: 0.7em; translate: -50% 0; }
 .tour .about-match :empty { display: none; }
-.tour .kind { border-left: 0; border-radius: 0.5em; background: rgb(20 8 60 / 86%); }
+.tour .kind { border-left: 0; border-radius: 0.5em; background: var(--word-band); }
 .tour .kind.changes { animation: comes-in 300ms cubic-bezier(.2, 1, .4, 1) both; }
-.tour .kind.won { background: linear-gradient(90deg, #ff3fa4, rgb(160 40 220 / 95%)); }
+.tour .kind.won { background: var(--word-won); }
 .hello .kind { top: 3.45em; left: 6.1em; font-size: 2.4em; animation: slide-in 380ms 320ms cubic-bezier(.2, 1, .4, 1) both; }
 @keyframes comes-in { from { transform: scale(0.8); opacity: 0; } }
 
@@ -68,15 +68,15 @@
   position: relative;
   width: 6em;
   height: 6em;
-  border: 0.42em solid #fff;
+  border: 0.42em solid white;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 32%, #fff, color-mix(in srgb, var(--own) 48%, #fff));
-  box-shadow: 0 0.35em 0 #250a63, 0 0.5em 1em rgb(10 0 50 / 60%);
+  background: radial-gradient(circle at 50% 32%, white, color-mix(in srgb, var(--own) 48%, white));
+  box-shadow: 0 0.35em 0 var(--purple-foot), 0 0.5em 1em rgb(10 0 50 / 60%);
   cursor: pointer;
   transition: scale 220ms cubic-bezier(.2, 1.7, .4, 1), border-color 160ms;
 }
 .tour .route li svg { position: absolute; inset: 0.25em; width: calc(100% - 0.5em); height: calc(100% - 0.5em); overflow: visible; }
-.tour .route li.chosen { z-index: 1; border-color: #ffd23f; box-shadow: 0 0.35em 0 #a63c00, 0 0 0 0.25em #ff7a00, 0 0 1.8em 0.3em rgb(255 200 60 / 75%); scale: 1.28; }
+.tour .route li.chosen { z-index: 1; border-color: var(--yellow); box-shadow: 0 0.35em 0 var(--gold-foot), 0 0 0 0.25em var(--gold-rim), 0 0 1.8em 0.3em rgb(255 200 60 / 75%); scale: 1.28; }
 .tour .route li:not(.chosen):hover { scale: 1.08; }
 /* Won: a gold star on it. */
 .tour .route li[data-state='won']::after {
@@ -108,23 +108,22 @@
 @keyframes opens { from { transform: scale(0.4) rotate(-200deg); filter: brightness(3); } 55% { transform: scale(1.35); } }
 
 /* What somebody says. */
-.bubble { position: absolute; z-index: 2; max-width: 40em; padding: 2.4em 2.6em 1.7em; border: 0.5em solid #2a1259; border-radius: 2.6em; background: #fff; color: #2a1259; box-shadow: 0 0.7em 0 rgb(20 4 60 / 45%); animation: say 380ms cubic-bezier(.2, 1.7, .4, 1) both; }
+.bubble { position: absolute; z-index: 2; max-width: 40em; padding: 2.4em 2.6em 1.7em; border: 0.5em solid var(--plum); border-radius: 2.6em; background: white; color: var(--plum); box-shadow: 0 0.7em 0 var(--panel-foot); animation: say 380ms cubic-bezier(.2, 1.7, .4, 1) both; }
 .bubble::before, .bubble::after { content: ''; position: absolute; border: solid transparent; }
-.bubble::before { bottom: 1em; right: calc(100% - 0.4em); border-width: 0.4em 4.4em 2.6em 0; border-right-color: #2a1259; rotate: -24deg; }
-.bubble::after { bottom: 1.62em; right: calc(100% - 0.9em); border-width: 0.2em 3.2em 1.5em 0; border-right-color: #fff; rotate: -24deg; }
+.bubble::before { bottom: 1em; right: calc(100% - 0.4em); border-width: 0.4em 4.4em 2.6em 0; border-right-color: var(--plum); rotate: -24deg; }
+.bubble::after { bottom: 1.62em; right: calc(100% - 0.9em); border-width: 0.2em 3.2em 1.5em 0; border-right-color: white; rotate: -24deg; }
 .bubble p { margin: 0; font-size: 3.5em; line-height: 1.06; text-wrap: balance; }
 .bubble p span { display: inline-block; }
-.bubble strong { position: absolute; top: -1.05em; left: 1em; display: flex; align-items: center; gap: 0.35em; padding: 0.22em 0.9em 0.3em 0.4em; border: 0.2em solid #2a1259; border-radius: 1.2em; background: color-mix(in srgb, var(--team) 78%, #2a1259); color: #fff; font-size: 2em; text-transform: uppercase; }
+.bubble strong { position: absolute; top: -1.05em; left: 1em; display: flex; align-items: center; gap: 0.35em; padding: 0.22em 0.9em 0.3em 0.4em; border: 0.2em solid var(--plum); border-radius: 1.2em; background: color-mix(in srgb, var(--team) 78%, var(--plum)); color: white; font-size: 2em; text-transform: uppercase; }
 .bubble strong svg { width: 1.7em; margin: -0.5em 0; }
 @keyframes say { from { transform: scale(0.2) rotate(-6deg); opacity: 0; } }
 
 /* A team's animal outside a graphic: the same colours as in graphics.css. */
-:is(.bubble, .passport) .badge { .d { fill: #0b0a2c; } .a { fill: color-mix(in srgb, var(--team) 82%, #fff); } .b { fill: color-mix(in srgb, var(--team) 58%, #fff); } .c { fill: color-mix(in srgb, var(--team) 72%, #000); } :is(.w, .fang) { fill: #f2f7ff; } :is(.eye, .gold) { fill: #ffd23f; } .tongue { fill: #ff5a78; } }
 
 /* Hello. */
 .hello { display: block; }
 /* Beside Back. */
-.hello .visiting { top: 0.6em; left: 4.3em; display: flex; align-items: center; gap: 0.4em; margin: 0; padding: 0.12em 0.7em 0.18em 0.35em; border-left: 0.14em solid #ffd23f; background: linear-gradient(90deg, rgb(20 8 60 / 88%), rgb(20 8 60 / 70%) 80%, transparent); font-size: 3.4em; text-transform: uppercase; animation: slide-in 380ms 200ms cubic-bezier(.2, 1, .4, 1) both; }
+.hello .visiting { top: 0.6em; left: 4.3em; display: flex; align-items: center; gap: 0.4em; margin: 0; padding: 0.12em 0.7em 0.18em 0.35em; border-left: 0.14em solid var(--yellow); background: var(--word-fade); font-size: 3.4em; text-transform: uppercase; animation: slide-in 380ms 200ms cubic-bezier(.2, 1, .4, 1) both; }
 .hello .visiting .flag { width: 1.3em; }
 .hello .bubble { top: 11.5%; left: 43em; max-width: 37em; }
 #menu .title.hello > .yellow { min-width: calc(19 * var(--u)); }
@@ -141,8 +140,8 @@
 .after:not([data-ending='won']) .bubble { top: 61%; --at: 59em; }
 .after .bubble { max-width: none; }
 .after .bubble p { font-size: 2.9em; text-wrap: nowrap; }
-.after .bubble::before { inset: auto auto calc(100% + 0.4em) calc(50% - 0.6em); border-width: 0 2.1em 3.6em 1.2em; border-color: transparent transparent #2a1259; rotate: none; }
-.after .bubble::after { inset: auto auto calc(100% - 0.1em) calc(50% + 0.05em); border-width: 0 1.5em 2.7em 0.85em; border-color: transparent transparent #fff; rotate: none; }
+.after .bubble::before { inset: auto auto calc(100% + 0.4em) calc(50% - 0.6em); border-width: 0 2.1em 3.6em 1.2em; border-color: transparent transparent var(--plum); rotate: none; }
+.after .bubble::after { inset: auto auto calc(100% - 0.1em) calc(50% + 0.05em); border-width: 0 1.5em 2.7em 0.85em; border-color: transparent transparent white; rotate: none; }
 .after .bubble strong { left: 0.8em; }
 /* With the cup there are more people to see, and the camera is further away. */
 .after.cup .bubble { --at: 78em; top: 69%; font-size: 0.86em; transition: opacity 400ms; }
@@ -156,7 +155,7 @@
 }
 
 /* The passport: a cover the colour of night, pages the colour of paper. */
-.passport { position: absolute; display: flex; padding: 1.1em; border-radius: 1.8em; background: linear-gradient(#5a2ad0, #34128f); box-shadow: 0 0 0 0.35em #ffd23f, 0 1.6em 3em rgb(10 0 50 / 60%); }
+.passport { position: absolute; display: flex; padding: 1.1em; border-radius: 1.8em; background: linear-gradient(var(--sign), #34128f); box-shadow: 0 0 0 0.35em var(--yellow), 0 1.6em 3em rgb(10 0 50 / 60%); }
 .passport .page { position: relative; width: 32em; height: 45em; border-radius: 0.9em; background: radial-gradient(circle at 50% 40%, #fffdf2, #ffeec6); color: #4a2a8a; }
 .passport .page + .page { border-left: 0.25em solid #d9b878; }
 .passport ol { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 0; width: 100%; height: 100%; margin: 0; padding: 1.4em 1em; list-style: none; }
@@ -185,19 +184,19 @@
 @keyframes feel { 30% { transform: translateY(1.1em) rotate(1.4deg); } 65% { transform: translateY(-0.4em) rotate(-0.5deg); } }
 
 .passport.one-page { top: 6.5em; right: 2em; rotate: 3deg; font-size: 0.86em; animation: come-down 420ms cubic-bezier(.2, 1.25, .4, 1) both; }
-.passport .new-move { position: absolute; bottom: -1.2em; left: 50%; margin: 0; padding: 0.3em 1em 0.4em; border-radius: 1em; background: #ff4fb4; color: #fff; font-size: 2.2em; white-space: nowrap; translate: -50% 0; }
-.passport .new-move.golden { background: #ffd23f; color: #2a1259; }
+.passport .new-move { position: absolute; bottom: -1.2em; left: 50%; margin: 0; padding: 0.3em 1em 0.4em; border-radius: 1em; background: var(--new); color: white; font-size: 2.2em; white-space: nowrap; translate: -50% 0; }
+.passport .new-move.golden { background: var(--yellow); color: var(--plum); }
 @keyframes come-down { from { transform: translate(20em, -34em) rotate(24deg); } }
 
 /* The buttons of the map are not to be pressed now, and would shine through beside the passport. */
 .tour[inert] > * { visibility: hidden; }
-.passport-screen { z-index: 5; background: rgb(22 8 62 / 78%); }
+.passport-screen { z-index: 5; background: var(--night); }
 /* As high as leaves room for My moves under it. */
 .passport-screen .passport { position: relative; margin-top: -6.7em; font-size: 0.94em; animation: opens-up 340ms cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes opens-up { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
 .passport .who { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 1.8em 2em 2.4em; }
-.passport .who h1 { margin: 0; color: #5a2ad0; font-size: 4em; text-transform: uppercase; }
-.passport .crest { align-self: center; padding: 1.2em 2.2em; border: 0.4em solid #fff; border-radius: 1em; background: linear-gradient(#cfeaff, #8fc8ff); box-shadow: 0 0.3em 0 #d9b878; rotate: -3deg; }
+.passport .who h1 { margin: 0; color: var(--sign); font-size: 4em; text-transform: uppercase; }
+.passport .crest { align-self: center; padding: 1.2em 2.2em; border: 0.4em solid white; border-radius: 1em; background: linear-gradient(#cfeaff, #8fc8ff); box-shadow: 0 0.3em 0 #d9b878; rotate: -3deg; }
 .passport .crest svg { display: block; width: 14em; }
 .passport .crest.with-face { position: relative; padding: 0; }
 .passport .crest img { display: block; width: 19em; aspect-ratio: 1; }
@@ -215,6 +214,5 @@
 .passport dt { color: #a98a5a; }
 .passport dd { margin: 0; }
 #menu .passport-screen > .my-moves { bottom: calc(2.82 * var(--u)); left: 50%; translate: -50% 0; }
-.new-mark { margin-left: 0.4em; padding: 0.05em 0.5em 0.12em; border-radius: 1em; background: #ff4fb4; font-size: 0.8em; }
 
 [data-calm='true'] :is(.bubble, .kind), [data-calm='true'] :is(.passport, .passport *) { animation: none !important; }

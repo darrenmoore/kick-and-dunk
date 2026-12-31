@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "catch",
+  "name": "Caught it",
+  "when": "A friend's throw is caught in the hands",
+  "group": "Ball",
+  "channel": "effects",
+  "takes": [
+    {
+      "name": "Real ball",
+      "files": [
+        "bounce-real-1",
+        "bounce-real-2",
+        "bounce-real-3"
+      ]
+    },
+    {
+      "name": "Cartoon",
+      "files": [
+        "bounce-cartoon-1",
+        "bounce-cartoon-2",
+        "bounce-cartoon-3"
+      ]
+    }
+  ],
+  "take": 0,
+  "volume": 0.75,
+  "pitch": 4,
+  "vary": 1,
+  "climb": 0,
+  "loop": false,
+  "duck": 0,
+  "gap": 0.08,
+  "most": 2,
+  "also": []
+}

@@ -11,6 +11,8 @@ export interface Arranged {
   her: string;
   /** Somebody of the other team, for a move that needs one. */
   them?: string;
+  /** Somebody of her own team, for a moment that has `friend`. */
+  friend?: string;
   /** Where she stands: metres from the line she scores behind, and towards the camera. Each scene has a place of its own. */
   at?: { out: number; z: number };
 }
@@ -22,12 +24,14 @@ const times = (seconds: number, command: Command): Command[] => Array.from({ len
  * Puts her, the ball and somebody in her way where a moment fits: for tests, the page of the moves tool, and learning a move. Only for a
  * match that has just been made and has not taken a step, because a match remembers more than its state.
  */
-export function arrange({ state }: Match, { arena, attacks }: MatchSetup, moment: string, { her, them, at }: Arranged): Scene {
+export function arrange({ state }: Match, { arena, attacks }: MatchSetup, moment: string, { her, them, friend, at }: Arranged): Scene {
   const me = state.players.find(({ id }) => id === her);
   const [ball] = state.balls;
   const found = momentCalled(moment);
   if (!me || !ball || !found) throw new Error(`No scene for ${moment}`);
   const foe = state.players.find(({ id, team }) => (them === undefined ? team !== me.team : id === them));
+  const mate = state.players.find(({ id, team, role }) => (friend === undefined ? team === me.team && id !== her && role === 'player' : id === friend));
+  if (found.friend && !mate) throw new Error(`${moment} needs a friend`);
   const end = arenaShape(arena).ends.find(({ side }) => attacks[me.team]?.includes(side));
   if (!end) throw new Error(`${me.team} scores nowhere`);
   const { goal, hoop, direction } = end;
@@ -116,6 +120,37 @@ export function arrange({ state }: Match, { arena, attacks }: MatchSetup, moment
       Object.assign(ball, { position: { x, y: moment === 'high-ball' ? 3 : 1.1, z }, velocity: { x: 0, y: moment === 'high-ball' ? 0 : 1, z: 0 }, held: 'free', holder: null, lastTouch: null });
       return scene();
     }
+    case 'winding-up': {
+      place(8, 1);
+      give(me, 'feet');
+      const { x, z } = ahead(3);
+      if (foe) stand(foe, x, z, me.position);
+      const way = headed(me.facing);
+      // Hardly pushed, so that she aims and stays about where she is.
+      return scene(times(0.3, { ...STILL, move: { x: way.x * 0.05, z: way.z * 0.05 }, shoot: true }), way);
+    }
+    case 'own-throw': {
+      sendAway();
+      place(3, 1, hoop);
+      // It is going to come down on the outside of the ring.
+      Object.assign(ball, { position: { x: hoop.x - direction * (hoop.radius + 0.12), y: hoop.y + 0.9, z: 0.1 }, velocity: { x: 0, y: 2.5, z: 0 }, held: 'free', holder: null, lastTouch: me.id });
+      return scene();
+    }
+    case 'just-gave': {
+      sendAway();
+      place(10, 2);
+      if (mate) stand(mate, me.position.x + direction * 3, me.position.z - 3, me.position);
+      if (mate) me.facing = headingTo(me.position, mate.position);
+      give(me, 'hands');
+      const way = headed(me.facing);
+      return scene([...times(0.05, { ...STILL, move: way, pass: true }), ...times(0.1, { ...STILL, move: { x: direction, z: 0 } })], { x: direction, z: 0 });
+    }
+    case 'friend-at-hoop':
+      sendAway();
+      if (mate) stand(mate, hoop.x - direction * 1.6, 0.4, hoop);
+      place(7, 1.5, mate?.position);
+      give(me, 'hands');
+      return scene();
     default:
       throw new Error(`No scene for ${moment}`);
   }
