@@ -32,7 +32,7 @@ dunks with the same big words and the same close-up. Each clip was fine, and the
 
 So write what is seen, second by second, in `docs/marketing/scripts/`, and **get the owner's yes before filming**. Read it as somebody who has never seen
 the game: what do they learn next, and have they seen it before? The owner also picks the music, because an AI cannot hear it.
-`docs/marketing/scripts/2026-12-29-trailer-2.md` is one, and says what was wrong with the first film.
+`docs/marketing/scripts/2026-12-29-trailer-2.md` is one, and says what was wrong with the first film. The newest in that folder is the one to film.
 
 ## Make one
 

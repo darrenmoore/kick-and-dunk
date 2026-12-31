@@ -14,6 +14,7 @@ It plays on a keyboard, but a gamepad is much better. We use PS4 controllers, pl
 - **Arcade:** a quick match for one or two people, against each other or on the same side.
 - **Practice:** a coach shows you each move and lets you try it.
 - **Teams:** make your own, with a name, a badge and colours, and dress your player.
+- **Surprises:** in some matches a star lands on the pitch, the hoops turn to gold, or the team that is behind gets one last chance.
 
 There is no hosted version. It is a family project, and the code is here for anybody who wants to run it, change it or see how it was made.
 
